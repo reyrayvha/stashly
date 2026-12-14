@@ -5,6 +5,7 @@ use stashly_api::{
     AppState, app,
     auth::{FirebaseVerifier, KeyStore},
     config::Config,
+    firebase_admin::{self, FirebaseAdmin},
     notify::{self, FcmClient},
 };
 use tracing_subscriber::EnvFilter;
@@ -41,12 +42,22 @@ async fn main() {
             Arc::new(fcm),
             Duration::from_secs(config.job_interval_secs),
         ));
+        let admin = FirebaseAdmin::from_env(&config.firebase_project_id)
+            .await
+            .unwrap_or_else(|e| panic!("kredensial Firebase admin tidak bisa dimuat: {e}"));
+        tokio::spawn(firebase_admin::run_loop(
+            db.clone(),
+            Arc::new(admin),
+            Duration::from_secs(config.job_interval_secs),
+        ));
         tracing::info!(
-            "loop notifikasi aktif tiap {} detik",
+            "loop notifikasi dan hapus user Firebase aktif tiap {} detik",
             config.job_interval_secs
         );
     } else {
-        tracing::warn!("GOOGLE_APPLICATION_CREDENTIALS belum di-set: push notifikasi NONAKTIF");
+        tracing::warn!(
+            "GOOGLE_APPLICATION_CREDENTIALS belum di-set: push notifikasi dan penghapusan user Firebase NONAKTIF"
+        );
     }
 
     let auth = Arc::new(FirebaseVerifier::new(

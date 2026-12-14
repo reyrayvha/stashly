@@ -68,9 +68,28 @@ pub enum SendOutcome {
     Rejected(String),
 }
 
-enum TokenSource {
+/// Sumber token OAuth Google. Dipakai juga oleh `firebase_admin`.
+pub(crate) enum TokenSource {
     Gcp(Arc<dyn gcp_auth::TokenProvider>),
     Static(String),
+}
+
+impl TokenSource {
+    pub(crate) async fn from_env() -> Result<Self, String> {
+        let provider = gcp_auth::provider().await.map_err(|e| e.to_string())?;
+        Ok(Self::Gcp(provider))
+    }
+
+    pub(crate) async fn bearer(&self, scope: &str) -> Result<String, String> {
+        match self {
+            TokenSource::Static(t) => Ok(t.clone()),
+            TokenSource::Gcp(p) => p
+                .token(&[scope])
+                .await
+                .map(|t| t.as_str().to_string())
+                .map_err(|e| e.to_string()),
+        }
+    }
 }
 
 /// Klien FCM HTTP v1. Token OAuth di-cache oleh `gcp_auth`.
@@ -83,11 +102,10 @@ pub struct FcmClient {
 impl FcmClient {
     /// Produksi: kredensial dari `GOOGLE_APPLICATION_CREDENTIALS` (service account).
     pub async fn from_env(project_id: &str) -> Result<Self, String> {
-        let provider = gcp_auth::provider().await.map_err(|e| e.to_string())?;
         Ok(Self::build(
             FCM_BASE,
             project_id,
-            TokenSource::Gcp(provider),
+            TokenSource::from_env().await?,
         ))
     }
 
@@ -114,19 +132,8 @@ impl FcmClient {
         }
     }
 
-    async fn bearer(&self) -> Result<String, String> {
-        match &self.auth {
-            TokenSource::Static(t) => Ok(t.clone()),
-            TokenSource::Gcp(p) => p
-                .token(&[FCM_SCOPE])
-                .await
-                .map(|t| t.as_str().to_string())
-                .map_err(|e| e.to_string()),
-        }
-    }
-
     pub async fn send(&self, device_token: &str, push: &Push) -> SendOutcome {
-        let bearer = match self.bearer().await {
+        let bearer = match self.auth.bearer(FCM_SCOPE).await {
             Ok(b) => b,
             Err(e) => return SendOutcome::Retry(format!("token OAuth: {e}")),
         };
