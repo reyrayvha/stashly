@@ -4,6 +4,7 @@
 //! kunci yang sama seperti `account.rs`. Kunci itu yang membuat dua orang yang bergabung
 //! bersamaan tidak bisa melewati batas 12 anggota dan tidak mendapat gaya yang sama.
 
+pub mod entries;
 pub mod service;
 
 use std::collections::HashMap;
@@ -44,6 +45,7 @@ pub fn routes() -> Router<AppState> {
         )
         .route("/vaults/{vault_id}/leave", post(leave_vault))
         .route("/vaults/{vault_id}/archive", post(archive_vault))
+        .merge(entries::routes())
 }
 
 /// Body `POST /vaults`. Divalidasi manual supaya kesalahannya dilaporkan per field.
@@ -164,7 +166,7 @@ struct MemberRow {
 const NET: &str =
     "COALESCE(SUM(CASE d.kind WHEN 'deposit' THEN d.amount ELSE -d.amount END), 0)::bigint";
 
-fn err(status: StatusCode, code: &'static str, message: &str) -> AppError {
+pub(super) fn err(status: StatusCode, code: &'static str, message: &str) -> AppError {
     AppError::Conflict {
         status,
         code,
@@ -284,7 +286,7 @@ async fn load(
         .collect())
 }
 
-async fn detail(
+pub(super) async fn detail(
     db: impl sqlx::PgExecutor<'_> + Copy,
     user: &CurrentUser,
     id: Uuid,
@@ -298,7 +300,7 @@ async fn detail(
 
 /// Kunci baris brankas lalu baca peran dan status arsip dalam transaksi yang sama. Bukan anggota
 /// (atau brankas tidak ada) → `404` (VLT-008).
-async fn lock_member(
+pub(super) async fn lock_member(
     tx: &mut Transaction<'_, Postgres>,
     vault_id: Uuid,
     user: &CurrentUser,

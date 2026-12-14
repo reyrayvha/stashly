@@ -76,6 +76,39 @@ pub fn validate_vault(
     }
 }
 
+/// VLT-010: nominal Rp 1 – Rp 1.000.000.000 dan catatan opsional ≤ 80 karakter (di-trim; kosong
+/// dianggap tidak ada). Semua kesalahan dikumpulkan sekaligus.
+pub fn validate_deposit(
+    amount: Option<i64>,
+    note: Option<String>,
+) -> Result<(i64, Option<String>), FieldErrors> {
+    use crate::goals::service::{ENTRY_MAX, ENTRY_MIN, NOTE_MAX};
+    let mut e = FieldErrors::new();
+    match amount {
+        None => {
+            e.insert("amount".into(), "Wajib diisi.".into());
+        }
+        Some(a) if !(ENTRY_MIN..=ENTRY_MAX).contains(&a) => {
+            e.insert(
+                "amount".into(),
+                "Nominal harus antara Rp 1 dan Rp 1.000.000.000.".into(),
+            );
+        }
+        Some(_) => {}
+    }
+    let note = note.map(|n| n.trim().to_string()).filter(|n| !n.is_empty());
+    if note.as_ref().is_some_and(|n| n.chars().count() > NOTE_MAX) {
+        e.insert(
+            "note".into(),
+            format!("Catatan maksimal {NOTE_MAX} karakter."),
+        );
+    }
+    match amount {
+        Some(a) if e.is_empty() => Ok((a, note)),
+        _ => Err(e),
+    }
+}
+
 /// Kode undangan acak. Sumber acaknya enam byte terakhir UUID v7 (diambil dari CSPRNG OS), jadi
 /// tidak perlu crate `rand`. Keunikan dijamin UNIQUE di DB; pemanggil mengulang bila bentrok
 /// (maksimal 5 kali, lihat design.md).
@@ -114,6 +147,30 @@ mod tests {
 
     fn d(y: i32, m: u32, day: u32) -> NaiveDate {
         NaiveDate::from_ymd_opt(y, m, day).unwrap()
+    }
+
+    #[test]
+    fn vlt_010_deposit_amount_and_note_rules() {
+        assert_eq!(validate_deposit(Some(1), None), Ok((1, None)));
+        assert_eq!(
+            validate_deposit(Some(1_000_000_000), Some("  kas  ".into())),
+            Ok((1_000_000_000, Some("kas".into())))
+        );
+        assert_eq!(validate_deposit(Some(5), Some("   ".into())), Ok((5, None)));
+        assert!(validate_deposit(Some(5), Some("x".repeat(80))).is_ok());
+        for bad in [0, -5, 1_000_000_001] {
+            assert!(
+                validate_deposit(Some(bad), None)
+                    .unwrap_err()
+                    .contains_key("amount"),
+                "{bad}"
+            );
+        }
+        let e = validate_deposit(None, Some("x".repeat(81))).unwrap_err();
+        assert_eq!(
+            e.keys().map(String::as_str).collect::<Vec<_>>(),
+            ["amount", "note"]
+        );
     }
 
     #[test]
