@@ -15,6 +15,8 @@ curl http://localhost:8080/v1/healthz    # {"status":"ok"}
 cargo fmt --check; cargo clippy --all-targets -- -D warnings; cargo test
 cargo run -q --bin export-openapi > ../api/openapi.generated.yaml
 ```
+Push notifikasi hanya aktif bila `GOOGLE_APPLICATION_CREDENTIALS` menunjuk ke file service account Firebase (jangan di-commit); tanpa itu server tetap jalan dengan peringatan.
+
 `cargo run` butuh `FIREBASE_PROJECT_ID` (ID proyek Firebase). Test memakai kunci RSA palsu di `tests/fixtures/`, bukan kunci asli.
 
 `cargo test` butuh `DATABASE_URL` (diambil dari `.env` atau environment). Test `#[sqlx::test]` membuat database sementara sendiri per test.
@@ -28,6 +30,7 @@ cargo run -q --bin export-openapi > ../api/openapi.generated.yaml
 | `src/devices.rs` | `POST/DELETE /me/devices` — token FCM unik, pindah ke user yang login (AUTH-010/011) |
 | `src/error.rs` | `AppError` → `{code, message, fields?}` (AUTH-030) |
 | `src/money.rs` | `ceil_div`, `ceil_to`, `percent` — aturan [glossary#pembulatan](../docs/glossary.md#pembulatan) |
+| `src/notify.rs` | Klien FCM HTTP v1 + loop outbox `reminders` (`SKIP LOCKED`), hapus token `UNREGISTERED` (AUTH-013). Fitur menambah renderer per `kind` di `notify::render` |
 | `src/time.rs` | `today_in`, `days_left_inclusive`, `days_until`, `reminder_due_at` |
 | `src/health.rs` | `GET /v1/healthz` (AUTH-032) |
 | `src/openapi.rs` | Daftar endpoint untuk utoipa — setiap endpoint baru wajib didaftarkan |
