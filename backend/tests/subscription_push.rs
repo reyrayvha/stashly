@@ -1,5 +1,5 @@
 //! SUB-023 (skip bila notifikasi mati atau langganan diarsipkan) dan SUB-024 (isi push),
-//! lewat loop `notify` sungguhan dengan server FCM palsu. Idempotensi dua worker ada di T002-06.
+//! lewat loop `notify` sungguhan dengan server FCM palsu. Idempotensi beberapa worker ada di `subscription_parallel.rs`.
 
 mod common;
 
