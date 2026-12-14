@@ -357,8 +357,13 @@ pub async fn list_vaults(
     State(state): State<AppState>,
     user: CurrentUser,
 ) -> AppResult<Json<Vec<VaultSummary>>> {
-    let all = load(&state.db, user.id, &[], true).await?;
-    Ok(Json(all.into_iter().map(|d| d.summary).collect()))
+    Ok(Json(active(&state.db, user.id).await?))
+}
+
+/// Ringkasan brankas aktif tempat `user_id` menjadi anggota (dipakai juga oleh dashboard).
+pub(crate) async fn active(db: &sqlx::PgPool, user_id: Uuid) -> AppResult<Vec<VaultSummary>> {
+    let all = load(db, user_id, &[], true).await?;
+    Ok(all.into_iter().map(|d| d.summary).collect())
 }
 
 #[utoipa::path(

@@ -46,6 +46,7 @@ use utoipa::{
         crate::family_plans::members::rename_member,
         crate::family_plans::members::remove_member,
         crate::family_plans::payments::set_payment_status,
+        crate::dashboard::get_dashboard,
         crate::devices::register_device,
         crate::devices::unregister_device
     ),
@@ -71,6 +72,8 @@ use utoipa::{
         crate::subscriptions::CycleDoc,
         crate::family_plans::members::MemberName,
         crate::family_plans::payments::PaymentInput,
+        crate::dashboard::Dashboard,
+        crate::dashboard::DashboardPlan,
         crate::family_plans::FamilyPlanInput,
         crate::family_plans::FamilyPlanPatch,
         crate::family_plans::FamilyPlan,
@@ -93,7 +96,7 @@ use utoipa::{
     modifiers(&FirebaseAuth),
     // Semua endpoint butuh token, kecuali yang menulis `security(())` sendiri (mis. /healthz).
     security(("firebase" = [])),
-    tags((name = "system"), (name = "me"), (name = "goals"), (name = "subscriptions"), (name = "vaults"), (name = "family-plans"))
+    tags((name = "system"), (name = "me"), (name = "goals"), (name = "subscriptions"), (name = "vaults"), (name = "family-plans"), (name = "dashboard"))
 )]
 pub struct ApiDoc;
 

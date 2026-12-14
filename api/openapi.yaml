@@ -493,6 +493,7 @@ paths:
       x-ac: [HOME-001, HOME-003, HOME-010, HOME-011, HOME-020, HOME-030, HOME-031, HOME-032, HOME-040]
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Dashboard' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
 
 components:
   securitySchemes:

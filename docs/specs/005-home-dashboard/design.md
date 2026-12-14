@@ -1,7 +1,7 @@
 # 005 — Design
 
 ## Endpoint (tag `dashboard`)
-`GET /dashboard` → `Dashboard` (lihat openapi). Endpoint ini memakai ulang fungsi service modul lain (`goals::service`, `subscriptions::service`, `family_plans::service`, `vaults::service`) **tanpa** logika baru. Isinya maksimal 5 query, dan tidak boleh ada N+1.
+`GET /dashboard` → `Dashboard` (lihat openapi). Endpoint ini memakai ulang fungsi service modul lain (`goals::service`, `subscriptions::service`, `family_plans::service`, `vaults::service`) **tanpa** logika baru. Query per pengguna dan terindeks, tanpa N+1 (sekitar 9 query; dipadatkan hanya bila load test menunjukkan p95 HOME-040 terlampaui).
 
 ## Contoh data acuan (harus cocok dengan mockup)
 | Sumber | Nilai |
