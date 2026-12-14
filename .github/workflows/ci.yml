@@ -44,8 +44,18 @@ jobs:
       - run: cargo test
       - name: Export OpenAPI hasil kode
         run: cargo run -q --bin export-openapi > ../api/openapi.generated.yaml
-      # Diff breaking-change (oasdiff) terhadap api/openapi.yaml diaktifkan setelah endpoint
-      # fitur pertama selesai; sekarang kode baru punya /healthz sehingga diff pasti "breaking".
+      # Kontrak (api/openapi.yaml) adalah yang dipegang klien; hasil kode tidak boleh menghapus
+      # atau mempersempit apa yang dijanjikannya. Endpoint baru di kode (additive) tidak dianggap
+      # breaking, tetapi tetap harus dicatat di kontrak (perbedaannya muncul di ringkasan changelog di bawah).
+      - name: Cek breaking change kontrak vs kode (oasdiff)
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE/api:/specs:ro" tufin/oasdiff:latest \
+            breaking /specs/openapi.yaml /specs/openapi.generated.yaml --fail-on ERR
+      - name: Ringkasan perbedaan kontrak vs kode (oasdiff)
+        if: always()
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE/api:/specs:ro" tufin/oasdiff:latest \
+            changelog /specs/openapi.yaml /specs/openapi.generated.yaml || true
       - uses: actions/upload-artifact@v4
         with:
           name: openapi-generated

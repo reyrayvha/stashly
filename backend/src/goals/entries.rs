@@ -228,11 +228,21 @@ pub async fn reverse_entry(
     Ok((StatusCode::CREATED, Json(row.into_goal(today(&user)))))
 }
 
+/// Hanya untuk dokumentasi OpenAPI: nilai `LedgerEntry.kind` di kontrak.
+#[derive(ToSchema)]
+#[schema(rename_all = "lowercase")]
+#[allow(dead_code)]
+pub enum EntryKindDoc {
+    Deposit,
+    Withdrawal,
+    Reversal,
+}
+
 /// Satu baris riwayat (`LedgerEntry` di kontrak). `author_name` hanya dipakai ledger brankas.
 #[derive(Debug, Serialize, ToSchema)]
 pub struct LedgerEntry {
     pub id: Uuid,
-    #[schema(value_type = String)]
+    #[schema(value_type = EntryKindDoc)]
     pub kind: String,
     pub amount: i64,
     pub note: Option<String>,
