@@ -39,7 +39,12 @@ pub struct MeUpdate {
 }
 
 pub fn routes() -> Router<AppState> {
-    Router::new().route("/me", get(get_me).patch(update_me))
+    Router::new().route(
+        "/me",
+        get(get_me)
+            .patch(update_me)
+            .delete(crate::account::delete_me),
+    )
 }
 
 #[utoipa::path(

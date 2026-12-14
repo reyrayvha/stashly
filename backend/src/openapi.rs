@@ -14,6 +14,7 @@ use utoipa::{
         crate::health::healthz,
         crate::me::get_me,
         crate::me::update_me,
+        crate::account::delete_me,
         crate::devices::register_device,
         crate::devices::unregister_device
     ),
@@ -23,7 +24,9 @@ use utoipa::{
         crate::me::Me,
         crate::me::MeUpdate,
         crate::devices::DeviceRegister,
-        crate::devices::Platform
+        crate::devices::Platform,
+        crate::account::DeleteMe,
+        crate::account::Confirm
     )),
     modifiers(&FirebaseAuth),
     // Semua endpoint butuh token, kecuali yang menulis `security(())` sendiri (mis. /healthz).

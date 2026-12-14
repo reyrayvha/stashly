@@ -20,7 +20,7 @@ Satu baris ≈ satu PR. Centang saat merge. Sebut ID AC di nama test dan di trai
 - [x] T000-21 `notify/`: klien FCM (gcp_auth + reqwest) + loop job `SKIP LOCKED` + hapus token UNREGISTERED — AUTH-013 (dipakai SUB-020, VLT-030)
 
 ## Hapus akun
-- [ ] T000-30 `DELETE /me` transaksi + pemindahan owner + anonimisasi ledger — AUTH-020, AUTH-021
+- [x] T000-30 `DELETE /me` transaksi + pemindahan owner + anonimisasi ledger — AUTH-020, AUTH-021
 - [ ] T000-31 Panggilan Firebase delete + retry — AUTH-022
 - [ ] T000-32 Halaman statis `/hapus-akun` dan `/privasi` (disajikan Axum) — AUTH-023
 
