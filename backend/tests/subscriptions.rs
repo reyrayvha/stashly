@@ -169,7 +169,13 @@ async fn sub_001_amount_bounds(db: PgPool) {
 
 #[sqlx::test]
 async fn sub_002_label_with_eight_digits_is_rejected(db: PgPool) {
-    for label in ["4111111111111111", "Rek 12345678", "BCA 0123456789 utama"] {
+    for label in [
+        "4111111111111111",
+        "Rek 12345678",
+        "BCA 0123456789 utama",
+        "4111 1111 1111 1111",
+        "0812-3456-7890",
+    ] {
         let mut body = input("Netflix", 186_000, "monthly", 5);
         body["payment_label"] = json!(label);
         let (status, err) = send(

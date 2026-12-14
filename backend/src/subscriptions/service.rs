@@ -52,16 +52,20 @@ pub fn advance_due_date(due: NaiveDate, cycle: Cycle) -> NaiveDate {
 }
 
 /// SUB-002: apakah teks memuat `SENSITIVE_DIGITS` angka atau lebih secara berurutan.
+/// Spasi, tanda hubung, dan titik di antara angka tidak memutus deret, karena nomor kartu dan
+/// rekening lazim ditulis `4111 1111 1111 1111` atau `0812-3456-7890`. Huruf atau tanda lain memutusnya.
 pub fn looks_sensitive(label: &str) -> bool {
     let mut run = 0;
     for c in label.chars() {
-        if c.is_ascii_digit() {
-            run += 1;
-            if run >= SENSITIVE_DIGITS {
-                return true;
+        match c {
+            '0'..='9' => {
+                run += 1;
+                if run >= SENSITIVE_DIGITS {
+                    return true;
+                }
             }
-        } else {
-            run = 0;
+            ' ' | '-' | '.' => {}
+            _ => run = 0,
         }
     }
     false
@@ -245,16 +249,25 @@ mod tests {
             "Rek 12345678",
             "BCA 0123456789 utama",
             "x12345678",
+            // dipisah spasi, tanda hubung, atau titik
+            "4111 1111 1111 1111",
+            "0812-3456-7890",
+            "1234 5678",
+            "12-34-56-78",
+            "1234.5678",
+            "Kartu 2024 2025",
         ] {
             assert!(looks_sensitive(bad), "{bad}");
         }
         for ok in [
             "Gopay Auto",
             "Kartu 1234567",
-            "1234 5678",
-            "12-34-56-78",
+            "1234 567",
             "",
             "Visa *1234",
+            "Visa 1234 utama 5678",
+            "v1.2 plan 2026",
+            "Tgl 25 - akun 12",
         ] {
             assert!(!looks_sensitive(ok), "{ok}");
         }
