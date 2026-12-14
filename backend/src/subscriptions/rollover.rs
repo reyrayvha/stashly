@@ -118,6 +118,7 @@ async fn process_batch(
                 .execute(&mut *tx)
                 .await?;
             clear_pending(&mut tx, s.id).await?;
+            crate::family_plans::detach(&mut tx, s.id).await?;
             stats.archived += 1;
         }
     }

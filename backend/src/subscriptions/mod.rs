@@ -46,7 +46,7 @@ pub fn routes() -> Router<AppState> {
 }
 
 /// Membedakan field yang tidak dikirim (`None`) dari `null` eksplisit (`Some(None)`).
-fn double_option<'de, D, T>(d: D) -> Result<Option<Option<T>>, D::Error>
+pub(crate) fn double_option<'de, D, T>(d: D) -> Result<Option<Option<T>>, D::Error>
 where
     D: Deserializer<'de>,
     T: Deserialize<'de>,
@@ -150,6 +150,13 @@ struct Row {
 }
 
 impl Row {
+    fn monthly_equivalent_now(&self) -> i64 {
+        monthly_equivalent(
+            self.amount,
+            Cycle::parse(&self.cycle).unwrap_or(Cycle::Monthly),
+        )
+    }
+
     fn into_subscription(self, today: NaiveDate) -> Subscription {
         let cycle = Cycle::parse(&self.cycle).unwrap_or(Cycle::Monthly);
         Subscription {
@@ -401,6 +408,7 @@ pub async fn update_subscription(
     )
     .map_err(invalid)?;
 
+    let money_changed = f.amount.is_some() || f.cycle.is_some();
     let (set_label, label) = match f.payment_label {
         Some(label) => (true, label),
         None => (false, None),
@@ -434,6 +442,10 @@ pub async fn update_subscription(
         reschedule(&mut tx, user.id, user.tz, id, due, Utc::now()).await?;
     }
     let row = fetch(&mut *tx, &user, id).await?;
+    // FAM-003: harga family plan yang tertaut mengikuti nominal/siklus baru, satu transaksi.
+    if money_changed {
+        crate::family_plans::sync_price(&mut tx, id, row.monthly_equivalent_now()).await?;
+    }
     tx.commit().await?;
     Ok(Json(row.into_subscription(today)))
 }
@@ -468,6 +480,7 @@ pub async fn archive_subscription(
         return Err(AppError::NotFound);
     }
     clear_pending(&mut tx, id).await?;
+    crate::family_plans::detach(&mut tx, id).await?;
     tx.commit().await?;
     Ok(StatusCode::NO_CONTENT)
 }

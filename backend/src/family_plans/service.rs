@@ -1,6 +1,8 @@
 //! Aturan murni family plan: iuran per slot, beban host, dan periode berjalan.
 //! Pembulatan: docs/glossary.md#pembulatan. FAM-010, FAM-011, FAM-023.
 
+use std::collections::BTreeMap;
+
 use chrono::{DateTime, Utc};
 use chrono_tz::Tz;
 
@@ -8,6 +10,97 @@ use crate::{
     money::{ceil_div, ceil_to},
     time::today_in,
 };
+
+pub const NAME_MAX: usize = 40;
+pub const PRICE_MIN: i64 = 1_000;
+pub const PRICE_MAX: i64 = 10_000_000;
+pub const SLOTS_MIN: i64 = 2;
+pub const SLOTS_MAX: i64 = 10;
+
+pub type FieldErrors = BTreeMap<String, String>;
+
+/// Field plan yang sudah bersih (di-trim).
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct PlanFields {
+    pub name: Option<String>,
+    pub price: Option<i64>,
+    pub total_slots: Option<i64>,
+}
+
+/// FAM-001. Hanya field yang diberikan yang diperiksa; `require_*` mewajibkan kehadirannya.
+/// Semua kesalahan dikumpulkan sekaligus.
+pub fn validate_plan(
+    name: Option<String>,
+    price: Option<i64>,
+    total_slots: Option<i64>,
+    require_name: bool,
+    require_price: bool,
+    require_slots: bool,
+) -> Result<PlanFields, FieldErrors> {
+    let mut e = FieldErrors::new();
+    let missing = || "Wajib diisi.".to_string();
+    let name = match name.map(|n| n.trim().to_string()) {
+        None if require_name => {
+            e.insert("name".into(), missing());
+            None
+        }
+        None => None,
+        Some(n) if n.is_empty() => {
+            e.insert("name".into(), "Nama tidak boleh kosong.".into());
+            None
+        }
+        Some(n) if n.chars().count() > NAME_MAX => {
+            e.insert("name".into(), format!("Nama maksimal {NAME_MAX} karakter."));
+            None
+        }
+        Some(n) => Some(n),
+    };
+    match price {
+        None if require_price => {
+            e.insert("price".into(), missing());
+        }
+        Some(p) if !(PRICE_MIN..=PRICE_MAX).contains(&p) => {
+            e.insert(
+                "price".into(),
+                "Harga harus antara Rp 1.000 dan Rp 10.000.000.".into(),
+            );
+        }
+        _ => {}
+    }
+    match total_slots {
+        None if require_slots => {
+            e.insert("total_slots".into(), missing());
+        }
+        Some(n) if !(SLOTS_MIN..=SLOTS_MAX).contains(&n) => {
+            e.insert(
+                "total_slots".into(),
+                "Jumlah slot harus antara 2 dan 10.".into(),
+            );
+        }
+        _ => {}
+    }
+    if e.is_empty() {
+        Ok(PlanFields {
+            name,
+            price,
+            total_slots,
+        })
+    } else {
+        Err(e)
+    }
+}
+
+/// FAM-002/003: harga plan yang tertaut = ekuivalen bulanan langganan, dan harus muat di rentang
+/// harga plan (keputusan: di luar rentang ditolak, bukan dipotong).
+pub fn linked_price(monthly_equivalent: i64) -> Result<i64, &'static str> {
+    if (PRICE_MIN..=PRICE_MAX).contains(&monthly_equivalent) {
+        Ok(monthly_equivalent)
+    } else {
+        Err(
+            "Ekuivalen bulanan langganan harus antara Rp 1.000 dan Rp 10.000.000 agar bisa dipakai di family plan.",
+        )
+    }
+}
 
 /// FAM-010: harga dibagi rata ke SEMUA slot (terisi atau kosong), dibulatkan ke atas ke Rp 100.
 pub fn share_per_slot(price: i64, total_slots: i64) -> i64 {
@@ -43,6 +136,83 @@ pub fn is_valid_period(s: &str) -> bool {
 mod tests {
     use super::*;
     use chrono::TimeZone;
+
+    #[test]
+    fn fam_001_valid_and_boundary_values() {
+        let ok = validate_plan(
+            Some("  Netflix ".into()),
+            Some(1_000),
+            Some(2),
+            true,
+            true,
+            true,
+        );
+        assert_eq!(
+            ok,
+            Ok(PlanFields {
+                name: Some("Netflix".into()),
+                price: Some(1_000),
+                total_slots: Some(2)
+            })
+        );
+        assert!(
+            validate_plan(
+                Some("x".repeat(40)),
+                Some(10_000_000),
+                Some(10),
+                true,
+                true,
+                true
+            )
+            .is_ok()
+        );
+    }
+
+    #[test]
+    fn fam_001_rejects_bad_values_and_reports_all_fields() {
+        let e = validate_plan(Some(" ".into()), Some(999), Some(1), true, true, true).unwrap_err();
+        assert_eq!(
+            e.keys().map(String::as_str).collect::<Vec<_>>(),
+            ["name", "price", "total_slots"]
+        );
+        let e = validate_plan(
+            Some("x".repeat(41)),
+            Some(10_000_001),
+            Some(11),
+            true,
+            true,
+            true,
+        )
+        .unwrap_err();
+        assert_eq!(e.len(), 3);
+        let e = validate_plan(None, None, None, true, true, true).unwrap_err();
+        assert_eq!(e.len(), 3);
+        // PATCH: yang tidak dikirim tidak diwajibkan; yang dikirim tetap diperiksa
+        assert_eq!(
+            validate_plan(None, None, None, false, false, false),
+            Ok(PlanFields::default())
+        );
+        assert!(
+            validate_plan(None, Some(0), None, false, false, false)
+                .unwrap_err()
+                .contains_key("price")
+        );
+        // harga tidak wajib bila plan tertaut ke langganan
+        assert!(validate_plan(Some("A".into()), None, Some(4), true, false, true).is_ok());
+    }
+
+    #[test]
+    fn fam_002_linked_price_must_fit_the_plan_range() {
+        assert_eq!(linked_price(186_000), Ok(186_000));
+        assert_eq!(linked_price(1_000), Ok(1_000));
+        assert_eq!(linked_price(10_000_000), Ok(10_000_000));
+        assert!(linked_price(999).is_err());
+        assert!(linked_price(10_000_001).is_err());
+        assert!(
+            linked_price(84).is_err(),
+            "Rp 1.000/tahun → ekuivalen Rp 84"
+        );
+    }
 
     #[test]
     fn fam_010_011_table_from_the_design() {

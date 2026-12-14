@@ -379,6 +379,7 @@ paths:
       operationId: listFamilyPlans
       x-ac: [FAM-012, FAM-020, FAM-024]
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/FamilyPlan' } } } } }
     post:
       tags: [family-plans]
@@ -388,8 +389,10 @@ paths:
         required: true
         content: { application/json: { schema: { $ref: '#/components/schemas/FamilyPlanInput' } } }
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '201': { description: Dibuat, content: { application/json: { schema: { $ref: '#/components/schemas/FamilyPlan' } } } }
-        '409': { $ref: '#/components/responses/Conflict' }
+        '404': { $ref: '#/components/responses/NotFound' }   # langganan yang ditautkan bukan milik host
+        '409': { $ref: '#/components/responses/Conflict' }   # SUBSCRIPTION_ALREADY_LINKED
         '422': { $ref: '#/components/responses/ValidationFailed' }
 
   /family-plans/{plan_id}:
@@ -399,6 +402,7 @@ paths:
       operationId: getFamilyPlan
       x-ac: [FAM-010, FAM-011, FAM-012, FAM-020]
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/FamilyPlan' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
     patch:
@@ -409,14 +413,17 @@ paths:
         required: true
         content: { application/json: { schema: { $ref: '#/components/schemas/FamilyPlanPatch' } } }
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/FamilyPlan' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
+        '409': { $ref: '#/components/responses/Conflict' }   # SLOTS_IN_USE, SUBSCRIPTION_ALREADY_LINKED
+        '422': { $ref: '#/components/responses/ValidationFailed' }
     delete:
       tags: [family-plans]
       operationId: deleteFamilyPlan
       x-ac: [FAM-007]
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '204': { description: Terhapus }
         '404': { $ref: '#/components/responses/NotFound' }
 
@@ -717,7 +724,7 @@ components:
 
     FamilyPlanInput:
       type: object
-      required: [name, price, total_slots]
+      required: [name, total_slots]   # price wajib kecuali subscription_id diisi
       properties:
         name: { type: string, minLength: 1, maxLength: 40 }
         price: { type: integer, format: int64, minimum: 1000, maximum: 10000000, description: Diabaikan bila subscription_id diisi (FAM-002) }
