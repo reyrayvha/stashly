@@ -8,7 +8,7 @@ Satu baris ≈ satu PR. Centang saat merge. Sebut ID AC di nama test dan di trai
 - [x] T000-03 Docker compose Postgres 16 lokal + `migrations/0001_init.sql` (semua tabel data-model)
 - [x] T000-04 `money.rs` + `time.rs` dengan unit test untuk tabel pembulatan di glossary (dipakai fitur 001–005)
 - [x] T000-05 `/healthz` + bin `export-openapi` + CI — AUTH-032
-- [ ] T000-06 Aktifkan `oasdiff breaking` di CI setelah endpoint fitur pertama ada (sekarang kode baru punya `/healthz`, jadi diff pasti dianggap breaking)
+- [x] T000-06 `oasdiff breaking` di CI: kontrak `api/openapi.yaml` (dasar) vs hasil kode (revisi), gagal pada ERR
 
 ## Auth & profil
 - [x] T000-10 Extractor `CurrentUser` + verifikasi token + test token palsu (signature, aud, iss, exp) — AUTH-003, AUTH-004
