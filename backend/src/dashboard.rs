@@ -52,7 +52,7 @@ pub struct Dashboard {
     pub due_soon: Vec<Subscription>,
     /// Sampai 2 target belum tercapai dengan `target_date` terdekat (HOME-030).
     pub goals: Vec<Goal>,
-    /// Sampai 2 brankas aktif (HOME-031).
+    /// Sampai 2 brankas aktif: belum tercapai dulu, `target_date` terdekat (HOME-031).
     pub vaults: Vec<VaultSummary>,
     pub family_plans: Vec<DashboardPlan>,
 }
@@ -174,7 +174,12 @@ pub async fn get_dashboard(
             .filter(|g| g.remaining > 0)
             .take(2)
             .collect(),
-        vaults: all_vaults.into_iter().take(2).collect(),
+        vaults: {
+            // Yang belum tercapai dulu, lalu `target_date` terdekat (sama dengan target, HOME-030).
+            let mut v = all_vaults;
+            v.sort_by_key(|x| (x.percent >= 100, x.target_date));
+            v.into_iter().take(2).collect()
+        },
         family_plans: plans
             .into_iter()
             .map(|p| DashboardPlan {

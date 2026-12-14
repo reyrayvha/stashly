@@ -26,7 +26,7 @@ Sebagai pengguna, saya ingin satu layar ringkas yang menunjukkan total tabungan,
 
 ### Pintasan
 - **HOME-030:** The app SHALL menampilkan maksimal 2 tile target pribadi (yang `target_date`-nya paling dekat dan belum tercapai), masing-masing berisi aksen, persen, nama, `saved`, dan bar 5 segmen, plus tautan `LIHAT SEMUA`.
-- **HOME-031:** The app SHALL menampilkan maksimal 2 kartu brankas. Setiap kartu berisi jumlah anggota, persen, nama, `total / target`, dan maksimal 4 avatar (lebih dari 4 ditulis `+n`).
+- **HOME-031:** The app SHALL menampilkan maksimal 2 kartu brankas, brankas yang belum tercapai dengan `target_date` terdekat lebih dulu (API mengurutkannya). Setiap kartu berisi jumlah anggota, persen, nama, `total / target`, dan maksimal 4 avatar (lebih dari 4 ditulis `+n`).
 - **HOME-032:** The app SHALL menampilkan pintasan Family Plan dengan ringkasan `{nama} {terisi}/{total}` per plan dan jumlah BELUM bulan ini, mis. `Netflix 4/4 (1 Belum) • Spotify 5/6 (2 Belum)`.
 - **HOME-033:** WHILE pengguna belum punya target, brankas, atau plan, the app SHALL menampilkan empty state dengan tombol aksi pertama, tidak sekadar menyembunyikan bagian itu.
 

@@ -302,3 +302,29 @@ async fn home_003_archived_goals_are_left_out_of_the_month_start_total_too(db: P
         (json!(7_755_000), json!(10))
     );
 }
+
+#[sqlx::test]
+async fn home_031_vaults_are_unreached_first_then_nearest_target_date(db: PgPool) {
+    seed(&db).await;
+    sql(&db, "INSERT INTO vaults (id, name, target_amount, target_date, invite_code, created_by) VALUES
+                ('01900000-0000-7000-8000-0000000000c2', 'Dekat', 50000, {TODAY} + 5, 'DEK2K9', '01900000-0000-7000-8000-000000000001'),
+                ('01900000-0000-7000-8000-0000000000c3', 'Tercapai', 10000, {TODAY} + 1, 'TCP2K9', '01900000-0000-7000-8000-000000000001');
+              INSERT INTO vault_members (vault_id, user_id, role, accent, shape) VALUES
+                ('01900000-0000-7000-8000-0000000000c2', '01900000-0000-7000-8000-000000000001', 'owner', 'blue', 'square'),
+                ('01900000-0000-7000-8000-0000000000c3', '01900000-0000-7000-8000-000000000001', 'owner', 'blue', 'square');
+              INSERT INTO vault_deposits (id, vault_id, user_id, kind, amount) VALUES
+                ('01900000-0000-7000-8000-0000000000d9', '01900000-0000-7000-8000-0000000000c3', '01900000-0000-7000-8000-000000000001', 'deposit', 10000)").await;
+    let d = dash(&db, "raka").await;
+    let names: Vec<_> = d["vaults"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        names,
+        ["Dekat", "Liburan Bareng Bali"],
+        "yang tercapai ke belakang, walau tanggalnya paling dekat"
+    );
+    assert_eq!(d["vault_count"], 3);
+}
