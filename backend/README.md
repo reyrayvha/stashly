@@ -33,7 +33,7 @@ Push notifikasi hanya aktif bila `GOOGLE_APPLICATION_CREDENTIALS` menunjuk ke fi
 | `src/money.rs` | `ceil_div`, `ceil_to`, `percent` — aturan [glossary#pembulatan](../docs/glossary.md#pembulatan) |
 | `src/notify.rs` | Klien FCM HTTP v1 + loop outbox `reminders` (`SKIP LOCKED`), hapus token `UNREGISTERED` (AUTH-013). Fitur menambah renderer per `kind` di `notify::render` |
 | `src/goals/` | Target tabungan: `service.rs` (simulasi, validasi; murni), `mod.rs` (`/v1/goals`, GOAL-001..005, 020..023, 031), `entries.rs` (setor/tarik/batalkan/riwayat, GOAL-010..013) |
-| `src/subscriptions/` | Radar langganan: `service.rs` (ekuivalen bulanan, majukan tanggal, validasi; murni) dan `mod.rs` (`/v1/subscriptions`, SUB-001..005, 030) |
+| `src/subscriptions/` | Radar langganan: `service.rs` (ekuivalen bulanan, majukan tanggal, validasi; murni) `mod.rs` (`/v1/subscriptions`, SUB-001..005, 030), dan `push.rs` (isi dan keputusan kirim pengingat H-3, SUB-023/024) |
 | `src/style.rs` | Aksen warna dan bentuk ikon yang dibagi target/langganan/brankas |
 | `src/pages.rs` | Halaman publik `/hapus-akun` dan `/privasi` (HTML di `src/pages/`, email dari `CONTACT_EMAIL`) untuk Google Play (AUTH-023) |
 | `src/time.rs` | `today_in`, `days_left_inclusive`, `days_until`, `reminder_due_at` |

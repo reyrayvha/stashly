@@ -341,10 +341,11 @@ async fn finish(tx: &mut Transaction<'_, Postgres>, id: Uuid, outcome: &str) -> 
 }
 
 /// Renderer produksi. Setiap fitur menambah cabang `kind`-nya di sini bersama PR yang mulai
-/// menyisipkan reminder kind itu (T002-04 `subscription_due`, T003-05 `vault_*`).
-pub async fn render(_db: PgPool, reminder: Reminder) -> AppResult<Render> {
+/// menyisipkan reminder kind itu (T003-05 `vault_*`; `subscription_due` sudah ada di `subscriptions::push`).
+pub async fn render(db: PgPool, reminder: Reminder) -> AppResult<Render> {
     match reminder.kind.as_str() {
-        "subscription_due" | "vault_deposit" | "vault_reached" => Ok(Render::Unsupported),
+        "subscription_due" => crate::subscriptions::push::render_due(db, reminder).await,
+        "vault_deposit" | "vault_reached" => Ok(Render::Unsupported),
         other => Err(AppError::Internal(format!(
             "kind reminder tak dikenal: {other}"
         ))),

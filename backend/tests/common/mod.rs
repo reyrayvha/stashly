@@ -2,6 +2,8 @@
 //! bukan kunci Firebase asli.
 #![allow(dead_code)]
 
+pub mod fake_fcm;
+
 use std::{
     sync::Arc,
     time::{SystemTime, UNIX_EPOCH},
