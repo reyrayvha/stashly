@@ -51,8 +51,10 @@ pub struct Dashboard {
     /// Langganan 0–3 hari lagi, terdekat dulu, lalu nominal terbesar (HOME-020/021).
     pub due_soon: Vec<Subscription>,
     /// Sampai 2 target belum tercapai dengan `target_date` terdekat (HOME-030).
+    #[schema(max_items = 2)]
     pub goals: Vec<Goal>,
     /// Sampai 2 brankas aktif: belum tercapai dulu, `target_date` terdekat (HOME-031).
+    #[schema(max_items = 2)]
     pub vaults: Vec<VaultSummary>,
     pub family_plans: Vec<DashboardPlan>,
 }

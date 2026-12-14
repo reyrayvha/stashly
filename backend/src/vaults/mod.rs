@@ -97,6 +97,7 @@ pub struct VaultSummary {
     pub member_count: i64,
     pub my_contribution: i64,
     /// Sampai 4 anggota pertama, urut bergabung.
+    #[schema(max_items = 4)]
     pub avatars: Vec<Avatar>,
 }
 

@@ -169,7 +169,7 @@ paths:
               required: [kind, amount]
               properties:
                 kind: { type: string, enum: [deposit, withdrawal] }
-                amount: { $ref: '#/components/schemas/Rupiah' }
+                amount: { type: integer, format: int64, minimum: 1, maximum: 1000000000 }
                 note: { type: string, maxLength: 80 }
       responses:
         '401': { $ref: '#/components/responses/Unauthenticated' }
@@ -351,7 +351,7 @@ paths:
               type: object
               required: [amount]
               properties:
-                amount: { $ref: '#/components/schemas/Rupiah' }
+                amount: { type: integer, format: int64, minimum: 1, maximum: 1000000000 }
                 note: { type: string, maxLength: 80 }
       responses:
         '401': { $ref: '#/components/responses/Unauthenticated' }
@@ -734,14 +734,14 @@ components:
       properties:
         name: { type: string, minLength: 1, maxLength: 40 }
         price: { type: integer, format: int64, minimum: 1000, maximum: 10000000, description: Diabaikan bila subscription_id diisi (FAM-002) }
-        total_slots: { type: integer, minimum: 2, maximum: 10 }
+        total_slots: { type: integer, format: int64, minimum: 2, maximum: 10 }
         subscription_id: { type: [string, 'null'], format: uuid }
     FamilyPlanPatch:
       type: object
       properties:
         name: { type: string, minLength: 1, maxLength: 40 }
         price: { type: integer, format: int64, minimum: 1000, maximum: 10000000 }
-        total_slots: { type: integer, minimum: 2, maximum: 10 }
+        total_slots: { type: integer, format: int64, minimum: 2, maximum: 10 }
         subscription_id: { type: [string, 'null'], format: uuid }
     MemberName:
       type: object

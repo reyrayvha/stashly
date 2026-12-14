@@ -13,12 +13,43 @@ use utoipa::ToSchema;
 #[derive(Debug, Serialize, ToSchema)]
 pub struct ErrorBody {
     /// Kode stabil untuk klien, mis. `NOT_FOUND`.
+    #[schema(value_type = ErrorCode)]
     pub code: &'static str,
     /// Pesan berbahasa Indonesia untuk ditampilkan.
     pub message: String,
     /// Field → pesan, hanya untuk `VALIDATION_FAILED`.
     #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub fields: Option<BTreeMap<String, String>>,
+}
+
+/// Hanya untuk dokumentasi OpenAPI: daftar kode yang dijanjikan kontrak (`Error.code`).
+#[derive(ToSchema)]
+#[schema(rename_all = "SCREAMING_SNAKE_CASE")]
+#[allow(dead_code)]
+pub enum ErrorCode {
+    Unauthenticated,
+    NotFound,
+    ValidationFailed,
+    InsufficientSaved,
+    AlreadyReversed,
+    EntryIsReversal,
+    GoalArchived,
+    PaymentLabelLooksSensitive,
+    InviteNotFound,
+    VaultFull,
+    VaultArchived,
+    OwnerCannotLeave,
+    NotEntryOwner,
+    NotVaultOwner,
+    PlanFull,
+    HostSlot,
+    SlotsInUse,
+    SubscriptionAlreadyLinked,
+    HostAlwaysPaid,
+    PeriodNotCurrent,
+    Unavailable,
+    Internal,
 }
 
 #[derive(Debug, thiserror::Error)]
