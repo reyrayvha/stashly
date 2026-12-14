@@ -25,7 +25,7 @@ Urutan dalam satu transaksi:
 2. `UPDATE vault_deposits SET user_id = NULL`.
 3. `DELETE FROM users` (cascade ke tabel lain).
 
-Dalam transaksi yang sama, sisipkan `firebase_uid` ke `pending_firebase_deletions`. Setelah commit, panggil Firebase `accounts:delete`. Bila berhasil, baris tersebut dihapus. Bila gagal, loop job mencoba ulang (maksimal 5 kali, lalu dicatat sebagai error).
+Dalam transaksi yang sama, sisipkan `firebase_uid` ke `pending_firebase_deletions`. Setelah commit, panggil Firebase `accounts:delete`. Bila berhasil, baris tersebut dihapus. Bila gagal, loop job mencoba ulang dengan jeda `attempts²` menit (0, 1, 4, 9, 16; maksimal 5 kali), lalu dicatat sebagai error dan barisnya dibiarkan untuk ditangani manual. `USER_NOT_FOUND` dari Firebase dianggap sukses. Berjalan di proses yang sama dengan loop notifikasi dan butuh `GOOGLE_APPLICATION_CREDENTIALS` yang sama (service account perlu izin hapus user Firebase Auth).
 
 ## Layar
 | Layar | Status desain |
