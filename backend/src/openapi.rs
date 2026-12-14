@@ -34,6 +34,9 @@ use utoipa::{
         crate::vaults::regenerate_invite_code,
         crate::vaults::leave_vault,
         crate::vaults::archive_vault,
+        crate::vaults::entries::list_entries,
+        crate::vaults::entries::create_entry,
+        crate::vaults::entries::reverse_entry,
         crate::devices::register_device,
         crate::devices::unregister_device
     ),
@@ -58,6 +61,7 @@ use utoipa::{
         crate::subscriptions::SubscriptionPatch,
         crate::subscriptions::CycleDoc,
         crate::vaults::VaultInput,
+        crate::vaults::entries::VaultEntryInput,
         crate::vaults::JoinInput,
         crate::vaults::InviteCode,
         crate::vaults::Avatar,

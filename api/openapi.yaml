@@ -335,8 +335,10 @@ paths:
       x-ac: [VLT-012]
       parameters: [ { $ref: '#/components/parameters/Cursor' } ]
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/LedgerPage' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }   # cursor tidak valid
     post:
       tags: [vaults]
       operationId: createVaultEntry
@@ -352,9 +354,10 @@ paths:
                 amount: { $ref: '#/components/schemas/Rupiah' }
                 note: { type: string, maxLength: 80 }
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '201': { description: Tercatat, content: { application/json: { schema: { $ref: '#/components/schemas/VaultDetail' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
+        '409': { $ref: '#/components/responses/Conflict' }   # VAULT_ARCHIVED
         '422': { $ref: '#/components/responses/ValidationFailed' }
 
   /vaults/{vault_id}/entries/{entry_id}/reverse:
@@ -364,10 +367,11 @@ paths:
       operationId: reverseVaultEntry
       x-ac: [VLT-011, VLT-013]
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '201': { description: Dibatalkan, content: { application/json: { schema: { $ref: '#/components/schemas/VaultDetail' } } } }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
+        '409': { $ref: '#/components/responses/Conflict' }   # ALREADY_REVERSED, ENTRY_IS_REVERSAL, VAULT_ARCHIVED
 
   /family-plans:
     get:
@@ -522,7 +526,7 @@ components:
       properties:
         code:
           type: string
-          enum: [UNAUTHENTICATED, NOT_FOUND, VALIDATION_FAILED, INSUFFICIENT_SAVED, ENTRY_ALREADY_REVERSED, GOAL_ARCHIVED,
+          enum: [UNAUTHENTICATED, NOT_FOUND, VALIDATION_FAILED, INSUFFICIENT_SAVED, ALREADY_REVERSED, ENTRY_IS_REVERSAL, GOAL_ARCHIVED,
                  PAYMENT_LABEL_LOOKS_SENSITIVE, INVITE_NOT_FOUND, VAULT_FULL, VAULT_ARCHIVED, OWNER_CANNOT_LEAVE,
                  NOT_ENTRY_OWNER, NOT_VAULT_OWNER, PLAN_FULL, SLOTS_IN_USE, SUBSCRIPTION_ALREADY_LINKED, HOST_ALWAYS_PAID,
                  PERIOD_NOT_CURRENT, UNAVAILABLE, INTERNAL]
