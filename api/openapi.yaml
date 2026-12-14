@@ -49,6 +49,7 @@ paths:
         content: { application/json: { schema: { $ref: '#/components/schemas/MeUpdate' } } }
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '422': { $ref: '#/components/responses/ValidationFailed' }
     delete:
       tags: [me]
@@ -508,7 +509,7 @@ components:
           enum: [UNAUTHENTICATED, NOT_FOUND, VALIDATION_FAILED, INSUFFICIENT_SAVED, ENTRY_ALREADY_REVERSED, GOAL_ARCHIVED,
                  PAYMENT_LABEL_LOOKS_SENSITIVE, INVITE_NOT_FOUND, VAULT_FULL, VAULT_ARCHIVED, OWNER_CANNOT_LEAVE,
                  NOT_ENTRY_OWNER, NOT_VAULT_OWNER, PLAN_FULL, SLOTS_IN_USE, SUBSCRIPTION_ALREADY_LINKED, HOST_ALWAYS_PAID,
-                 PERIOD_NOT_CURRENT, INTERNAL]
+                 PERIOD_NOT_CURRENT, UNAVAILABLE, INTERNAL]
         message: { type: string, description: Pesan bahasa Indonesia untuk ditampilkan }
         fields:
           type: object

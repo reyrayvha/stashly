@@ -1,14 +1,45 @@
 //! Spesifikasi OpenAPI yang dihasilkan dari kode (utoipa).
 //! Endpoint baru WAJIB didaftarkan di `paths(...)` di bawah.
 
-use utoipa::OpenApi;
+use utoipa::{
+    Modify, OpenApi,
+    openapi::security::{HttpAuthScheme, HttpBuilder, SecurityScheme},
+};
 
 #[derive(OpenApi)]
 #[openapi(
     info(title = "Stashly API", version = "0.1.0"),
     servers((url = "https://api.stashly.id/v1"), (url = "http://localhost:8080/v1")),
-    paths(crate::health::healthz),
-    components(schemas(crate::error::ErrorBody, crate::health::Health)),
-    tags((name = "system"))
+    paths(crate::health::healthz, crate::me::get_me, crate::me::update_me),
+    components(schemas(
+        crate::error::ErrorBody,
+        crate::health::Health,
+        crate::me::Me,
+        crate::me::MeUpdate
+    )),
+    modifiers(&FirebaseAuth),
+    // Semua endpoint butuh token, kecuali yang menulis `security(())` sendiri (mis. /healthz).
+    security(("firebase" = [])),
+    tags((name = "system"), (name = "me"))
 )]
 pub struct ApiDoc;
+
+/// Skema keamanan `firebase`: header `Authorization: Bearer <ID token>` (ADR-0002).
+struct FirebaseAuth;
+
+impl Modify for FirebaseAuth {
+    fn modify(&self, openapi: &mut utoipa::openapi::OpenApi) {
+        openapi
+            .components
+            .get_or_insert_default()
+            .add_security_scheme(
+                "firebase",
+                SecurityScheme::Http(
+                    HttpBuilder::new()
+                        .scheme(HttpAuthScheme::Bearer)
+                        .bearer_format("Firebase ID token (JWT RS256)")
+                        .build(),
+                ),
+            );
+    }
+}
