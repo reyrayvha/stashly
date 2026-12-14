@@ -152,6 +152,7 @@ paths:
       x-ac: [GOAL-013]
       parameters: [ { $ref: '#/components/parameters/Cursor' } ]
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/LedgerPage' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
     post:
@@ -170,6 +171,7 @@ paths:
                 amount: { $ref: '#/components/schemas/Rupiah' }
                 note: { type: string, maxLength: 80 }
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '201': { description: Tercatat; mengembalikan target terbaru, content: { application/json: { schema: { $ref: '#/components/schemas/Goal' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
@@ -182,9 +184,11 @@ paths:
       operationId: reverseGoalEntry
       x-ac: [GOAL-012]
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '201': { description: Dibatalkan, content: { application/json: { schema: { $ref: '#/components/schemas/Goal' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
 
   /subscriptions:
     get:

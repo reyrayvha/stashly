@@ -4,7 +4,7 @@
 - [x] T001-01 `goals::service::simulate` + `percent` + `days_left` beserta kasus uji wajib — GOAL-020, GOAL-021, GOAL-022, GOAL-023, GOAL-031
 - [x] T001-02 `POST/GET /goals`, `GET /goals/{id}` + validasi — GOAL-001, GOAL-002, GOAL-003
 - [x] T001-03 `PATCH /goals/{id}`, `POST /goals/{id}/archive` — GOAL-004, GOAL-005
-- [ ] T001-04 Entri: setor/tarik/reverse dengan transaksi + kunci baris — GOAL-010, GOAL-011, GOAL-012
+- [x] T001-04 Entri: setor/tarik/reverse dengan transaksi + kunci baris — GOAL-010, GOAL-011, GOAL-012
 - [ ] T001-05 Riwayat entri dengan cursor — GOAL-013
 - [ ] T001-06 Test otorisasi: goal milik user lain → 404 di semua endpoint — AUTH-031
 

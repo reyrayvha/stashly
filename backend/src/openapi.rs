@@ -20,6 +20,8 @@ use utoipa::{
         crate::goals::get_goal,
         crate::goals::update_goal,
         crate::goals::archive_goal,
+        crate::goals::entries::create_entry,
+        crate::goals::entries::reverse_entry,
         crate::devices::register_device,
         crate::devices::unregister_device
     ),
@@ -35,6 +37,7 @@ use utoipa::{
         crate::goals::Goal,
         crate::goals::GoalInput,
         crate::goals::GoalPatch,
+        crate::goals::entries::EntryInput,
         crate::goals::service::Simulation,
         crate::goals::service::SimState,
         crate::style::Accent,
