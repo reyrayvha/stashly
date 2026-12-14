@@ -79,6 +79,7 @@ pub async fn update_me(
     ApiJson(input): ApiJson<MeUpdate>,
 ) -> AppResult<Json<Me>> {
     let input = validate(input)?;
+    let mut tx = state.db.begin().await?;
     let me = sqlx::query_as::<_, Me>(
         "UPDATE users SET
              display_name   = COALESCE($2, display_name),
@@ -91,8 +92,15 @@ pub async fn update_me(
     .bind(input.display_name)
     .bind(input.tz)
     .bind(input.notify_enabled)
-    .fetch_one(&state.db)
+    .fetch_one(&mut *tx)
     .await?;
+    // SUB-027: pengingat yang belum terkirim mengikuti zona baru.
+    if let Some(tz) = parse_tz(&me.tz)
+        && tz != user.tz
+    {
+        crate::subscriptions::reschedule_for_tz(&mut tx, user.id, tz, chrono::Utc::now()).await?;
+    }
+    tx.commit().await?;
     Ok(Json(me))
 }
 
