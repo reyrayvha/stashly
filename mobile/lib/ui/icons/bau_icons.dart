@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../tokens.dart';
 
-enum BauIconKind { home, goals, radar, coSave, plus }
+enum BauIconKind { home, goals, radar, coSave, plus, check, cross, warning }
 
 class BauIcon extends StatelessWidget {
   const BauIcon(
@@ -79,6 +79,29 @@ class _IconPainter extends CustomPainter {
           ..strokeWidth = s.width / 8;
         canvas.drawLine(Offset(12 * u, 4 * u), Offset(12 * u, 20 * u), p);
         canvas.drawLine(Offset(4 * u, 12 * u), Offset(20 * u, 12 * u), p);
+      case BauIconKind.check:
+        canvas.drawPath(
+          Path()
+            ..moveTo(4 * u, 13 * u)
+            ..lineTo(10 * u, 19 * u)
+            ..lineTo(20 * u, 6 * u),
+          stroke..strokeWidth = s.width / 7,
+        );
+      case BauIconKind.cross:
+        final c = stroke..strokeWidth = s.width / 7;
+        canvas.drawLine(Offset(5 * u, 5 * u), Offset(19 * u, 19 * u), c);
+        canvas.drawLine(Offset(19 * u, 5 * u), Offset(5 * u, 19 * u), c);
+      case BauIconKind.warning:
+        canvas.drawPath(
+          Path()
+            ..moveTo(12 * u, 3 * u)
+            ..lineTo(22 * u, 21 * u)
+            ..lineTo(2 * u, 21 * u)
+            ..close(),
+          stroke,
+        );
+        canvas.drawLine(Offset(12 * u, 9 * u), Offset(12 * u, 15 * u), stroke);
+        canvas.drawCircle(Offset(12 * u, 18 * u), 1 * u, fill);
     }
   }
 
