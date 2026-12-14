@@ -18,3 +18,22 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # Font dibundel (lisensi OFL, teks lisensi di assets/fonts/licenses). Tanpa unduhan saat runtime,
+  # supaya golden test deterministik. Space Grotesk dan Instrument Sans adalah font variabel:
+  # fontWeight dipetakan ke sumbu wght.
+  assets:
+    - assets/fonts/licenses/
+
+  fonts:
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk.ttf
+    - family: InstrumentSans
+      fonts:
+        - asset: assets/fonts/InstrumentSans.ttf
+    - family: SpaceMono
+      fonts:
+        - asset: assets/fonts/SpaceMono-Regular.ttf
+        - asset: assets/fonts/SpaceMono-Bold.ttf
+          weight: 700
