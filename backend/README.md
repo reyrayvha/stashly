@@ -15,12 +15,15 @@ curl http://localhost:8080/v1/healthz    # {"status":"ok"}
 cargo fmt --check; cargo clippy --all-targets -- -D warnings; cargo test
 cargo run -q --bin export-openapi > ../api/openapi.generated.yaml
 ```
+`cargo run` butuh `FIREBASE_PROJECT_ID` (ID proyek Firebase). Test memakai kunci RSA palsu di `tests/fixtures/`, bukan kunci asli.
+
 `cargo test` butuh `DATABASE_URL` (diambil dari `.env` atau environment). Test `#[sqlx::test]` membuat database sementara sendiri per test.
 
 ## Struktur
 | Path | Isi |
 |---|---|
 | `src/lib.rs` | `AppState`, router `/v1`, fallback 404 JSON |
+| `src/auth.rs` | Verifikasi ID token Firebase (kunci Google di-cache) + extractor `CurrentUser` (AUTH-003/004) |
 | `src/error.rs` | `AppError` → `{code, message, fields?}` (AUTH-030) |
 | `src/money.rs` | `ceil_div`, `ceil_to`, `percent` — aturan [glossary#pembulatan](../docs/glossary.md#pembulatan) |
 | `src/time.rs` | `today_in`, `days_left_inclusive`, `days_until`, `reminder_due_at` |
