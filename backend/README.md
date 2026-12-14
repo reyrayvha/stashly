@@ -25,6 +25,7 @@ cargo run -q --bin export-openapi > ../api/openapi.generated.yaml
 | `src/lib.rs` | `AppState`, router `/v1`, fallback 404 JSON |
 | `src/auth.rs` | Verifikasi ID token Firebase (kunci Google di-cache) + extractor `CurrentUser` (AUTH-003/004) |
 | `src/authz.rs` | `owned()`, `vault_role()`, `ApiPath` — milik orang lain / ID rusak → 404 (AUTH-031). Baca doc modulnya sebelum menulis handler ber-ID |
+| `src/devices.rs` | `POST/DELETE /me/devices` — token FCM unik, pindah ke user yang login (AUTH-010/011) |
 | `src/error.rs` | `AppError` → `{code, message, fields?}` (AUTH-030) |
 | `src/money.rs` | `ceil_div`, `ceil_to`, `percent` — aturan [glossary#pembulatan](../docs/glossary.md#pembulatan) |
 | `src/time.rs` | `today_in`, `days_left_inclusive`, `days_until`, `reminder_due_at` |

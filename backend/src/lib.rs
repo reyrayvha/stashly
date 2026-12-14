@@ -3,6 +3,7 @@
 pub mod auth;
 pub mod authz;
 pub mod config;
+pub mod devices;
 pub mod error;
 pub mod extract;
 pub mod health;
@@ -25,7 +26,10 @@ pub struct AppState {
 
 /// Router lengkap. Semua endpoint berada di bawah `/v1` (lihat `servers` di api/openapi.yaml).
 pub fn app(state: AppState) -> Router {
-    let v1 = Router::new().merge(health::routes()).merge(me::routes());
+    let v1 = Router::new()
+        .merge(health::routes())
+        .merge(me::routes())
+        .merge(devices::routes());
     Router::new()
         .nest("/v1", v1)
         // Route tak dikenal tetap memakai bentuk error JSON (AUTH-030).
