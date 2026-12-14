@@ -15,9 +15,9 @@
 Migrasi `0001_init.sql` membuat **semua** tabel di [data-model.md](../../data-model.md) sekaligus, supaya fitur berikutnya tidak perlu migrasi untuk MVP.
 
 ## Verifikasi token (src/auth.rs)
-- Public key diambil dari `https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com` dan di-cache selama `max-age` (`RwLock<Cache>`).
+- Public key diambil dalam format JWK dari `https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com` (kunci sama dengan endpoint x509) dan di-cache selama `max-age` (`RwLock<Cache>`). `kid` baru memicu ambil ulang, paling cepat sekali per 60 detik. Bila Google tak terjangkau → `503 UNAVAILABLE`, bukan 401.
 - Extractor `CurrentUser { id, firebase_uid, tz }`. Upsert user memakai `INSERT … ON CONFLICT (firebase_uid) DO UPDATE SET email = EXCLUDED.email RETURNING …`.
-- Untuk test: `AUTH_TEST_MODE` dengan kunci RSA lokal. Fitur ini hanya aktif di `cfg(test)`, tidak pernah di build rilis.
+- Untuk test: `KeyStore::fixed(...)` dengan kunci RSA khusus test di `backend/tests/fixtures/`. Tidak ada env var atau konfigurasi yang bisa memilihnya; `main.rs` selalu memakai `KeyStore::google()`.
 
 ## Hapus akun
 Urutan dalam satu transaksi:
@@ -36,3 +36,8 @@ Dalam transaksi yang sama, sisipkan `firebase_uid` ke `pending_firebase_deletion
 ## Edge case
 - Token valid tapi user dihapus di DB lalu login lagi: user dibuat baru (data lama sudah hilang). Ini perilaku yang diharapkan.
 - Dua HP dengan akun sama: keduanya punya baris `devices` sendiri dan keduanya menerima push.
+
+## Profil (src/me.rs)
+- `PATCH /me` semua field opsional; field yang tidak dikirim atau `null` tidak diubah. `display_name` di-trim dulu, lalu dicek 1–24 karakter (dihitung per karakter, bukan byte).
+- Semua error validasi dikumpulkan dalam satu respons `422` (`fields`), dan tidak ada perubahan sebagian.
+- Body JSON rusak / tipe salah / tanpa `Content-Type: application/json` → `422 VALIDATION_FAILED` dengan `fields.body` (extractor `ApiJson`, AUTH-030).
