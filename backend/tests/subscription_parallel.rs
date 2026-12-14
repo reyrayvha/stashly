@@ -63,8 +63,9 @@ async fn user(db: &PgPool, uid: &str, tokens: &[&str]) -> Uuid {
 /// pengingat yang sudah jatuh tempo (siap kirim).
 async fn seed(db: &PgPool, user: Uuid, n: i32, due_in: i64, prefix: &str) {
     sqlx::query(
-        "INSERT INTO subscriptions (id, user_id, name, amount, cycle, next_due_date, accent)
-         SELECT gen_random_uuid(), $1, $4 || i, 10000, 'monthly', $2, 'blue' FROM generate_series(1, $3) AS i",
+        "INSERT INTO subscriptions (id, user_id, name, amount, cycle, next_due_date, due_day, accent)
+         SELECT gen_random_uuid(), $1, $4 || i, 10000, 'monthly', $2, EXTRACT(day FROM $2::date), 'blue'
+         FROM generate_series(1, $3) AS i",
     )
     .bind(user)
     .bind(today() + Days::days(due_in))

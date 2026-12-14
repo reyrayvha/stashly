@@ -73,9 +73,9 @@ async fn seed(db: &PgPool) {
              ('{}', '{SITI}', 'Liburan', 3000000, '2027-06-01', 'red', 'circle');
          INSERT INTO goal_deposits (id, goal_id, user_id, kind, amount)
              SELECT gen_random_uuid(), id, user_id, 'deposit', 50000 FROM goals;
-         INSERT INTO subscriptions (id, user_id, name, amount, cycle, next_due_date, accent) VALUES
-             ('{}', '{RAKA}', 'Netflix', 186000, 'monthly', '2026-12-16', 'red'),
-             ('{}', '{SITI}', 'Spotify', 54990, 'monthly', '2026-12-20', 'blue');
+         INSERT INTO subscriptions (id, user_id, name, amount, cycle, next_due_date, due_day, accent) VALUES
+             ('{}', '{RAKA}', 'Netflix', 186000, 'monthly', '2026-12-16', 16, 'red'),
+             ('{}', '{SITI}', 'Spotify', 54990, 'monthly', '2026-12-20', 20, 'blue');
          INSERT INTO reminders (id, user_id, kind, ref_id, due_at) VALUES
              ('{}', '{RAKA}', 'subscription_due', '{}', now()), ('{}', '{SITI}', 'subscription_due', '{}', now());
          INSERT INTO family_plans (id, host_id, name, price, total_slots) VALUES ('{}', '{RAKA}', 'Spotify Family', 86900, 6);

@@ -107,8 +107,8 @@ async fn seed(db: &PgPool) {
          INSERT INTO goal_deposits (id, goal_id, user_id, kind, amount) VALUES
              ('{ENTRY_RAKA}', '{GOAL_RAKA}', '{RAKA}', 'deposit', 50000),
              ('{ENTRY_SITI}', '{GOAL_SITI}', '{SITI}', 'deposit', 70000);
-         INSERT INTO subscriptions (id, user_id, name, amount, cycle, next_due_date, accent) VALUES
-             ('{SUB_RAKA}', '{RAKA}', 'Netflix', 186000, 'monthly', '2026-12-16', 'red');
+         INSERT INTO subscriptions (id, user_id, name, amount, cycle, next_due_date, due_day, accent) VALUES
+             ('{SUB_RAKA}', '{RAKA}', 'Netflix', 186000, 'monthly', '2026-12-16', 16, 'red');
          INSERT INTO family_plans (id, host_id, name, price, total_slots) VALUES
              ('{PLAN_RAKA}', '{RAKA}', 'Spotify Family', 86900, 6);
          INSERT INTO vaults (id, name, target_amount, target_date, invite_code, created_by) VALUES

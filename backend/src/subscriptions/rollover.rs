@@ -1,9 +1,9 @@
-//! Perpanjangan dan arsip otomatis setelah tanggal tagih lewat (SUB-025, SUB-026).
+//! Perpanjangan dan arsip otomatis setelah tanggal tagih lewat (SUB-025, SUB-026, SUB-028).
 //!
 //! Satu tick ([`run_once`]) memproses langganan aktif yang `next_due_date`-nya sudah lewat di
 //! zona pengguna:
-//! - `auto_renew = true`  → majukan tanggal tagih (satu siklus, atau lebih bila tertinggal) dan
-//!   jadwalkan ulang pengingat H-3 untuk tanggal baru;
+//! - `auto_renew = true`  → majukan tanggal tagih (satu siklus, atau lebih bila tertinggal) dari
+//!   hari jangkar `due_day`, lalu jadwalkan ulang pengingat H-3 untuk tanggal baru;
 //! - `auto_renew = false` → arsipkan dan hapus pengingat yang belum terkirim.
 //!
 //! Berjalan di tiap tick job (`JOB_INTERVAL_SECS`, default 2 menit), jadi perpanjangan terjadi
@@ -40,6 +40,7 @@ struct Due {
     user_id: Uuid,
     cycle: String,
     next_due_date: NaiveDate,
+    due_day: i16,
     auto_renew: bool,
 }
 
@@ -86,7 +87,7 @@ async fn process_batch(
 ) -> AppResult<i64> {
     let mut tx = db.begin().await?;
     let due: Vec<Due> = sqlx::query_as(
-        "SELECT s.id, s.user_id, s.cycle, s.next_due_date, s.auto_renew
+        "SELECT s.id, s.user_id, s.cycle, s.next_due_date, s.due_day, s.auto_renew
          FROM subscriptions s JOIN users u ON u.id = s.user_id
          WHERE s.archived_at IS NULL AND u.tz = $1 AND s.next_due_date < $2
          ORDER BY s.next_due_date, s.id
@@ -103,7 +104,9 @@ async fn process_batch(
     for s in due {
         if s.auto_renew {
             let cycle = Cycle::parse(&s.cycle).unwrap_or(Cycle::Monthly);
-            let next = roll_forward(s.next_due_date, cycle, today);
+            // Jangkar `due_day` tidak diubah: 31 Jan → 28 Feb → 31 Mar (SUB-028).
+            let anchor = u32::try_from(s.due_day).unwrap_or(1);
+            let next = roll_forward(s.next_due_date, cycle, anchor, today);
             sqlx::query("UPDATE subscriptions SET next_due_date = $2 WHERE id = $1")
                 .bind(s.id)
                 .bind(next)

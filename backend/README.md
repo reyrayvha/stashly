@@ -44,4 +44,5 @@ Push notifikasi hanya aktif bila `GOOGLE_APPLICATION_CREDENTIALS` menunjuk ke fi
 | `src/health.rs` | `GET /v1/healthz` (AUTH-032) |
 | `src/openapi.rs` | Daftar endpoint untuk utoipa — setiap endpoint baru wajib didaftarkan |
 | `migrations/0001_init.sql` | Semua tabel MVP |
+| `migrations/0003_subscription_due_day.sql` | Kolom jangkar `subscriptions.due_day` + isi data lama (SUB-028) |
 | `tests/` | Test integrasi per fitur |

@@ -207,7 +207,7 @@ async fn sub_025_overdue_is_judged_in_each_users_own_timezone(db: PgPool) {
         .await
         .unwrap();
         let sid = Uuid::now_v7();
-        sqlx::query("INSERT INTO subscriptions (id, user_id, name, amount, cycle, next_due_date, accent) VALUES ($1, $2, $3, 10000, 'monthly', $4::date, 'blue')")
+        sqlx::query("INSERT INTO subscriptions (id, user_id, name, amount, cycle, next_due_date, due_day, accent) VALUES ($1, $2, $3, 10000, 'monthly', $4::date, EXTRACT(day FROM $4::date), 'blue')")
             .bind(sid)
             .bind(uid)
             .bind(name)
@@ -344,8 +344,8 @@ async fn sub_025_two_parallel_workers_advance_each_subscription_exactly_once(db:
         .unwrap();
     let base = date_in(-3);
     sqlx::query(
-        "INSERT INTO subscriptions (id, user_id, name, amount, cycle, next_due_date, accent, auto_renew)
-         SELECT gen_random_uuid(), $1, 'S' || i, 10000, 'monthly', $2, 'blue', (i % 2 = 0)
+        "INSERT INTO subscriptions (id, user_id, name, amount, cycle, next_due_date, due_day, accent, auto_renew)
+         SELECT gen_random_uuid(), $1, 'S' || i, 10000, 'monthly', $2, EXTRACT(day FROM $2::date), 'blue', (i % 2 = 0)
          FROM generate_series(1, 250) AS i",
     )
     .bind(uid)
@@ -396,8 +396,8 @@ async fn sub_025_more_than_one_batch_is_fully_processed(db: PgPool) {
         .await
         .unwrap();
     sqlx::query(
-        "INSERT INTO subscriptions (id, user_id, name, amount, cycle, next_due_date, accent)
-         SELECT gen_random_uuid(), $1, 'S' || i, 10000, 'monthly', $2, 'blue' FROM generate_series(1, 230) AS i",
+        "INSERT INTO subscriptions (id, user_id, name, amount, cycle, next_due_date, due_day, accent)
+         SELECT gen_random_uuid(), $1, 'S' || i, 10000, 'monthly', $2, EXTRACT(day FROM $2::date), 'blue' FROM generate_series(1, 230) AS i",
     )
     .bind(uid)
     .bind(date_in(-2))
@@ -418,7 +418,7 @@ async fn sub_025_unknown_timezone_name_does_not_break_the_tick(db: PgPool) {
         .execute(&db)
         .await
         .unwrap();
-    sqlx::query("INSERT INTO subscriptions (id, user_id, name, amount, cycle, next_due_date, accent) VALUES (gen_random_uuid(), $1, 'X', 10000, 'monthly', $2, 'blue')")
+    sqlx::query("INSERT INTO subscriptions (id, user_id, name, amount, cycle, next_due_date, due_day, accent) VALUES (gen_random_uuid(), $1, 'X', 10000, 'monthly', $2, EXTRACT(day FROM $2::date), 'blue')")
         .bind(uid)
         .bind(date_in(-2))
         .execute(&db)
