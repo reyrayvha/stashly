@@ -60,14 +60,22 @@ async fn main() {
         );
     }
 
+    let contact_email: Arc<str> = config.contact_email.as_str().into();
     let auth = Arc::new(FirebaseVerifier::new(
         config.firebase_project_id,
         KeyStore::google(),
     ));
-    axum::serve(listener, app(AppState { db, auth }))
-        .with_graceful_shutdown(async {
-            let _ = tokio::signal::ctrl_c().await;
-        })
-        .await
-        .expect("server berhenti dengan error");
+    axum::serve(
+        listener,
+        app(AppState {
+            db,
+            auth,
+            contact_email,
+        }),
+    )
+    .with_graceful_shutdown(async {
+        let _ = tokio::signal::ctrl_c().await;
+    })
+    .await
+    .expect("server berhenti dengan error");
 }

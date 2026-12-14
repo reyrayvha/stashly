@@ -17,7 +17,7 @@ cargo run -q --bin export-openapi > ../api/openapi.generated.yaml
 ```
 Push notifikasi hanya aktif bila `GOOGLE_APPLICATION_CREDENTIALS` menunjuk ke file service account Firebase (jangan di-commit); tanpa itu server tetap jalan dengan peringatan.
 
-`cargo run` butuh `FIREBASE_PROJECT_ID` (ID proyek Firebase). Test memakai kunci RSA palsu di `tests/fixtures/`, bukan kunci asli.
+`cargo run` butuh `CONTACT_EMAIL` (email kontak di halaman publik; ganti dengan milikmu sebelum rilis) dan `FIREBASE_PROJECT_ID` (ID proyek Firebase). Test memakai kunci RSA palsu di `tests/fixtures/`, bukan kunci asli.
 
 `cargo test` butuh `DATABASE_URL` (diambil dari `.env` atau environment). Test `#[sqlx::test]` membuat database sementara sendiri per test.
 
@@ -34,6 +34,7 @@ Push notifikasi hanya aktif bila `GOOGLE_APPLICATION_CREDENTIALS` menunjuk ke fi
 | `src/notify.rs` | Klien FCM HTTP v1 + loop outbox `reminders` (`SKIP LOCKED`), hapus token `UNREGISTERED` (AUTH-013). Fitur menambah renderer per `kind` di `notify::render` |
 | `src/goals/` | Target tabungan: `service.rs` (simulasi, validasi; murni) dan `mod.rs` (`/v1/goals`, GOAL-001..005, 020..023, 031) |
 | `src/style.rs` | Aksen warna dan bentuk ikon yang dibagi target/langganan/brankas |
+| `src/pages.rs` | Halaman publik `/hapus-akun` dan `/privasi` (HTML di `src/pages/`, email dari `CONTACT_EMAIL`) untuk Google Play (AUTH-023) |
 | `src/time.rs` | `today_in`, `days_left_inclusive`, `days_until`, `reminder_due_at` |
 | `src/firebase_admin.rs` | Hapus user Firebase dari `pending_firebase_deletions` + retry berjeda (AUTH-022) |
 | `src/health.rs` | `GET /v1/healthz` (AUTH-032) |
