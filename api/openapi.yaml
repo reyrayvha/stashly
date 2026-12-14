@@ -57,15 +57,10 @@ paths:
       x-ac: [AUTH-020, AUTH-021, AUTH-022]
       requestBody:
         required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [confirm]
-              properties:
-                confirm: { type: string, const: HAPUS }
+        content: { application/json: { schema: { $ref: '#/components/schemas/DeleteMe' } } }
       responses:
         '204': { description: Akun dan data terhapus }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '422': { $ref: '#/components/responses/ValidationFailed' }
 
   /me/devices:
@@ -534,6 +529,14 @@ components:
       properties:
         fcm_token: { type: string, minLength: 10, maxLength: 4096 }
         platform: { $ref: '#/components/schemas/Platform' }
+    DeleteMe:
+      type: object
+      required: [confirm]
+      properties:
+        confirm: { $ref: '#/components/schemas/Confirm' }
+    Confirm:
+      type: string
+      enum: [HAPUS]
     Platform:
       type: string
       enum: [android, ios]
