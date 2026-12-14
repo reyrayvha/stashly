@@ -7,6 +7,7 @@ use stashly_api::{
     config::Config,
     firebase_admin::{self, FirebaseAdmin},
     notify::{self, FcmClient},
+    subscriptions,
 };
 use tracing_subscriber::EnvFilter;
 
@@ -33,6 +34,11 @@ async fn main() {
         .await
         .expect("tidak bisa bind port");
     tracing::info!("Stashly API mendengarkan di {}", config.addr);
+    // Perpanjangan/arsip langganan tidak butuh FCM, jadi selalu aktif.
+    tokio::spawn(subscriptions::rollover::run_loop(
+        db.clone(),
+        Duration::from_secs(config.job_interval_secs),
+    ));
     if config.push_enabled {
         let fcm = FcmClient::from_env(&config.firebase_project_id)
             .await
