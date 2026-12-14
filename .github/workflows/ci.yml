@@ -60,3 +60,19 @@ jobs:
         with:
           name: openapi-generated
           path: api/openapi.generated.yaml
+
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test

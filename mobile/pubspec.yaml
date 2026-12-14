@@ -1,0 +1,39 @@
+name: stashly
+description: "Stashly: pencatat target tabungan, radar langganan, co-saving, dan family plan."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  # Font dibundel (lisensi OFL, teks lisensi di assets/fonts/licenses). Tanpa unduhan saat runtime,
+  # supaya golden test deterministik. Space Grotesk dan Instrument Sans adalah font variabel:
+  # fontWeight dipetakan ke sumbu wght.
+  assets:
+    - assets/fonts/licenses/
+
+  fonts:
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk.ttf
+    - family: InstrumentSans
+      fonts:
+        - asset: assets/fonts/InstrumentSans.ttf
+    - family: SpaceMono
+      fonts:
+        - asset: assets/fonts/SpaceMono-Regular.ttf
+        - asset: assets/fonts/SpaceMono-Bold.ttf
+          weight: 700
