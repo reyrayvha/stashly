@@ -16,7 +16,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::service::validate_deposit;
-use super::{VaultDetail, detail, err, lock_member};
+use super::{VaultDetail, detail, err, lock_member, push};
 use crate::{
     AppState,
     auth::CurrentUser,
@@ -88,17 +88,21 @@ pub async fn create_entry(
     }
     let (amount, note) =
         validate_deposit(input.amount, input.note).map_err(AppError::Validation)?;
+    let deposit_id = Uuid::now_v7();
     sqlx::query(
         "INSERT INTO vault_deposits (id, vault_id, user_id, kind, amount, note)
          VALUES ($1, $2, $3, 'deposit', $4, $5)",
     )
-    .bind(Uuid::now_v7())
+    .bind(deposit_id)
     .bind(vault_id)
     .bind(user.id)
     .bind(amount)
     .bind(note)
     .execute(&mut *tx)
     .await?;
+    // Outbox satu transaksi dengan setoran (ADR-0004): tercatat bersama atau tidak sama sekali.
+    push::enqueue_deposit(&mut tx, vault_id, deposit_id, user.id).await?;
+    push::enqueue_reached_if_needed(&mut tx, vault_id).await?;
     tx.commit().await?;
     Ok((
         StatusCode::CREATED,

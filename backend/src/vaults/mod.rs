@@ -5,6 +5,7 @@
 //! bersamaan tidak bisa melewati batas 12 anggota dan tidak mendapat gaya yang sama.
 
 pub mod entries;
+pub mod push;
 pub mod service;
 
 use std::collections::HashMap;
@@ -164,7 +165,7 @@ struct MemberRow {
 }
 
 /// Jumlah bersih ledger: setoran positif, pembatalan negatif.
-const NET: &str =
+pub(super) const NET: &str =
     "COALESCE(SUM(CASE d.kind WHEN 'deposit' THEN d.amount ELSE -d.amount END), 0)::bigint";
 
 pub(super) fn err(status: StatusCode, code: &'static str, message: &str) -> AppError {
