@@ -244,6 +244,7 @@ paths:
       operationId: listVaults
       x-ac: [HOME-031]
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '200': { description: Brankas aktif tempat saya menjadi anggota, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/VaultSummary' } } } } }
     post:
       tags: [vaults]
@@ -253,6 +254,7 @@ paths:
         required: true
         content: { application/json: { schema: { $ref: '#/components/schemas/VaultInput' } } }
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '201': { description: Dibuat, content: { application/json: { schema: { $ref: '#/components/schemas/VaultDetail' } } } }
         '422': { $ref: '#/components/responses/ValidationFailed' }
 
@@ -271,9 +273,11 @@ paths:
               properties:
                 invite_code: { type: string, pattern: '^[A-HJ-NP-Z2-9]{6}$' }
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '200': { description: Bergabung (atau sudah anggota), content: { application/json: { schema: { $ref: '#/components/schemas/VaultDetail' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
 
   /vaults/{vault_id}:
     parameters: [ { $ref: '#/components/parameters/VaultId' } ]
@@ -282,6 +286,7 @@ paths:
       operationId: getVault
       x-ac: [VLT-008, VLT-020, VLT-021, VLT-023]
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/VaultDetail' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
 
@@ -292,9 +297,11 @@ paths:
       operationId: regenerateInviteCode
       x-ac: [VLT-005]
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '200': { description: Kode baru, content: { application/json: { schema: { type: object, required: [invite_code], properties: { invite_code: { type: string } } } } } }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }   # VAULT_ARCHIVED
 
   /vaults/{vault_id}/leave:
     parameters: [ { $ref: '#/components/parameters/VaultId' } ]
@@ -303,6 +310,7 @@ paths:
       operationId: leaveVault
       x-ac: [VLT-006]
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '204': { description: Keluar }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
@@ -314,6 +322,7 @@ paths:
       operationId: archiveVault
       x-ac: [VLT-007]
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '204': { description: Diarsipkan }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -671,7 +680,7 @@ components:
         contribution: { type: integer, format: int64 }
     VaultSummary:
       type: object
-      required: [id, name, total, target_amount, percent, member_count, my_contribution, avatars]
+      required: [id, name, total, target_amount, target_date, percent, member_count, my_contribution, avatars]
       properties:
         id: { type: string, format: uuid }
         name: { type: string }

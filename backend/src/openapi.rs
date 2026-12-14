@@ -27,6 +27,13 @@ use utoipa::{
         crate::subscriptions::update_subscription,
         crate::subscriptions::archive_subscription,
         crate::goals::entries::reverse_entry,
+        crate::vaults::list_vaults,
+        crate::vaults::create_vault,
+        crate::vaults::join_vault,
+        crate::vaults::get_vault,
+        crate::vaults::regenerate_invite_code,
+        crate::vaults::leave_vault,
+        crate::vaults::archive_vault,
         crate::devices::register_device,
         crate::devices::unregister_device
     ),
@@ -50,6 +57,14 @@ use utoipa::{
         crate::subscriptions::SubscriptionInput,
         crate::subscriptions::SubscriptionPatch,
         crate::subscriptions::CycleDoc,
+        crate::vaults::VaultInput,
+        crate::vaults::JoinInput,
+        crate::vaults::InviteCode,
+        crate::vaults::Avatar,
+        crate::vaults::VaultSummary,
+        crate::vaults::VaultMember,
+        crate::vaults::VaultDetail,
+        crate::vaults::RoleDoc,
         crate::goals::service::Simulation,
         crate::goals::service::SimState,
         crate::style::Accent,
@@ -58,7 +73,7 @@ use utoipa::{
     modifiers(&FirebaseAuth),
     // Semua endpoint butuh token, kecuali yang menulis `security(())` sendiri (mis. /healthz).
     security(("firebase" = [])),
-    tags((name = "system"), (name = "me"), (name = "goals"), (name = "subscriptions"))
+    tags((name = "system"), (name = "me"), (name = "goals"), (name = "subscriptions"), (name = "vaults"))
 )]
 pub struct ApiDoc;
 
