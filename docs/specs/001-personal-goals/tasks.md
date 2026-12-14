@@ -6,7 +6,7 @@
 - [x] T001-03 `PATCH /goals/{id}`, `POST /goals/{id}/archive` — GOAL-004, GOAL-005
 - [x] T001-04 Entri: setor/tarik/reverse dengan transaksi + kunci baris — GOAL-010, GOAL-011, GOAL-012
 - [x] T001-05 Riwayat entri dengan cursor — GOAL-013
-- [ ] T001-06 Test otorisasi: goal milik user lain → 404 di semua endpoint — AUTH-031
+- [x] T001-06 Test otorisasi: goal milik user lain → 404 di semua endpoint — AUTH-031
 
 ## Mobile
 - [ ] T001-10 Layar Goals sesuai mockup + provider `goalsProvider` — GOAL-006, GOAL-030, GOAL-031
