@@ -7,6 +7,7 @@ pub mod config;
 pub mod devices;
 pub mod error;
 pub mod extract;
+pub mod firebase_admin;
 pub mod health;
 pub mod me;
 pub mod money;

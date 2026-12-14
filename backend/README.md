@@ -34,6 +34,7 @@ Push notifikasi hanya aktif bila `GOOGLE_APPLICATION_CREDENTIALS` menunjuk ke fi
 | `src/notify.rs` | Klien FCM HTTP v1 + loop outbox `reminders` (`SKIP LOCKED`), hapus token `UNREGISTERED` (AUTH-013). Fitur menambah renderer per `kind` di `notify::render` |
 | `src/pages.rs` | Halaman publik `/hapus-akun` dan `/privasi` (HTML di `src/pages/`, email dari `CONTACT_EMAIL`) untuk Google Play (AUTH-023) |
 | `src/time.rs` | `today_in`, `days_left_inclusive`, `days_until`, `reminder_due_at` |
+| `src/firebase_admin.rs` | Hapus user Firebase dari `pending_firebase_deletions` + retry berjeda (AUTH-022) |
 | `src/health.rs` | `GET /v1/healthz` (AUTH-032) |
 | `src/openapi.rs` | Daftar endpoint untuk utoipa — setiap endpoint baru wajib didaftarkan |
 | `migrations/0001_init.sql` | Semua tabel MVP |
