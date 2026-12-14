@@ -35,6 +35,7 @@ Push notifikasi hanya aktif bila `GOOGLE_APPLICATION_CREDENTIALS` menunjuk ke fi
 | `src/goals/` | Target tabungan: `service.rs` (simulasi, validasi; murni), `mod.rs` (`/v1/goals`, GOAL-001..005, 020..023, 031), `entries.rs` (setor/tarik/batalkan/riwayat, GOAL-010..013) |
 | `src/subscriptions/` | Radar langganan: `service.rs` (ekuivalen bulanan, majukan tanggal, validasi; murni) `mod.rs` (`/v1/subscriptions`, SUB-001..005, 030), `push.rs` (isi dan keputusan kirim pengingat H-3, SUB-023/024), dan `rollover.rs` (perpanjangan/arsip otomatis tiap tick, aktif walau FCM mati, SUB-025/026) |
 | `src/vaults/` | Brankas bareng: `service.rs` (validasi, kode undangan acak, gaya anggota berurutan; murni, VLT-001/023) dan `mod.rs` (`/v1/vaults`: buat, daftar, detail, gabung, kode baru, keluar, arsip, VLT-001..008/020/021). `entries.rs` (setor, batalkan setoran sendiri, ledger transparan dengan cursor, VLT-010..013). Notifikasi menyusul. |
+| `src/family_plans/` | Family plan: `service.rs` (iuran per slot, beban host, periode berjalan; murni, FAM-010/011/020/023). Endpoint menyusul. |
 | `src/style.rs` | Aksen warna dan bentuk ikon yang dibagi target/langganan/brankas |
 | `src/pages.rs` | Halaman publik `/hapus-akun` dan `/privasi` (HTML di `src/pages/`, email dari `CONTACT_EMAIL`) untuk Google Play (AUTH-023) |
 | `src/time.rs` | `today_in`, `days_left_inclusive`, `days_until`, `reminder_due_at` |
