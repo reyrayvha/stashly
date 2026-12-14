@@ -1,7 +1,7 @@
 # 003 — Tasks
 
 ## Backend
-- [ ] T003-01 Generator kode undangan + aturan aksen/bentuk berurutan (unit test) — VLT-001, VLT-023
+- [x] T003-01 Generator kode undangan + aturan aksen/bentuk berurutan (unit test) — VLT-001, VLT-023
 - [ ] T003-02 Buat / gabung / kode baru / keluar / arsip — VLT-001..007
 - [ ] T003-03 Detail brankas: total, persen, kontribusi, `others` — VLT-020, VLT-021
 - [ ] T003-04 Ledger: setor, reverse (cek pemilik), daftar cursor — VLT-010..013

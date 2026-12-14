@@ -18,6 +18,7 @@ pub mod pages;
 pub mod style;
 pub mod subscriptions;
 pub mod time;
+pub mod vaults;
 
 use std::sync::Arc;
 
