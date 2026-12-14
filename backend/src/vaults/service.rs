@@ -1,5 +1,8 @@
 //! Aturan murni brankas: kode undangan (VLT-001) dan aksen/bentuk anggota berurutan (VLT-023).
 
+use std::collections::BTreeMap;
+
+use chrono::NaiveDate;
 use uuid::Uuid;
 
 /// A–Z dan 2–9 tanpa O, 0, I, 1: tepat 32 simbol, jadi 5 bit acak = 1 simbol tanpa bias.
@@ -7,6 +10,71 @@ pub const INVITE_ALPHABET: &[u8; 32] = b"ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 pub const INVITE_LEN: usize = 6;
 /// Batas anggota per brankas (VLT-003).
 pub const MAX_MEMBERS: i64 = 12;
+
+pub const NAME_MAX: usize = 40;
+pub const TARGET_MIN: i64 = 10_000;
+pub const TARGET_MAX: i64 = 10_000_000_000;
+
+pub type FieldErrors = BTreeMap<String, String>;
+
+/// VLT-001: nama 1–40 karakter (setelah di-trim), target Rp 10.000 – Rp 10.000.000.000, tanggal
+/// target setelah hari ini (zona pengguna). Semua kesalahan dikumpulkan sekaligus.
+pub fn validate_vault(
+    name: Option<String>,
+    target_amount: Option<i64>,
+    target_date: Option<NaiveDate>,
+    today: NaiveDate,
+) -> Result<(String, i64, NaiveDate), FieldErrors> {
+    let mut e = FieldErrors::new();
+    let missing = "Wajib diisi.".to_string();
+    let name = match name.map(|n| n.trim().to_string()) {
+        None => {
+            e.insert("name".into(), missing.clone());
+            None
+        }
+        Some(n) if n.is_empty() => {
+            e.insert("name".into(), "Nama tidak boleh kosong.".into());
+            None
+        }
+        Some(n) if n.chars().count() > NAME_MAX => {
+            e.insert("name".into(), format!("Nama maksimal {NAME_MAX} karakter."));
+            None
+        }
+        Some(n) => Some(n),
+    };
+    let amount = match target_amount {
+        None => {
+            e.insert("target_amount".into(), missing.clone());
+            None
+        }
+        Some(a) if !(TARGET_MIN..=TARGET_MAX).contains(&a) => {
+            e.insert(
+                "target_amount".into(),
+                "Target harus antara Rp 10.000 dan Rp 10.000.000.000.".into(),
+            );
+            None
+        }
+        Some(a) => Some(a),
+    };
+    let date = match target_date {
+        None => {
+            e.insert("target_date".into(), missing);
+            None
+        }
+        Some(d) if d <= today => {
+            e.insert(
+                "target_date".into(),
+                "Tanggal target harus setelah hari ini.".into(),
+            );
+            None
+        }
+        Some(d) => Some(d),
+    };
+    match (name, amount, date) {
+        (Some(n), Some(a), Some(d)) if e.is_empty() => Ok((n, a, d)),
+        _ => Err(e),
+    }
+}
 
 /// Kode undangan acak. Sumber acaknya enam byte terakhir UUID v7 (diambil dari CSPRNG OS), jadi
 /// tidak perlu crate `rand`. Keunikan dijamin UNIQUE di DB; pemanggil mengulang bila bentrok
@@ -43,6 +111,53 @@ pub fn member_style(ordinal: i64) -> (&'static str, &'static str) {
 mod tests {
     use super::*;
     use crate::style::{valid_accent, valid_shape};
+
+    fn d(y: i32, m: u32, day: u32) -> NaiveDate {
+        NaiveDate::from_ymd_opt(y, m, day).unwrap()
+    }
+
+    #[test]
+    fn vlt_001_valid_input_is_trimmed_and_accepted() {
+        let ok = validate_vault(
+            Some("  Liburan Bali ".into()),
+            Some(10_000),
+            Some(d(2027, 1, 1)),
+            d(2026, 12, 31),
+        );
+        assert_eq!(ok, Ok(("Liburan Bali".into(), 10_000, d(2027, 1, 1))));
+        assert!(
+            validate_vault(
+                Some("x".repeat(40)),
+                Some(TARGET_MAX),
+                Some(d(2027, 1, 1)),
+                d(2026, 12, 31)
+            )
+            .is_ok()
+        );
+    }
+
+    #[test]
+    fn vlt_001_rejects_each_bad_field_and_reports_all_at_once() {
+        let today = d(2026, 12, 31);
+        let e = validate_vault(Some("  ".into()), Some(9_999), Some(today), today).unwrap_err();
+        assert_eq!(
+            e.keys().map(String::as_str).collect::<Vec<_>>(),
+            ["name", "target_amount", "target_date"]
+        );
+        let e = validate_vault(
+            Some("x".repeat(41)),
+            Some(TARGET_MAX + 1),
+            Some(d(2027, 1, 1)),
+            today,
+        )
+        .unwrap_err();
+        assert_eq!(
+            e.keys().map(String::as_str).collect::<Vec<_>>(),
+            ["name", "target_amount"]
+        );
+        let e = validate_vault(None, None, None, today).unwrap_err();
+        assert_eq!(e.len(), 3);
+    }
 
     #[test]
     fn vlt_001_invite_code_is_six_symbols_from_the_restricted_alphabet() {
