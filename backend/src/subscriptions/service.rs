@@ -1,0 +1,377 @@
+//! Logika murni langganan (tanpa I/O): ekuivalen bulanan, majukan tanggal tagih, dan validasi input.
+//! Aturan pembulatan: docs/glossary.md#pembulatan. SUB-001, 002, 004, 025, 030.
+
+use std::collections::BTreeMap;
+
+use chrono::{Months, NaiveDate};
+
+use crate::{money::monthly_from_yearly, style::valid_accent};
+
+pub const NAME_MAX: usize = 40;
+pub const AMOUNT_MIN: i64 = 1_000;
+pub const AMOUNT_MAX: i64 = 100_000_000;
+pub const LABEL_MAX: usize = 24;
+/// Panjang deret angka berurutan yang dianggap nomor kartu/rekening (SUB-002).
+pub const SENSITIVE_DIGITS: usize = 8;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Cycle {
+    Monthly,
+    Yearly,
+}
+
+impl Cycle {
+    pub fn parse(s: &str) -> Option<Self> {
+        match s {
+            "monthly" => Some(Self::Monthly),
+            "yearly" => Some(Self::Yearly),
+            _ => None,
+        }
+    }
+}
+
+/// Ekuivalen bulanan satu langganan: tahunan dibulatkan ke atas (`ceil_div(harga, 12)`), SUB-030.
+pub fn monthly_equivalent(amount: i64, cycle: Cycle) -> i64 {
+    match cycle {
+        Cycle::Monthly => amount,
+        Cycle::Yearly => monthly_from_yearly(amount),
+    }
+}
+
+/// Satu siklus ke depan (SUB-025). Tanggal 29–31 menyesuaikan akhir bulan yang lebih pendek,
+/// dan 29 Feb + 1 tahun jatuh di 28 Feb.
+///
+/// Dihitung dari tanggal tagih sebelumnya, jadi tanggal yang sudah terpotong ke 28 Feb tidak
+/// kembali ke 31 pada siklus berikutnya (kolom jangkar belum ada di skema).
+pub fn advance_due_date(due: NaiveDate, cycle: Cycle) -> NaiveDate {
+    let months = match cycle {
+        Cycle::Monthly => 1,
+        Cycle::Yearly => 12,
+    };
+    due.checked_add_months(Months::new(months)).unwrap_or(due)
+}
+
+/// SUB-002: apakah teks memuat `SENSITIVE_DIGITS` angka atau lebih secara berurutan.
+pub fn looks_sensitive(label: &str) -> bool {
+    let mut run = 0;
+    for c in label.chars() {
+        if c.is_ascii_digit() {
+            run += 1;
+            if run >= SENSITIVE_DIGITS {
+                return true;
+            }
+        } else {
+            run = 0;
+        }
+    }
+    false
+}
+
+/// Field langganan. `payment_label`: `None` = tidak dikirim, `Some(None)` = dikosongkan.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Fields {
+    pub name: Option<String>,
+    pub amount: Option<i64>,
+    pub cycle: Option<String>,
+    pub next_due_date: Option<NaiveDate>,
+    pub payment_label: Option<Option<String>>,
+    pub accent: Option<String>,
+    pub auto_renew: Option<bool>,
+}
+
+pub type FieldErrors = BTreeMap<String, String>;
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Invalid {
+    /// `422 VALIDATION_FAILED` dengan daftar field.
+    Fields(FieldErrors),
+    /// `422 PAYMENT_LABEL_LOOKS_SENSITIVE` (SUB-002). Hanya dilaporkan bila field lain valid.
+    SensitiveLabel,
+}
+
+/// SUB-001/002 (`require_all = true`) dan SUB-004 (`false`, PATCH). `today` = hari ini di zona pengguna.
+pub fn validate(mut input: Fields, today: NaiveDate, require_all: bool) -> Result<Fields, Invalid> {
+    let mut errors = FieldErrors::new();
+    let missing = |errors: &mut FieldErrors, key: &str| {
+        errors.insert(key.to_string(), "Wajib diisi.".to_string());
+    };
+
+    match input.name.take() {
+        Some(name) => {
+            let name = name.trim().to_string();
+            match name.chars().count() {
+                0 => {
+                    errors.insert("name".into(), "Nama tidak boleh kosong.".into());
+                }
+                n if n > NAME_MAX => {
+                    errors.insert("name".into(), format!("Nama maksimal {NAME_MAX} karakter."));
+                }
+                _ => input.name = Some(name),
+            }
+        }
+        None if require_all => missing(&mut errors, "name"),
+        None => {}
+    }
+
+    match input.amount {
+        Some(a) if !(AMOUNT_MIN..=AMOUNT_MAX).contains(&a) => {
+            errors.insert(
+                "amount".into(),
+                "Nominal harus antara Rp 1.000 dan Rp 100.000.000.".into(),
+            );
+        }
+        None if require_all => missing(&mut errors, "amount"),
+        _ => {}
+    }
+
+    match &input.cycle {
+        Some(c) if Cycle::parse(c).is_none() => {
+            errors.insert("cycle".into(), "Siklus harus monthly atau yearly.".into());
+        }
+        None if require_all => missing(&mut errors, "cycle"),
+        _ => {}
+    }
+
+    match input.next_due_date {
+        Some(d) if d < today => {
+            errors.insert(
+                "next_due_date".into(),
+                "Tanggal tagih tidak boleh sebelum hari ini.".into(),
+            );
+        }
+        None if require_all => missing(&mut errors, "next_due_date"),
+        _ => {}
+    }
+
+    match &input.accent {
+        Some(a) if !valid_accent(a) => {
+            errors.insert("accent".into(), "Warna tidak dikenal.".into());
+        }
+        None if require_all => missing(&mut errors, "accent"),
+        _ => {}
+    }
+
+    // Label kosong sama dengan tidak ada label.
+    let mut sensitive = false;
+    input.payment_label = input.payment_label.map(|label| {
+        let label = label
+            .map(|l| l.trim().to_string())
+            .filter(|l| !l.is_empty())?;
+        if label.chars().count() > LABEL_MAX {
+            errors.insert(
+                "payment_label".into(),
+                format!("Label maksimal {LABEL_MAX} karakter."),
+            );
+        } else if looks_sensitive(&label) {
+            sensitive = true;
+        }
+        Some(label)
+    });
+
+    if !errors.is_empty() {
+        Err(Invalid::Fields(errors))
+    } else if sensitive {
+        Err(Invalid::SensitiveLabel)
+    } else {
+        Ok(input)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn d(y: i32, m: u32, day: u32) -> NaiveDate {
+        NaiveDate::from_ymd_opt(y, m, day).unwrap()
+    }
+
+    const TODAY: (i32, u32, u32) = (2026, 12, 14);
+    fn today() -> NaiveDate {
+        d(TODAY.0, TODAY.1, TODAY.2)
+    }
+
+    #[test]
+    fn sub_030_monthly_equivalent_rounds_yearly_up() {
+        assert_eq!(monthly_equivalent(186_000, Cycle::Monthly), 186_000);
+        assert_eq!(monthly_equivalent(300_000, Cycle::Yearly), 25_000);
+        assert_eq!(monthly_equivalent(300_001, Cycle::Yearly), 25_001);
+        assert_eq!(monthly_equivalent(1_000, Cycle::Yearly), 84);
+    }
+
+    #[test]
+    fn sub_025_advance_clamps_to_month_end() {
+        assert_eq!(
+            advance_due_date(d(2027, 1, 31), Cycle::Monthly),
+            d(2027, 2, 28)
+        );
+        assert_eq!(
+            advance_due_date(d(2028, 1, 31), Cycle::Monthly),
+            d(2028, 2, 29)
+        );
+        assert_eq!(
+            advance_due_date(d(2027, 3, 31), Cycle::Monthly),
+            d(2027, 4, 30)
+        );
+    }
+
+    #[test]
+    fn sub_025_advance_leap_day_yearly() {
+        assert_eq!(
+            advance_due_date(d(2028, 2, 29), Cycle::Yearly),
+            d(2029, 2, 28)
+        );
+        assert_eq!(
+            advance_due_date(d(2027, 2, 28), Cycle::Yearly),
+            d(2028, 2, 28)
+        );
+    }
+
+    #[test]
+    fn sub_025_advance_crosses_year_boundary() {
+        assert_eq!(
+            advance_due_date(d(2026, 12, 16), Cycle::Monthly),
+            d(2027, 1, 16)
+        );
+        assert_eq!(
+            advance_due_date(d(2026, 12, 16), Cycle::Yearly),
+            d(2027, 12, 16)
+        );
+    }
+
+    #[test]
+    fn sub_002_detects_runs_of_eight_digits() {
+        for bad in [
+            "4111111111111111",
+            "Rek 12345678",
+            "BCA 0123456789 utama",
+            "x12345678",
+        ] {
+            assert!(looks_sensitive(bad), "{bad}");
+        }
+        for ok in [
+            "Gopay Auto",
+            "Kartu 1234567",
+            "1234 5678",
+            "12-34-56-78",
+            "",
+            "Visa *1234",
+        ] {
+            assert!(!looks_sensitive(ok), "{ok}");
+        }
+        // angka bukan ASCII (mis. Arab-Indic) tidak dihitung; sengaja mengikuti spec "digit"
+        assert!(!looks_sensitive("١٢٣٤٥٦٧٨"));
+    }
+
+    fn full() -> Fields {
+        Fields {
+            name: Some("  Netflix ".into()),
+            amount: Some(186_000),
+            cycle: Some("monthly".into()),
+            next_due_date: Some(d(2026, 12, 20)),
+            payment_label: Some(Some(" Gopay Auto ".into())),
+            accent: Some("red".into()),
+            auto_renew: None,
+        }
+    }
+
+    fn keys(r: Result<Fields, Invalid>) -> Vec<String> {
+        match r.unwrap_err() {
+            Invalid::Fields(f) => f.into_keys().collect(),
+            Invalid::SensitiveLabel => vec!["SENSITIVE".into()],
+        }
+    }
+
+    #[test]
+    fn sub_001_valid_input_is_normalized() {
+        let ok = validate(full(), today(), true).unwrap();
+        assert_eq!(ok.name.as_deref(), Some("Netflix"));
+        assert_eq!(ok.payment_label, Some(Some("Gopay Auto".into())));
+    }
+
+    #[test]
+    fn sub_001_boundaries_and_due_today() {
+        for amount in [AMOUNT_MIN, AMOUNT_MAX] {
+            let mut f = full();
+            f.amount = Some(amount);
+            assert!(validate(f, today(), true).is_ok(), "{amount}");
+        }
+        let mut f = full();
+        f.next_due_date = Some(today()); // hari ini diperbolehkan (≥ hari ini)
+        f.payment_label = None;
+        assert!(validate(f, today(), true).is_ok());
+        let mut f = full();
+        f.payment_label = Some(Some("a".repeat(24)));
+        assert!(validate(f, today(), true).is_ok());
+    }
+
+    #[test]
+    fn sub_001_rejects_each_bad_field() {
+        type Mutate = fn(&mut Fields);
+        let cases: [(&str, Mutate); 5] = [
+            ("amount", |f| f.amount = Some(999)),
+            ("amount", |f| f.amount = Some(AMOUNT_MAX + 1)),
+            ("cycle", |f| f.cycle = Some("weekly".into())),
+            ("next_due_date", |f| f.next_due_date = Some(d(2026, 12, 13))),
+            ("accent", |f| f.accent = Some("ungu".into())),
+        ];
+        for (key, mutate) in cases {
+            let mut f = full();
+            mutate(&mut f);
+            assert_eq!(keys(validate(f, today(), true)), [key]);
+        }
+        let mut f = full();
+        f.name = Some("a".repeat(41));
+        assert_eq!(keys(validate(f, today(), true)), ["name"]);
+        let mut f = full();
+        f.payment_label = Some(Some("a".repeat(25)));
+        assert_eq!(keys(validate(f, today(), true)), ["payment_label"]);
+    }
+
+    #[test]
+    fn sub_001_create_requires_core_fields_but_not_label_or_renew() {
+        assert_eq!(
+            keys(validate(Fields::default(), today(), true)),
+            ["accent", "amount", "cycle", "name", "next_due_date"]
+        );
+    }
+
+    #[test]
+    fn sub_002_sensitive_label_has_its_own_error_but_field_errors_win() {
+        let mut f = full();
+        f.payment_label = Some(Some("Kartu 4111111111111111".into()));
+        assert_eq!(
+            validate(f.clone(), today(), true),
+            Err(Invalid::SensitiveLabel)
+        );
+        f.amount = Some(1);
+        assert_eq!(keys(validate(f, today(), true)), ["amount"]);
+    }
+
+    #[test]
+    fn sub_001_blank_label_means_no_label() {
+        let mut f = full();
+        f.payment_label = Some(Some("   ".into()));
+        assert_eq!(
+            validate(f, today(), true).unwrap().payment_label,
+            Some(None)
+        );
+    }
+
+    #[test]
+    fn sub_004_patch_may_omit_fields_clear_label_and_validates_sent_ones() {
+        assert!(validate(Fields::default(), today(), false).is_ok());
+        let clear = Fields {
+            payment_label: Some(None),
+            ..Default::default()
+        };
+        assert_eq!(
+            validate(clear, today(), false).unwrap().payment_label,
+            Some(None)
+        );
+        let past = Fields {
+            next_due_date: Some(d(2026, 1, 1)),
+            ..Default::default()
+        };
+        assert_eq!(keys(validate(past, today(), false)), ["next_due_date"]);
+    }
+}

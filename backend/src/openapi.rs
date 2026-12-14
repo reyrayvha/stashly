@@ -22,6 +22,10 @@ use utoipa::{
         crate::goals::archive_goal,
         crate::goals::entries::list_entries,
         crate::goals::entries::create_entry,
+        crate::subscriptions::list_subscriptions,
+        crate::subscriptions::create_subscription,
+        crate::subscriptions::update_subscription,
+        crate::subscriptions::archive_subscription,
         crate::goals::entries::reverse_entry,
         crate::devices::register_device,
         crate::devices::unregister_device
@@ -41,6 +45,11 @@ use utoipa::{
         crate::goals::entries::EntryInput,
         crate::goals::entries::LedgerEntry,
         crate::goals::entries::LedgerPage,
+        crate::subscriptions::Subscription,
+        crate::subscriptions::SubscriptionList,
+        crate::subscriptions::SubscriptionInput,
+        crate::subscriptions::SubscriptionPatch,
+        crate::subscriptions::CycleDoc,
         crate::goals::service::Simulation,
         crate::goals::service::SimState,
         crate::style::Accent,
@@ -49,7 +58,7 @@ use utoipa::{
     modifiers(&FirebaseAuth),
     // Semua endpoint butuh token, kecuali yang menulis `security(())` sendiri (mis. /healthz).
     security(("firebase" = [])),
-    tags((name = "system"), (name = "me"), (name = "goals"))
+    tags((name = "system"), (name = "me"), (name = "goals"), (name = "subscriptions"))
 )]
 pub struct ApiDoc;
 

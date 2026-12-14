@@ -197,6 +197,7 @@ paths:
       operationId: listSubscriptions
       x-ac: [SUB-003, SUB-030]
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SubscriptionList' } } } }
     post:
       tags: [subscriptions]
@@ -206,6 +207,7 @@ paths:
         required: true
         content: { application/json: { schema: { $ref: '#/components/schemas/SubscriptionInput' } } }
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '201': { description: Dibuat, content: { application/json: { schema: { $ref: '#/components/schemas/Subscription' } } } }
         '422': { $ref: '#/components/responses/ValidationFailed' }
 
@@ -219,8 +221,10 @@ paths:
         required: true
         content: { application/json: { schema: { $ref: '#/components/schemas/SubscriptionPatch' } } }
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Subscription' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/ValidationFailed' }
 
   /subscriptions/{subscription_id}/archive:
@@ -230,6 +234,7 @@ paths:
       operationId: archiveSubscription
       x-ac: [SUB-005]
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '204': { description: Diarsipkan }
         '404': { $ref: '#/components/responses/NotFound' }
 
