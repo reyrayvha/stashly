@@ -9,6 +9,7 @@ pub mod extract;
 pub mod health;
 pub mod me;
 pub mod money;
+pub mod notify;
 pub mod openapi;
 pub mod time;
 

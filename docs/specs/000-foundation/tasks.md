@@ -17,7 +17,7 @@ Satu baris ≈ satu PR. Centang saat merge. Sebut ID AC di nama test dan di trai
 
 ## Perangkat & push
 - [x] T000-20 `POST/DELETE /me/devices` — AUTH-010, AUTH-011
-- [ ] T000-21 `notify/`: klien FCM (gcp_auth + reqwest) + loop job `SKIP LOCKED` + hapus token UNREGISTERED — AUTH-013 (dipakai SUB-020, VLT-030)
+- [x] T000-21 `notify/`: klien FCM (gcp_auth + reqwest) + loop job `SKIP LOCKED` + hapus token UNREGISTERED — AUTH-013 (dipakai SUB-020, VLT-030)
 
 ## Hapus akun
 - [ ] T000-30 `DELETE /me` transaksi + pemindahan owner + anonimisasi ledger — AUTH-020, AUTH-021

@@ -1,10 +1,11 @@
-use std::sync::Arc;
+use std::{sync::Arc, time::Duration};
 
 use sqlx::postgres::PgPoolOptions;
 use stashly_api::{
     AppState, app,
     auth::{FirebaseVerifier, KeyStore},
     config::Config,
+    notify::{self, FcmClient},
 };
 use tracing_subscriber::EnvFilter;
 
@@ -31,6 +32,23 @@ async fn main() {
         .await
         .expect("tidak bisa bind port");
     tracing::info!("Stashly API mendengarkan di {}", config.addr);
+    if config.push_enabled {
+        let fcm = FcmClient::from_env(&config.firebase_project_id)
+            .await
+            .unwrap_or_else(|e| panic!("kredensial FCM tidak bisa dimuat: {e}"));
+        tokio::spawn(notify::run_loop(
+            db.clone(),
+            Arc::new(fcm),
+            Duration::from_secs(config.job_interval_secs),
+        ));
+        tracing::info!(
+            "loop notifikasi aktif tiap {} detik",
+            config.job_interval_secs
+        );
+    } else {
+        tracing::warn!("GOOGLE_APPLICATION_CREDENTIALS belum di-set: push notifikasi NONAKTIF");
+    }
+
     let auth = Arc::new(FirebaseVerifier::new(
         config.firebase_project_id,
         KeyStore::google(),
