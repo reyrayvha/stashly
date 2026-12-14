@@ -31,6 +31,7 @@ pub fn state(db: PgPool) -> AppState {
     AppState {
         db,
         auth: Arc::new(FirebaseVerifier::new(PROJECT, keys)),
+        contact_email: Arc::from("kontak@contoh.id"),
     }
 }
 

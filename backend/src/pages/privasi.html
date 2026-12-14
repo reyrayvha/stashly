@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kebijakan Privasi — Stashly</title>
+<meta name="description" content="Data apa yang dikumpulkan Stashly dan bagaimana kami memakainya.">
+<style>
+:root{--ink:#111;--paper:#F4F1EA;--cobalt:#1D4ED8;--yellow:#F4D356;--red:#E63946}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:24px 16px 48px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.mark{width:32px;height:32px;background:var(--cobalt);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.brand b{font-size:20px;letter-spacing:.04em;text-transform:uppercase}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}
+h2{font-size:18px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em}
+.meta{margin:0 0 24px;font-size:14px}
+section{background:#fff;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:16px;margin:0 0 20px}
+section.warn{background:var(--yellow)}
+p{margin:0 0 12px}p:last-child{margin-bottom:0}
+ul,ol{margin:0 0 12px;padding-left:22px}li{margin:0 0 4px}
+a{color:var(--cobalt);font-weight:600}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+code{background:var(--paper);border:1px solid var(--ink);padding:0 4px;font-family:ui-monospace,Consolas,monospace}
+footer{font-size:14px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<div class="brand"><span class="mark" aria-hidden="true"></span><b>Stashly</b></div>
+<h1>Kebijakan Privasi</h1>
+<p class="meta">Diperbarui {{UPDATED}}</p>
+
+<section class="warn">
+<h2>Ringkasnya</h2>
+<p>Stashly hanya <b>mencatat</b>. Aplikasi ini tidak memindahkan uang, tidak terhubung ke rekening
+bank, e-wallet, atau kartu, dan tidak membaca SMS, email, atau notifikasi di ponselmu.
+Kami hanya menyimpan data yang kamu isi sendiri, dan tidak menjual datamu.</p>
+</section>
+
+<section>
+<h2>Data yang kami simpan</h2>
+<ul>
+<li><b>Akun:</b> nama tampilan, alamat email, ID akun Firebase, zona waktu, dan pengaturan notifikasi.</li>
+<li><b>Catatan keuanganmu:</b> target tabungan dan setorannya, langganan (nama, nominal, tanggal tagih,
+dan label metode bayar yang kamu ketik bebas, mis. &ldquo;Gopay&rdquo;), serta family plan beserta nama slot.</li>
+<li><b>Brankas bersama:</b> nama tampilanmu dan setoran yang kamu catat terlihat oleh anggota brankas yang sama.</li>
+<li><b>Perangkat:</b> token notifikasi (FCM) dan jenis platform, supaya pengingat bisa dikirim.</li>
+</ul>
+<p>Jangan mengetik nomor rekening, nomor kartu, atau kata sandi di kolom apa pun.</p>
+</section>
+
+<section>
+<h2>Untuk apa data dipakai</h2>
+<ul>
+<li>Menjalankan fitur aplikasi dan menyinkronkan datamu antar perangkat.</li>
+<li>Mengirim pengingat tagihan dan notifikasi setoran brankas. Kamu bisa mematikannya di Pengaturan.</li>
+<li>Menjaga keamanan akun dan mencegah penyalahgunaan.</li>
+</ul>
+</section>
+
+<section>
+<h2>Pihak ketiga</h2>
+<ul>
+<li><b>Google Firebase Authentication:</b> untuk masuk dengan Google atau email.</li>
+<li><b>Firebase Cloud Messaging:</b> untuk mengirim notifikasi ke perangkatmu.</li>
+<li><b>Penyedia hosting server:</b> tempat data kami disimpan.</li>
+</ul>
+<p>Kami tidak menampilkan iklan dan tidak membagikan datamu ke pengiklan.</p>
+</section>
+
+<section>
+<h2>Penyimpanan dan keamanan</h2>
+<p>Data dikirim lewat HTTPS dan dipisahkan per akun: kamu hanya bisa melihat data milikmu atau
+brankas tempat kamu menjadi anggota. Data disimpan di server cloud (saat ini di wilayah Singapura).</p>
+</section>
+
+<section>
+<h2>Berapa lama data disimpan</h2>
+<p>Selama akunmu aktif. Kamu bisa menghapus akun kapan saja dengan
+<a href="/hapus-akun">langkah di halaman ini</a>; datamu terhapus, kecuali setoran di brankas
+bersama yang tetap tercatat tanpa namamu.</p>
+</section>
+
+<section>
+<h2>Hakmu</h2>
+<p>Kamu bisa melihat dan mengubah namamu di aplikasi, serta menghapus akunmu. Untuk permintaan lain
+tentang datamu, hubungi kami lewat email di bawah.</p>
+</section>
+
+<section>
+<h2>Anak-anak</h2>
+<p>Stashly tidak ditujukan untuk anak di bawah 13 tahun, dan kami tidak sengaja mengumpulkan data mereka.</p>
+</section>
+
+<section>
+<h2>Perubahan kebijakan</h2>
+<p>Bila kebijakan ini berubah, tanggal &ldquo;Diperbarui&rdquo; di atas ikut berubah. Perubahan yang
+penting kami umumkan lewat aplikasi.</p>
+</section>
+
+<section>
+<h2>Kontak</h2>
+<p>Pertanyaan tentang privasi: <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>.</p>
+</section>
+
+<footer>Lihat juga <a href="/hapus-akun">Hapus Akun</a>.</footer>
+</main>
+</body>
+</html>

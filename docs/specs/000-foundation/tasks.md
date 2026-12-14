@@ -22,7 +22,7 @@ Satu baris ≈ satu PR. Centang saat merge. Sebut ID AC di nama test dan di trai
 ## Hapus akun
 - [x] T000-30 `DELETE /me` transaksi + pemindahan owner + anonimisasi ledger — AUTH-020, AUTH-021
 - [ ] T000-31 Panggilan Firebase delete + retry — AUTH-022
-- [ ] T000-32 Halaman statis `/hapus-akun` dan `/privasi` (disajikan Axum) — AUTH-023
+- [x] T000-32 Halaman statis `/hapus-akun` dan `/privasi` (disajikan Axum) — AUTH-023
 
 ## Mobile
 - [ ] T000-40 `flutter create` (package `id.stashly.app`), minSdk 24, target 36, font (Space Grotesk, Instrument Sans, Space Mono), tema & token warna

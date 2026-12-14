@@ -12,6 +12,7 @@ pub mod me;
 pub mod money;
 pub mod notify;
 pub mod openapi;
+pub mod pages;
 pub mod time;
 
 use std::sync::Arc;
@@ -24,6 +25,8 @@ use sqlx::PgPool;
 pub struct AppState {
     pub db: PgPool,
     pub auth: Arc<auth::FirebaseVerifier>,
+    /// Email kontak untuk halaman publik (AUTH-023).
+    pub contact_email: Arc<str>,
 }
 
 /// Router lengkap. Semua endpoint berada di bawah `/v1` (lihat `servers` di api/openapi.yaml).
@@ -34,6 +37,8 @@ pub fn app(state: AppState) -> Router {
         .merge(devices::routes());
     Router::new()
         .nest("/v1", v1)
+        // Halaman web publik di luar `/v1` (ditautkan di Play Console).
+        .merge(pages::routes())
         // Route tak dikenal tetap memakai bentuk error JSON (AUTH-030).
         .fallback(|| async { error::AppError::NotFound })
         .with_state(state)

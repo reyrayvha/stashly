@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hapus Akun — Stashly</title>
+<meta name="description" content="Cara menghapus akun Stashly beserta datanya.">
+<style>
+:root{--ink:#111;--paper:#F4F1EA;--cobalt:#1D4ED8;--yellow:#F4D356;--red:#E63946}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:24px 16px 48px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.mark{width:32px;height:32px;background:var(--cobalt);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.brand b{font-size:20px;letter-spacing:.04em;text-transform:uppercase}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}
+h2{font-size:18px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em}
+.meta{margin:0 0 24px;font-size:14px}
+section{background:#fff;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:16px;margin:0 0 20px}
+section.warn{background:var(--yellow)}
+p{margin:0 0 12px}p:last-child{margin-bottom:0}
+ul,ol{margin:0 0 12px;padding-left:22px}li{margin:0 0 4px}
+a{color:var(--cobalt);font-weight:600}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+code{background:var(--paper);border:1px solid var(--ink);padding:0 4px;font-family:ui-monospace,Consolas,monospace}
+footer{font-size:14px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<div class="brand"><span class="mark" aria-hidden="true"></span><b>Stashly</b></div>
+<h1>Hapus Akun Stashly</h1>
+<p class="meta">Diperbarui {{UPDATED}}</p>
+
+<section>
+<h2>Cara 1: dari aplikasi</h2>
+<ol>
+<li>Buka aplikasi Stashly dan masuk ke akunmu.</li>
+<li>Buka <b>Profil &amp; Pengaturan</b>, lalu pilih <b>Hapus Akun</b>.</li>
+<li>Ketik <code>HAPUS</code> untuk konfirmasi, lalu tekan tombol hapus.</li>
+</ol>
+<p>Penghapusan berlangsung seketika dan tidak bisa dibatalkan.</p>
+</section>
+
+<section>
+<h2>Cara 2: lewat email</h2>
+<p>Kalau kamu tidak bisa membuka aplikasi lagi, kirim permintaan ke
+<a href="mailto:{{EMAIL}}?subject=Hapus%20Akun%20Stashly">{{EMAIL}}</a>.</p>
+<ul>
+<li>Kirim dari alamat email yang sama dengan akun Stashly-mu.</li>
+<li>Tulis <b>Hapus Akun Stashly</b> di subjek, dan sebutkan nama tampilan akunmu.</li>
+<li>Kami menghapus akunmu paling lambat 30 hari setelah permintaan diverifikasi.</li>
+</ul>
+</section>
+
+<section>
+<h2>Yang dihapus</h2>
+<ul>
+<li>Target tabungan dan semua setoran pribadimu.</li>
+<li>Langganan, family plan, dan catatan pembayarannya.</li>
+<li>Token perangkat dan pengingat notifikasimu.</li>
+<li>Profilmu (nama tampilan, email, zona waktu) dan akun login-mu di Firebase.</li>
+</ul>
+</section>
+
+<section class="warn">
+<h2>Yang tetap ada</h2>
+<p>Setoran yang pernah kamu catat di <b>brankas bersama</b> tetap tercatat tanpa namamu
+(tampil sebagai &ldquo;Anggota terhapus&rdquo;), supaya total dan riwayat anggota lain tidak berubah.
+Kalau kamu pemilik brankas, kepemilikan pindah ke anggota yang paling lama bergabung.
+Kalau tidak ada anggota lain, brankas diarsipkan.</p>
+</section>
+
+<footer>Lihat juga <a href="/privasi">Kebijakan Privasi</a>.</footer>
+</main>
+</body>
+</html>
