@@ -43,7 +43,8 @@ pub fn app(state: AppState) -> Router {
         .merge(devices::routes())
         .merge(goals::routes())
         .merge(subscriptions::routes())
-        .merge(vaults::routes());
+        .merge(vaults::routes())
+        .merge(family_plans::routes());
     Router::new()
         .nest("/v1", v1)
         // Halaman web publik di luar `/v1` (ditautkan di Play Console).
