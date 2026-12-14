@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: stashly
+          POSTGRES_PASSWORD: stashly
+          POSTGRES_DB: stashly
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U stashly"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgres://stashly:stashly@localhost:5432/stashly
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - name: Export OpenAPI hasil kode
+        run: cargo run -q --bin export-openapi > ../api/openapi.generated.yaml
+      # Diff breaking-change (oasdiff) terhadap api/openapi.yaml diaktifkan setelah endpoint
+      # fitur pertama selesai; sekarang kode baru punya /healthz sehingga diff pasti "breaking".
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openapi-generated
+          path: api/openapi.generated.yaml

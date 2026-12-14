@@ -1,0 +1,27 @@
+//! Stashly API — satu monolit modular (ADR-0001).
+
+pub mod config;
+pub mod error;
+pub mod health;
+pub mod money;
+pub mod openapi;
+pub mod time;
+
+use axum::Router;
+use sqlx::PgPool;
+
+/// State bersama untuk semua handler.
+#[derive(Clone)]
+pub struct AppState {
+    pub db: PgPool,
+}
+
+/// Router lengkap. Semua endpoint berada di bawah `/v1` (lihat `servers` di api/openapi.yaml).
+pub fn app(state: AppState) -> Router {
+    let v1 = Router::new().merge(health::routes());
+    Router::new()
+        .nest("/v1", v1)
+        // Route tak dikenal tetap memakai bentuk error JSON (AUTH-030).
+        .fallback(|| async { error::AppError::NotFound })
+        .with_state(state)
+}

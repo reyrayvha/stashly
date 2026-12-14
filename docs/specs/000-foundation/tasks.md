@@ -3,11 +3,12 @@
 Satu baris ≈ satu PR. Centang saat merge. Sebut ID AC di nama test dan di trailer commit.
 
 ## Setup
-- [ ] T000-01 Repo: `git init`, `.gitignore` (Rust, Flutter, `.env`, `*.json` service account), dan workflow CI kosong yang lulus.
-- [ ] T000-02 `backend/`: `cargo new`, dependensi (axum 0.8, tokio, sqlx 0.9 postgres, serde, utoipa 6, jsonwebtoken 12, reqwest, gcp_auth, uuid v7, chrono-tz, tracing), `config.rs`, `error.rs` — AUTH-030
-- [ ] T000-03 Docker compose Postgres 16 lokal + `migrations/0001_init.sql` (semua tabel data-model)
-- [ ] T000-04 `money.rs` + `time.rs` dengan unit test untuk tabel pembulatan di glossary (dipakai fitur 001–005)
-- [ ] T000-05 `/healthz` + bin `export-openapi` + langkah oasdiff di CI — AUTH-032
+- [x] T000-01 Repo: `git init`, `.gitignore` (Rust, Flutter, `.env`, `*.json` service account), dan workflow CI kosong yang lulus.
+- [x] T000-02 `backend/`: `cargo new`, dependensi inti (axum 0.8, tokio, sqlx 0.9, serde, utoipa 6, uuid v7, chrono-tz, tracing); jsonwebtoken, reqwest, gcp_auth ditambahkan di T000-10/T000-21 saat dipakai, `config.rs`, `error.rs` — AUTH-030
+- [x] T000-03 Docker compose Postgres 16 lokal + `migrations/0001_init.sql` (semua tabel data-model)
+- [x] T000-04 `money.rs` + `time.rs` dengan unit test untuk tabel pembulatan di glossary (dipakai fitur 001–005)
+- [x] T000-05 `/healthz` + bin `export-openapi` + CI — AUTH-032
+- [ ] T000-06 Aktifkan `oasdiff breaking` di CI setelah endpoint fitur pertama ada (sekarang kode baru punya `/healthz`, jadi diff pasti dianggap breaking)
 
 ## Auth & profil
 - [ ] T000-10 Extractor `CurrentUser` + verifikasi token + test token palsu (signature, aud, iss, exp) — AUTH-003, AUTH-004

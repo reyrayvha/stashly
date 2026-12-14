@@ -1,4 +1,30 @@
 # backend/
 
-Belum di-scaffold. Mulai dari task `T000-02` di [docs/specs/000-foundation/tasks.md](../docs/specs/000-foundation/tasks.md).
-Struktur yang dituju ada di [docs/architecture.md](../docs/architecture.md#backend-struktur-modul).
+API Rust (Axum 0.8 + SQLx 0.9 + PostgreSQL). Arsitektur: [docs/architecture.md](../docs/architecture.md).
+
+## Menjalankan lokal
+```powershell
+docker compose up -d --wait db          # dari root repo: Postgres 16 di localhost:5432
+Copy-Item .env.example .env              # dari folder backend/
+cargo run                                # migrasi otomatis, server di http://localhost:8080/v1
+curl http://localhost:8080/v1/healthz    # {"status":"ok"}
+```
+
+## Cek sebelum commit
+```powershell
+cargo fmt --check; cargo clippy --all-targets -- -D warnings; cargo test
+cargo run -q --bin export-openapi > ../api/openapi.generated.yaml
+```
+`cargo test` butuh `DATABASE_URL` (diambil dari `.env` atau environment). Test `#[sqlx::test]` membuat database sementara sendiri per test.
+
+## Struktur
+| Path | Isi |
+|---|---|
+| `src/lib.rs` | `AppState`, router `/v1`, fallback 404 JSON |
+| `src/error.rs` | `AppError` → `{code, message, fields?}` (AUTH-030) |
+| `src/money.rs` | `ceil_div`, `ceil_to`, `percent` — aturan [glossary#pembulatan](../docs/glossary.md#pembulatan) |
+| `src/time.rs` | `today_in`, `days_left_inclusive`, `days_until`, `reminder_due_at` |
+| `src/health.rs` | `GET /v1/healthz` (AUTH-032) |
+| `src/openapi.rs` | Daftar endpoint untuk utoipa — setiap endpoint baru wajib didaftarkan |
+| `migrations/0001_init.sql` | Semua tabel MVP |
+| `tests/` | Test integrasi per fitur |
