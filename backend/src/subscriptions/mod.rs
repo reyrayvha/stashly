@@ -3,6 +3,7 @@
 //! Pengingat H-3 dijadwalkan di sini (T002-03) lewat tabel `reminders`; pengiriman (T002-04)
 //! dan rollover harian (T002-05) menyusul.
 
+pub mod push;
 pub mod service;
 
 use axum::{

@@ -20,6 +20,22 @@ pub fn percent(collected: i64, target: i64) -> i64 {
     (collected.max(0).saturating_mul(100) / target).min(100)
 }
 
+/// Format teks UI: titik ribuan, tanpa desimal dan tanpa awalan (`1250000` → `1.250.000`).
+pub fn format_rupiah(amount: i64) -> String {
+    let digits = amount.unsigned_abs().to_string();
+    let mut out = String::with_capacity(digits.len() + digits.len() / 3 + 1);
+    for (i, c) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push('.');
+        }
+        out.push(c);
+    }
+    if amount < 0 {
+        out.insert(0, '-');
+    }
+    out
+}
+
 /// Ekuivalen bulanan untuk langganan tahunan.
 pub fn monthly_from_yearly(amount: i64) -> i64 {
     ceil_div(amount, 12)
@@ -28,6 +44,21 @@ pub fn monthly_from_yearly(amount: i64) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rupiah_uses_dot_thousands_without_decimals() {
+        for (n, s) in [
+            (0, "0"),
+            (999, "999"),
+            (1_000, "1.000"),
+            (186_000, "186.000"),
+            (1_250_000, "1.250.000"),
+            (10_000_000_000, "10.000.000.000"),
+            (-1_500, "-1.500"),
+        ] {
+            assert_eq!(format_rupiah(n), s);
+        }
+    }
 
     // Baris tabel di docs/glossary.md#pembulatan — bila tabel berubah, test ini ikut berubah.
 
