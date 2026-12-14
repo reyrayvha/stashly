@@ -14,6 +14,7 @@ Pencatat target tabungan, radar langganan digital (pengingat H-3), tabungan bare
 | [docs/architecture.md](docs/architecture.md) | Komponen, modul, alur pengingat, deploy |
 | [docs/data-model.md](docs/data-model.md) | Tabel & relasi |
 | [docs/testing-strategy.md](docs/testing-strategy.md) | Strategi test & traceability |
+| [docs/mobile-plan.md](docs/mobile-plan.md) | Rencana frontend mobile: arsitektur, komponen, layar, fase |
 | [docs/adr/](docs/adr/) | Keputusan arsitektur (tech stack, auth, uang, pengingat) |
 | [docs/specs/](docs/specs/) | Spec per fitur: `spec.md` (apa/kenapa), `design.md` (bagaimana), `tasks.md` (langkah) |
 | [docs/design/](docs/design/) | Design system Bauhaus, review desain, inventaris layar, mockup HTML |
