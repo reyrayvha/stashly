@@ -109,7 +109,7 @@ pub enum CycleDoc {
     Yearly,
 }
 
-#[derive(Debug, Serialize, ToSchema)]
+#[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct Subscription {
     pub id: Uuid,
     pub name: String,
@@ -275,24 +275,29 @@ pub async fn list_subscriptions(
     State(state): State<AppState>,
     user: CurrentUser,
 ) -> AppResult<Json<SubscriptionList>> {
+    let items = active(&state.db, &user).await?;
+    Ok(Json(SubscriptionList {
+        monthly_gross: items.iter().map(|s| s.monthly_equivalent).sum(),
+        active_count: items.len() as i64,
+        items,
+    }))
+}
+
+/// Langganan aktif milik `user`, urut `next_due_date` naik (dipakai juga oleh dashboard).
+pub(crate) async fn active(db: &sqlx::PgPool, user: &CurrentUser) -> AppResult<Vec<Subscription>> {
     let sql = format!(
         "{SELECT_SUB} WHERE s.user_id = $1 AND s.archived_at IS NULL
          ORDER BY s.next_due_date, s.created_at, s.id"
     );
     let rows = sqlx::query_as::<_, Row>(sqlx::AssertSqlSafe(sql))
         .bind(user.id)
-        .fetch_all(&state.db)
+        .fetch_all(db)
         .await?;
-    let today = today(&user);
-    let items: Vec<Subscription> = rows
+    let today = today(user);
+    Ok(rows
         .into_iter()
         .map(|r| r.into_subscription(today))
-        .collect();
-    Ok(Json(SubscriptionList {
-        monthly_gross: items.iter().map(|s| s.monthly_equivalent).sum(),
-        active_count: items.len() as i64,
-        items,
-    }))
+        .collect())
 }
 
 #[utoipa::path(

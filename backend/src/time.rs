@@ -1,7 +1,7 @@
 //! Waktu & tanggal. Penyimpanan UTC, perhitungan "hari ini" di zona pengguna.
 //! Semua fungsi menerima `now`/`today` sebagai parameter agar test tidak bergantung jam sistem.
 
-use chrono::{DateTime, Days, NaiveDate, NaiveTime, TimeZone, Utc};
+use chrono::{DateTime, Datelike, Days, NaiveDate, NaiveTime, TimeZone, Utc};
 use chrono_tz::Tz;
 
 pub const DEFAULT_TZ: Tz = chrono_tz::Asia::Jakarta;
@@ -14,6 +14,19 @@ pub fn parse_tz(name: &str) -> Option<Tz> {
 /// Tanggal kalender "hari ini" di zona `tz`.
 pub fn today_in(tz: Tz, now: DateTime<Utc>) -> NaiveDate {
     now.with_timezone(&tz).date_naive()
+}
+
+/// Awal bulan berjalan (00:00 di zona `tz`) sebagai instan UTC. HOME-003.
+pub fn month_start_utc(tz: Tz, now: DateTime<Utc>) -> DateTime<Utc> {
+    let first = today_in(tz, now).with_day(1).expect("tanggal 1 selalu ada");
+    // Bila 00:00 jatuh di celah DST, ambil instan paling awal sesudahnya.
+    let mut midnight = first.and_time(NaiveTime::MIN);
+    loop {
+        if let Some(local) = tz.from_local_datetime(&midnight).earliest() {
+            return local.with_timezone(&Utc);
+        }
+        midnight += chrono::Duration::minutes(30);
+    }
 }
 
 /// Jumlah hari tersisa sampai `target`, **inklusif hari ini** (target hari ini = 1).
@@ -88,5 +101,26 @@ mod tests {
     fn parse_tz_accepts_iana_and_rejects_garbage() {
         assert_eq!(parse_tz("Asia/Makassar"), Some(chrono_tz::Asia::Makassar));
         assert_eq!(parse_tz("WIB"), None);
+    }
+
+    #[test]
+    fn home_003_month_start_follows_the_users_zone() {
+        let jkt = chrono_tz::Asia::Jakarta;
+        let la = chrono_tz::America::Los_Angeles;
+        // 31 Des 2026 17:00 UTC = 1 Jan 2027 00:00 di Jakarta, masih 31 Des 09:00 di Los Angeles
+        let now = Utc.with_ymd_and_hms(2026, 12, 31, 17, 0, 0).unwrap();
+        assert_eq!(
+            month_start_utc(jkt, now),
+            Utc.with_ymd_and_hms(2026, 12, 31, 17, 0, 0).unwrap()
+        );
+        assert_eq!(
+            month_start_utc(la, now),
+            Utc.with_ymd_and_hms(2026, 12, 1, 8, 0, 0).unwrap()
+        );
+        let mid = Utc.with_ymd_and_hms(2026, 3, 15, 5, 0, 0).unwrap();
+        assert_eq!(
+            month_start_utc(jkt, mid),
+            Utc.with_ymd_and_hms(2026, 2, 28, 17, 0, 0).unwrap()
+        );
     }
 }

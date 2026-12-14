@@ -4,6 +4,7 @@ pub mod account;
 pub mod auth;
 pub mod authz;
 pub mod config;
+pub mod dashboard;
 pub mod devices;
 pub mod error;
 pub mod extract;
@@ -44,7 +45,8 @@ pub fn app(state: AppState) -> Router {
         .merge(goals::routes())
         .merge(subscriptions::routes())
         .merge(vaults::routes())
-        .merge(family_plans::routes());
+        .merge(family_plans::routes())
+        .merge(dashboard::routes());
     Router::new()
         .nest("/v1", v1)
         // Halaman web publik di luar `/v1` (ditautkan di Play Console).

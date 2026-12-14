@@ -200,6 +200,11 @@ async fn load(
         .collect())
 }
 
+/// Semua plan milik `user` (dipakai juga oleh dashboard).
+pub(crate) async fn all(db: &sqlx::PgPool, user: &CurrentUser) -> AppResult<Vec<FamilyPlan>> {
+    load(db, user, None).await
+}
+
 async fn one(
     db: impl sqlx::PgExecutor<'_> + Copy,
     user: &CurrentUser,

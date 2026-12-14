@@ -165,16 +165,21 @@ pub async fn list_goals(
     State(state): State<AppState>,
     user: CurrentUser,
 ) -> AppResult<Json<Vec<Goal>>> {
+    Ok(Json(active(&state.db, &user).await?))
+}
+
+/// Target aktif milik `user`, urut `target_date` naik (dipakai juga oleh dashboard).
+pub(crate) async fn active(db: &sqlx::PgPool, user: &CurrentUser) -> AppResult<Vec<Goal>> {
     let sql = format!(
         "{SELECT_GOAL} WHERE g.user_id = $1 AND g.archived_at IS NULL
          ORDER BY g.target_date, g.created_at, g.id"
     );
     let rows = sqlx::query_as::<_, GoalRow>(sqlx::AssertSqlSafe(sql))
         .bind(user.id)
-        .fetch_all(&state.db)
+        .fetch_all(db)
         .await?;
-    let today = today(&user);
-    Ok(Json(rows.into_iter().map(|r| r.into_goal(today)).collect()))
+    let today = today(user);
+    Ok(rows.into_iter().map(|r| r.into_goal(today)).collect())
 }
 
 #[utoipa::path(
