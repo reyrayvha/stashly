@@ -5,9 +5,11 @@ on:
     branches: [main]
   pull_request:
 
+# Run baru di PR yang sama membatalkan run lama (hemat waktu). Push ke main TIDAK boleh saling
+# membatalkan: tiap merge harus punya hasil CI sendiri, jadi grupnya unik per run.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   backend:
