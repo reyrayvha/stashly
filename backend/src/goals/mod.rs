@@ -3,6 +3,7 @@
 //! Entri setoran/penarikan/reversal dan riwayatnya ada di PR berikutnya (T001-04/05);
 //! `saved` sudah dihitung dari ledger lewat view `goal_saved`.
 
+pub mod entries;
 pub mod service;
 
 use axum::{
@@ -31,6 +32,7 @@ pub fn routes() -> Router<AppState> {
         .route("/goals", get(list_goals).post(create_goal))
         .route("/goals/{goal_id}", get(get_goal).patch(update_goal))
         .route("/goals/{goal_id}/archive", post(archive_goal))
+        .merge(entries::routes())
 }
 
 /// Target beserta nilai turunannya (dihitung di server, GOAL-003).
@@ -91,7 +93,7 @@ pub struct GoalPatch {
 }
 
 #[derive(sqlx::FromRow)]
-struct GoalRow {
+pub(super) struct GoalRow {
     id: Uuid,
     name: String,
     target_amount: i64,
@@ -102,7 +104,7 @@ struct GoalRow {
 }
 
 impl GoalRow {
-    fn into_goal(self, today: NaiveDate) -> Goal {
+    pub(super) fn into_goal(self, today: NaiveDate) -> Goal {
         let d = derive(self.target_amount, self.saved, today, self.target_date);
         Goal {
             id: self.id,
@@ -125,7 +127,7 @@ const SELECT_GOAL: &str = "SELECT g.id, g.name, g.target_amount, g.target_date, 
      FROM goals g
      LEFT JOIN LATERAL (SELECT saved FROM goal_saved WHERE goal_id = g.id) s ON true";
 
-fn archived() -> AppError {
+pub(super) fn archived() -> AppError {
     AppError::Conflict {
         status: StatusCode::CONFLICT,
         code: "GOAL_ARCHIVED",
@@ -134,7 +136,11 @@ fn archived() -> AppError {
 }
 
 /// Satu target milik pengguna (termasuk yang diarsipkan). Milik orang lain atau tidak ada → 404.
-async fn fetch(db: impl sqlx::PgExecutor<'_>, user: &CurrentUser, id: Uuid) -> AppResult<GoalRow> {
+pub(super) async fn fetch(
+    db: impl sqlx::PgExecutor<'_>,
+    user: &CurrentUser,
+    id: Uuid,
+) -> AppResult<GoalRow> {
     let sql = format!("{SELECT_GOAL} WHERE g.id = $1 AND g.user_id = $2");
     sqlx::query_as::<_, GoalRow>(sqlx::AssertSqlSafe(sql))
         .bind(id)
@@ -144,7 +150,7 @@ async fn fetch(db: impl sqlx::PgExecutor<'_>, user: &CurrentUser, id: Uuid) -> A
         .ok_or(AppError::NotFound)
 }
 
-fn today(user: &CurrentUser) -> NaiveDate {
+pub(super) fn today(user: &CurrentUser) -> NaiveDate {
     today_in(user.tz, Utc::now())
 }
 

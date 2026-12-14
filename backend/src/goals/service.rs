@@ -159,6 +159,79 @@ pub fn validate(
     }
 }
 
+pub const ENTRY_MIN: i64 = 1;
+pub const ENTRY_MAX: i64 = 1_000_000_000;
+pub const NOTE_MAX: usize = 80;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EntryKind {
+    Deposit,
+    Withdrawal,
+}
+
+impl EntryKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            EntryKind::Deposit => "deposit",
+            EntryKind::Withdrawal => "withdrawal",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Entry {
+    pub kind: EntryKind,
+    pub amount: i64,
+    pub note: Option<String>,
+}
+
+/// GOAL-010/011: jenis `deposit`/`withdrawal`, nominal Rp 1 – Rp 1.000.000.000, catatan opsional ≤ 80
+/// karakter (di-trim; kosong dianggap tidak ada). Semua kesalahan dikumpulkan sekaligus.
+pub fn validate_entry(
+    kind: Option<&str>,
+    amount: Option<i64>,
+    note: Option<String>,
+) -> Result<Entry, FieldErrors> {
+    let mut errors = FieldErrors::new();
+    let kind = match kind {
+        Some("deposit") => Some(EntryKind::Deposit),
+        Some("withdrawal") => Some(EntryKind::Withdrawal),
+        Some(_) => {
+            errors.insert("kind".into(), "Jenis harus deposit atau withdrawal.".into());
+            None
+        }
+        None => {
+            errors.insert("kind".into(), "Wajib diisi.".into());
+            None
+        }
+    };
+    let amount = match amount {
+        Some(a) if (ENTRY_MIN..=ENTRY_MAX).contains(&a) => Some(a),
+        Some(_) => {
+            errors.insert(
+                "amount".into(),
+                "Nominal harus antara Rp 1 dan Rp 1.000.000.000.".into(),
+            );
+            None
+        }
+        None => {
+            errors.insert("amount".into(), "Wajib diisi.".into());
+            None
+        }
+    };
+    let note = note.map(|n| n.trim().to_string()).filter(|n| !n.is_empty());
+    if note.as_ref().is_some_and(|n| n.chars().count() > NOTE_MAX) {
+        errors.insert(
+            "note".into(),
+            format!("Catatan maksimal {NOTE_MAX} karakter."),
+        );
+    }
+    match (kind, amount) {
+        (Some(kind), Some(amount)) if errors.is_empty() => Ok(Entry { kind, amount, note }),
+        _ => Err(errors),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -254,6 +327,32 @@ mod tests {
         assert_eq!(x.remaining, 2_700_000);
         assert_eq!(x.days_left, 0, "kemarin → 0 (≤ 0 berarti lewat)");
         assert_eq!(derive(10_000, 20_000, d(TODAY), in_days(5)).remaining, 0);
+    }
+
+    #[test]
+    fn goal_010_entry_bounds_and_note() {
+        let ok = |a| validate_entry(Some("deposit"), Some(a), None).is_ok();
+        assert!(ok(1) && ok(1_000_000_000));
+        assert!(!ok(0) && !ok(-1) && !ok(1_000_000_001));
+        let e = validate_entry(Some("withdrawal"), Some(5), Some("  gaji  ".into())).unwrap();
+        assert_eq!(
+            (e.kind, e.note.as_deref()),
+            (EntryKind::Withdrawal, Some("gaji"))
+        );
+        let blank = validate_entry(Some("deposit"), Some(5), Some("   ".into())).unwrap();
+        assert_eq!(blank.note, None);
+        let long = validate_entry(Some("deposit"), Some(5), Some("a".repeat(81)));
+        assert_eq!(keys(long.map(|_| Fields::default())), ["note"]);
+        let max = validate_entry(Some("deposit"), Some(5), Some("é".repeat(80)));
+        assert!(max.is_ok());
+    }
+
+    #[test]
+    fn goal_010_entry_collects_all_errors_and_rejects_reversal_kind() {
+        let err = validate_entry(Some("reversal"), Some(0), None).unwrap_err();
+        assert_eq!(err.into_keys().collect::<Vec<_>>(), ["amount", "kind"]);
+        let err = validate_entry(None, None, None).unwrap_err();
+        assert_eq!(err.into_keys().collect::<Vec<_>>(), ["amount", "kind"]);
     }
 
     fn full() -> Fields {
