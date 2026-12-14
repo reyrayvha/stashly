@@ -74,6 +74,7 @@ use utoipa::{
         crate::family_plans::payments::PaymentInput,
         crate::dashboard::Dashboard,
         crate::error::ErrorCode,
+        crate::goals::entries::EntryKindDoc,
         crate::dashboard::DashboardPlan,
         crate::family_plans::FamilyPlanInput,
         crate::family_plans::FamilyPlanPatch,
