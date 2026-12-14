@@ -159,6 +159,27 @@ pub fn validate(
     }
 }
 
+pub const PAGE_SIZE: i64 = 20;
+
+/// Cursor keyset riwayat: `(occurred_at dalam mikrodetik UTC, id)` dari baris terakhir halaman.
+/// Bentuknya `"<mikrodetik>.<uuid>"`; klien menganggapnya buram (opaque).
+pub fn encode_cursor(micros: i64, id: uuid::Uuid) -> String {
+    format!("{micros}.{id}")
+}
+
+pub fn decode_cursor(s: &str) -> Option<(i64, uuid::Uuid)> {
+    let (micros, id) = s.split_once('.')?;
+    // Hanya angka biasa dan uuid kanonik; menolak "+5", " 5", "5 " dan sejenisnya.
+    if micros.is_empty() || !micros.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    // Hanya uuid kanonik berhyphen (36 karakter); menolak bentuk simple/urn/berkurung kurawal.
+    if id.len() != 36 {
+        return None;
+    }
+    Some((micros.parse().ok()?, uuid::Uuid::try_parse(id).ok()?))
+}
+
 pub const ENTRY_MIN: i64 = 1;
 pub const ENTRY_MAX: i64 = 1_000_000_000;
 pub const NOTE_MAX: usize = 80;
@@ -353,6 +374,30 @@ mod tests {
         assert_eq!(err.into_keys().collect::<Vec<_>>(), ["amount", "kind"]);
         let err = validate_entry(None, None, None).unwrap_err();
         assert_eq!(err.into_keys().collect::<Vec<_>>(), ["amount", "kind"]);
+    }
+
+    #[test]
+    fn goal_013_cursor_round_trips_and_rejects_garbage() {
+        let id = uuid::Uuid::now_v7();
+        assert_eq!(
+            decode_cursor(&encode_cursor(1_765_000_000_123_456, id)),
+            Some((1_765_000_000_123_456, id))
+        );
+        for bad in [
+            "",
+            "abc",
+            "123",
+            "123.",
+            ".5",
+            "12.xyz",
+            "-5.00000000-0000-0000-0000-000000000000",
+            "+5.00000000-0000-0000-0000-000000000000",
+            "99999999999999999999999.00000000-0000-0000-0000-000000000000",
+            "5.00000000000000000000000000000000",
+            " 5.00000000-0000-0000-0000-000000000000",
+        ] {
+            assert_eq!(decode_cursor(bad), None, "{bad:?}");
+        }
     }
 
     fn full() -> Fields {
