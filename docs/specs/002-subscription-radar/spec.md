@@ -10,7 +10,7 @@
 ## Acceptance criteria
 ### Kelola langganan
 - **SUB-001:** WHEN pengguna menyimpan langganan dengan nama (1–40 karakter), nominal (Rp 1.000 – Rp 100.000.000), siklus (`monthly`/`yearly`), tanggal tagih berikutnya (≥ hari ini), label metode bayar opsional (≤ 24 karakter), dan aksen, the API SHALL membuat langganan aktif.
-- **SUB-002:** IF label metode bayar memuat 8 digit atau lebih secara berurutan, THEN the API SHALL menolak dengan `422 PAYMENT_LABEL_LOOKS_SENSITIVE`. Tujuannya mencegah nomor kartu/rekening tersimpan.
+- **SUB-002:** IF label metode bayar memuat 8 digit atau lebih secara berurutan (spasi, tanda hubung, dan titik di antara angka tidak memutus deret, mis. `4111 1111 1111 1111`), THEN the API SHALL menolak dengan `422 PAYMENT_LABEL_LOOKS_SENSITIVE`. Tujuannya mencegah nomor kartu/rekening tersimpan.
 - **SUB-003:** The API SHALL mengembalikan daftar langganan aktif, diurutkan menurut `next_due_date` naik, masing-masing dengan `days_until_due` (dihitung di zona pengguna).
 - **SUB-004:** WHEN pengguna mengubah langganan, the API SHALL menyimpan perubahan dan menjadwalkan ulang pengingatnya.
 - **SUB-005:** WHEN pengguna mengarsipkan langganan, the API SHALL menghapus pengingat yang belum terkirim dan mengeluarkan langganan itu dari total.
