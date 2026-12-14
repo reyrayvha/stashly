@@ -243,6 +243,31 @@ pub(super) async fn reschedule(
     Ok(())
 }
 
+/// SUB-027: zona waktu pengguna berubah → pengingat langganan aktif yang BELUM terkirim dihitung
+/// ulang ke pukul 09:00 zona baru. Yang sudah terkirim tidak disentuh dan langganan tanpa
+/// pengingat tertunda tidak dibuatkan yang baru (supaya tidak ada pengiriman ganda).
+pub(crate) async fn reschedule_for_tz(
+    tx: &mut sqlx::PgConnection,
+    user_id: Uuid,
+    tz: chrono_tz::Tz,
+    now: DateTime<Utc>,
+) -> AppResult<()> {
+    let pending: Vec<(Uuid, NaiveDate)> = sqlx::query_as(
+        "SELECT s.id, s.next_due_date
+         FROM subscriptions s
+         WHERE s.user_id = $1 AND s.archived_at IS NULL
+           AND EXISTS (SELECT 1 FROM reminders r
+                        WHERE r.kind = 'subscription_due' AND r.ref_id = s.id AND r.sent_at IS NULL)",
+    )
+    .bind(user_id)
+    .fetch_all(&mut *tx)
+    .await?;
+    for (id, due) in pending {
+        reschedule(&mut *tx, user_id, tz, id, due, now).await?;
+    }
+    Ok(())
+}
+
 pub(super) async fn clear_pending(tx: &mut sqlx::PgConnection, id: Uuid) -> AppResult<()> {
     sqlx::query(
         "DELETE FROM reminders

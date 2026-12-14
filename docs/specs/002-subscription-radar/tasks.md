@@ -7,6 +7,7 @@
 - [x] T002-04 Pengiriman `subscription_due` lewat loop job: payload, skip bila notif mati — SUB-022, SUB-023, SUB-024
 - [x] T002-05 Rollover harian `auto_renew` dan arsip otomatis — SUB-025, SUB-026
 - [x] T002-06 Test integrasi idempotensi: dua worker paralel → tepat satu push (FCM di-mock) — SUB-022
+- [x] T002-07 Jadwal ulang pengingat saat `tz` pengguna berubah — SUB-027
 
 ## Mobile
 - [ ] T002-10 Layar Radar sesuai mockup — SUB-010, SUB-011, SUB-012, SUB-031, SUB-032
