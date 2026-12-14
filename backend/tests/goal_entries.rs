@@ -1,4 +1,4 @@
-//! GOAL-010 (setoran), GOAL-011 (penarikan), GOAL-012 (reversal), dan AUTH-031 untuk endpoint entri.
+//! GOAL-010 (setoran), GOAL-011 (penarikan), GOAL-012 (reversal), GOAL-013 (riwayat dengan cursor), dan AUTH-031 untuk endpoint entri.
 
 mod common;
 
@@ -465,4 +465,249 @@ async fn auth_003_entry_endpoints_require_login(db: PgPool) {
             "{path}"
         );
     }
+}
+
+/// Isi `n` setoran dengan waktu yang berbeda-beda (satu detik terpisah), nominal = urutan 1..=n.
+async fn seed(db: &PgPool, goal: &str, n: i64) {
+    sqlx::query(
+        "INSERT INTO goal_deposits (id, goal_id, user_id, kind, amount, occurred_at)
+         SELECT gen_random_uuid(), $1, (SELECT id FROM users LIMIT 1), 'deposit', i,
+                now() - make_interval(secs => ($2 - i)::int)
+         FROM generate_series(1, $2::int) AS i",
+    )
+    .bind(goal.parse::<Uuid>().unwrap())
+    .bind(n)
+    .execute(db)
+    .await
+    .unwrap();
+}
+
+async fn page(db: &PgPool, uid: &str, goal: &str, cursor: Option<&str>) -> (u16, Value) {
+    let uri = match cursor {
+        Some(c) => format!("/v1/goals/{goal}/entries?cursor={c}"),
+        None => format!("/v1/goals/{goal}/entries"),
+    };
+    send(db, Method::GET, &uri, Some(uid), None).await
+}
+
+fn amounts(p: &Value) -> Vec<i64> {
+    p["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| e["amount"].as_i64().unwrap())
+        .collect()
+}
+
+#[sqlx::test]
+async fn goal_013_empty_history(db: PgPool) {
+    let g = new_goal(&db, "u1", 4_200_000).await;
+    let (status, p) = page(&db, "u1", &g, None).await;
+    assert_eq!(
+        (status, p),
+        (200, json!({ "items": [], "next_cursor": null }))
+    );
+}
+
+#[sqlx::test]
+async fn goal_013_pages_of_20_newest_first_without_gaps_or_repeats(db: PgPool) {
+    let g = new_goal(&db, "u1", 4_200_000).await;
+    entry(&db, "u1", &g, "deposit", 1).await; // memastikan user ada
+    sqlx::query("DELETE FROM goal_deposits")
+        .execute(&db)
+        .await
+        .unwrap();
+    seed(&db, &g, 45).await;
+
+    let (status, p1) = page(&db, "u1", &g, None).await;
+    assert_eq!(status, 200);
+    assert_eq!(
+        amounts(&p1),
+        (26..=45).rev().collect::<Vec<_>>(),
+        "terbaru dulu"
+    );
+    let c1 = p1["next_cursor"].as_str().expect("masih ada halaman");
+
+    let (_, p2) = page(&db, "u1", &g, Some(c1)).await;
+    assert_eq!(amounts(&p2), (6..=25).rev().collect::<Vec<_>>());
+    let c2 = p2["next_cursor"].as_str().unwrap();
+
+    let (_, p3) = page(&db, "u1", &g, Some(c2)).await;
+    assert_eq!(amounts(&p3), (1..=5).rev().collect::<Vec<_>>());
+    assert_eq!(p3["next_cursor"], Value::Null);
+}
+
+#[sqlx::test]
+async fn goal_013_exactly_20_entries_has_no_next_page(db: PgPool) {
+    let g = new_goal(&db, "u1", 4_200_000).await;
+    entry(&db, "u1", &g, "deposit", 1).await;
+    sqlx::query("DELETE FROM goal_deposits")
+        .execute(&db)
+        .await
+        .unwrap();
+    seed(&db, &g, 20).await;
+    let (_, p) = page(&db, "u1", &g, None).await;
+    assert_eq!(
+        (
+            p["items"].as_array().unwrap().len(),
+            p["next_cursor"].clone()
+        ),
+        (20, Value::Null)
+    );
+}
+
+#[sqlx::test]
+async fn goal_013_entries_with_identical_timestamps_are_not_lost(db: PgPool) {
+    let g = new_goal(&db, "u1", 4_200_000).await;
+    entry(&db, "u1", &g, "deposit", 1).await;
+    sqlx::query("DELETE FROM goal_deposits")
+        .execute(&db)
+        .await
+        .unwrap();
+    // 25 baris dengan occurred_at persis sama: urutan ditentukan id, cursor harus tetap lengkap.
+    sqlx::query(
+        "INSERT INTO goal_deposits (id, goal_id, user_id, kind, amount, occurred_at)
+         SELECT gen_random_uuid(), $1, (SELECT id FROM users LIMIT 1), 'deposit', i, '2026-01-01T00:00:00Z'
+         FROM generate_series(1, 25) AS i",
+    )
+    .bind(g.parse::<Uuid>().unwrap())
+    .execute(&db)
+    .await
+    .unwrap();
+    let (_, p1) = page(&db, "u1", &g, None).await;
+    let (_, p2) = page(&db, "u1", &g, Some(p1["next_cursor"].as_str().unwrap())).await;
+    let mut all: Vec<i64> = amounts(&p1).into_iter().chain(amounts(&p2)).collect();
+    assert_eq!(all.len(), 25);
+    all.sort();
+    assert_eq!(all, (1..=25).collect::<Vec<_>>());
+    assert_eq!(p2["next_cursor"], Value::Null);
+}
+
+#[sqlx::test]
+async fn goal_013_new_entry_between_pages_does_not_shift_the_next_page(db: PgPool) {
+    let g = new_goal(&db, "u1", 4_200_000).await;
+    entry(&db, "u1", &g, "deposit", 1).await;
+    sqlx::query("DELETE FROM goal_deposits")
+        .execute(&db)
+        .await
+        .unwrap();
+    seed(&db, &g, 30).await;
+    let (_, p1) = page(&db, "u1", &g, None).await;
+    entry(&db, "u1", &g, "deposit", 999).await; // entri baru masuk setelah halaman 1 dibaca
+    let (_, p2) = page(&db, "u1", &g, Some(p1["next_cursor"].as_str().unwrap())).await;
+    assert_eq!(
+        amounts(&p2),
+        (1..=10).rev().collect::<Vec<_>>(),
+        "tidak ada yang bergeser/terulang"
+    );
+}
+
+#[sqlx::test]
+async fn goal_013_reversed_flag_and_reversal_rows(db: PgPool) {
+    let g = new_goal(&db, "u1", 4_200_000).await;
+    entry(&db, "u1", &g, "deposit", 500_000).await;
+    entry(&db, "u1", &g, "deposit", 200_000).await;
+    let first = first_entry_id(&db, &g).await;
+    send(
+        &db,
+        Method::POST,
+        &format!("/v1/goals/{g}/entries/{first}/reverse"),
+        Some("u1"),
+        None,
+    )
+    .await;
+
+    let (_, p) = page(&db, "u1", &g, None).await;
+    let items = p["items"].as_array().unwrap();
+    assert_eq!(items.len(), 3);
+    assert_eq!(items[0]["kind"], "reversal"); // terbaru dulu
+    assert_eq!(items[0]["reverses_id"], first.to_string());
+    assert_eq!(
+        items[0]["reversed"], false,
+        "reversal sendiri tidak ditandai dibatalkan"
+    );
+    let orig = items.iter().find(|e| e["id"] == first.to_string()).unwrap();
+    assert_eq!(orig["reversed"], true);
+    let other = items.iter().find(|e| e["amount"] == 200_000).unwrap();
+    assert_eq!(other["reversed"], false);
+    assert_eq!(other["is_mine"], true);
+    assert!(items[0]["occurred_at"].is_string());
+}
+
+#[sqlx::test]
+async fn goal_013_note_is_returned(db: PgPool) {
+    let g = new_goal(&db, "u1", 4_200_000).await;
+    let body = json!({ "kind": "deposit", "amount": 1_000, "note": "THR" });
+    send(
+        &db,
+        Method::POST,
+        &format!("/v1/goals/{g}/entries"),
+        Some("u1"),
+        Some(body),
+    )
+    .await;
+    let (_, p) = page(&db, "u1", &g, None).await;
+    assert_eq!(p["items"][0]["note"], "THR");
+}
+
+#[sqlx::test]
+async fn goal_013_invalid_cursor_is_422(db: PgPool) {
+    let g = new_goal(&db, "u1", 4_200_000).await;
+    for bad in [
+        "abc",
+        "123",
+        "1.2",
+        "-5.00000000-0000-0000-0000-000000000000",
+    ] {
+        let (status, err) = page(&db, "u1", &g, Some(bad)).await;
+        assert_eq!(
+            (status, err["code"].as_str()),
+            (422, Some("VALIDATION_FAILED")),
+            "{bad}"
+        );
+        assert!(err["fields"]["cursor"].is_string());
+    }
+}
+
+#[sqlx::test]
+async fn goal_013_archived_goal_history_is_still_readable(db: PgPool) {
+    let g = new_goal(&db, "u1", 4_200_000).await;
+    entry(&db, "u1", &g, "deposit", 500_000).await;
+    send(
+        &db,
+        Method::POST,
+        &format!("/v1/goals/{g}/archive"),
+        Some("u1"),
+        None,
+    )
+    .await;
+    let (status, p) = page(&db, "u1", &g, None).await;
+    assert_eq!((status, p["items"].as_array().unwrap().len()), (200, 1));
+}
+
+#[sqlx::test]
+async fn auth_031_history_of_other_users_goal_is_404(db: PgPool) {
+    let g = new_goal(&db, "owner", 4_200_000).await;
+    entry(&db, "owner", &g, "deposit", 500_000).await;
+    send(&db, Method::GET, "/v1/goals", Some("intruder"), None).await;
+    let (status, err) = page(&db, "intruder", &g, None).await;
+    assert_eq!((status, err["code"].as_str()), (404, Some("NOT_FOUND")));
+    // bahkan dengan cursor valid
+    let (status, _) = page(
+        &db,
+        "intruder",
+        &g,
+        Some("5.00000000-0000-0000-0000-000000000000"),
+    )
+    .await;
+    assert_eq!(status, 404);
+    let (status, _) = send(
+        &db,
+        Method::GET,
+        &format!("/v1/goals/{g}/entries"),
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(status, 401);
 }
