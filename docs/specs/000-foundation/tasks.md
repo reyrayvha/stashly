@@ -13,7 +13,7 @@ Satu baris ≈ satu PR. Centang saat merge. Sebut ID AC di nama test dan di trai
 ## Auth & profil
 - [x] T000-10 Extractor `CurrentUser` + verifikasi token + test token palsu (signature, aud, iss, exp) — AUTH-003, AUTH-004
 - [x] T000-11 `GET/PATCH /me` — AUTH-006
-- [ ] T000-12 Helper otorisasi 404 untuk resource asing (dipakai semua modul) — AUTH-031
+- [x] T000-12 Helper otorisasi 404 untuk resource asing (dipakai semua modul) — AUTH-031
 
 ## Perangkat & push
 - [ ] T000-20 `POST/DELETE /me/devices` — AUTH-010, AUTH-011
