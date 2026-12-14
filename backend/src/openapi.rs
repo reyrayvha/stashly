@@ -10,12 +10,20 @@ use utoipa::{
 #[openapi(
     info(title = "Stashly API", version = "0.1.0"),
     servers((url = "https://api.stashly.id/v1"), (url = "http://localhost:8080/v1")),
-    paths(crate::health::healthz, crate::me::get_me, crate::me::update_me),
+    paths(
+        crate::health::healthz,
+        crate::me::get_me,
+        crate::me::update_me,
+        crate::devices::register_device,
+        crate::devices::unregister_device
+    ),
     components(schemas(
         crate::error::ErrorBody,
         crate::health::Health,
         crate::me::Me,
-        crate::me::MeUpdate
+        crate::me::MeUpdate,
+        crate::devices::DeviceRegister,
+        crate::devices::Platform
     )),
     modifiers(&FirebaseAuth),
     // Semua endpoint butuh token, kecuali yang menulis `security(())` sendiri (mis. /healthz).

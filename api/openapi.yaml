@@ -75,16 +75,11 @@ paths:
       x-ac: [AUTH-010]
       requestBody:
         required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [fcm_token, platform]
-              properties:
-                fcm_token: { type: string, minLength: 10 }
-                platform: { type: string, enum: [android, ios] }
+        content: { application/json: { schema: { $ref: '#/components/schemas/DeviceRegister' } } }
       responses:
         '204': { description: Tersimpan }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
 
   /me/devices/{fcm_token}:
     delete:
@@ -95,6 +90,7 @@ paths:
         - { name: fcm_token, in: path, required: true, schema: { type: string } }
       responses:
         '204': { description: Terhapus (idempoten) }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
 
   /goals:
     get:
@@ -532,6 +528,15 @@ components:
         tz: { type: string }
         notify_enabled: { type: boolean }
 
+    DeviceRegister:
+      type: object
+      required: [fcm_token, platform]
+      properties:
+        fcm_token: { type: string, minLength: 10, maxLength: 4096 }
+        platform: { $ref: '#/components/schemas/Platform' }
+    Platform:
+      type: string
+      enum: [android, ios]
     Simulation:
       type: object
       required: [state, daily, weekly]
