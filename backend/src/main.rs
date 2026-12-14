@@ -1,5 +1,11 @@
+use std::sync::Arc;
+
 use sqlx::postgres::PgPoolOptions;
-use stashly_api::{AppState, app, config::Config};
+use stashly_api::{
+    AppState, app,
+    auth::{FirebaseVerifier, KeyStore},
+    config::Config,
+};
 use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
@@ -25,7 +31,11 @@ async fn main() {
         .await
         .expect("tidak bisa bind port");
     tracing::info!("Stashly API mendengarkan di {}", config.addr);
-    axum::serve(listener, app(AppState { db }))
+    let auth = Arc::new(FirebaseVerifier::new(
+        config.firebase_project_id,
+        KeyStore::google(),
+    ));
+    axum::serve(listener, app(AppState { db, auth }))
         .with_graceful_shutdown(async {
             let _ = tokio::signal::ctrl_c().await;
         })

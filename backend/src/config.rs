@@ -5,6 +5,8 @@ use std::net::SocketAddr;
 pub struct Config {
     pub database_url: String,
     pub addr: SocketAddr,
+    /// Untuk cek `aud`/`iss` ID token (ADR-0002).
+    pub firebase_project_id: String,
 }
 
 impl Config {
@@ -16,9 +18,14 @@ impl Config {
             .map(|p| p.parse().map_err(|_| format!("PORT tidak valid: {p}")))
             .transpose()?
             .unwrap_or(8080);
+        let firebase_project_id = std::env::var("FIREBASE_PROJECT_ID")
+            .ok()
+            .filter(|v| !v.trim().is_empty())
+            .ok_or_else(|| "FIREBASE_PROJECT_ID belum di-set".to_string())?;
         Ok(Self {
             database_url,
             addr: SocketAddr::from(([0, 0, 0, 0], port)),
+            firebase_project_id,
         })
     }
 }

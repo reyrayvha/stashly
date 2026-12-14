@@ -1,11 +1,14 @@
 //! Stashly API — satu monolit modular (ADR-0001).
 
+pub mod auth;
 pub mod config;
 pub mod error;
 pub mod health;
 pub mod money;
 pub mod openapi;
 pub mod time;
+
+use std::sync::Arc;
 
 use axum::Router;
 use sqlx::PgPool;
@@ -14,6 +17,7 @@ use sqlx::PgPool;
 #[derive(Clone)]
 pub struct AppState {
     pub db: PgPool,
+    pub auth: Arc<auth::FirebaseVerifier>,
 }
 
 /// Router lengkap. Semua endpoint berada di bawah `/v1` (lihat `servers` di api/openapi.yaml).
