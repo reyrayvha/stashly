@@ -17,7 +17,7 @@
   - Harga tertaut harus tetap di rentang plan (Rp 1.000 – Rp 10.000.000). Ekuivalen di luar rentang → `422` pada `subscription_id` (saat menautkan) atau pada `amount` (saat langganan diubah belakangan, perubahan langganan ditolak sampai tautan dilepas). Langganan yang ditautkan harus milik host (bukan → `404`) dan aktif (diarsipkan → `422`); sudah tertaut ke plan lain → `409 SUBSCRIPTION_ALREADY_LINKED`. Keputusan pemilik produk.
 - **FAM-003:** WHEN nominal langganan yang terhubung berubah, the API SHALL memperbarui harga plan dalam transaksi yang sama.
 - **FAM-004:** WHEN host mengisi slot kosong dengan nama (1–24 karakter), the API SHALL menambah anggota pada nomor slot terkecil yang masih kosong.
-- **FAM-005:** IF semua slot sudah terisi, THEN the API SHALL membalas `409 PLAN_FULL`. IF host mengurangi jumlah slot di bawah jumlah slot terisi, THEN the API SHALL membalas `409 SLOTS_IN_USE`.
+- **FAM-005:** IF semua slot sudah terisi, THEN the API SHALL membalas `409 PLAN_FULL`. IF host mengurangi jumlah slot di bawah jumlah slot terisi, THEN the API SHALL membalas `409 SLOTS_IN_USE` Slot terisi dihitung menurut nomor: anggota di slot bernomor lebih besar dari jumlah slot baru membuat perubahan ditolak (kosongkan slot itu dulu), sebab slot bernomor di luar jumlah slot tidak sah.
 - **FAM-006:** WHEN host mengubah nama anggota atau mengosongkan slot non-host, the API SHALL menyimpan perubahan. Riwayat status bayar anggota yang dihapus ikut terhapus.
 - **FAM-007:** WHEN host menghapus plan, the API SHALL menghapus plan beserta anggota dan statusnya, tanpa menghapus langganan yang terhubung.
 

@@ -12,6 +12,7 @@ use crate::{
 };
 
 pub const NAME_MAX: usize = 40;
+pub const MEMBER_NAME_MAX: usize = 24;
 pub const PRICE_MIN: i64 = 1_000;
 pub const PRICE_MAX: i64 = 10_000_000;
 pub const SLOTS_MIN: i64 = 2;
@@ -88,6 +89,24 @@ pub fn validate_plan(
     } else {
         Err(e)
     }
+}
+
+/// FAM-004/006: nama anggota slot 1–24 karakter setelah di-trim.
+pub fn validate_member_name(name: Option<String>) -> Result<String, FieldErrors> {
+    let msg = match name.map(|n| n.trim().to_string()) {
+        None => "Wajib diisi.".to_string(),
+        Some(n) if n.is_empty() => "Nama tidak boleh kosong.".to_string(),
+        Some(n) if n.chars().count() > MEMBER_NAME_MAX => {
+            format!("Nama maksimal {MEMBER_NAME_MAX} karakter.")
+        }
+        Some(n) => return Ok(n),
+    };
+    Err([("display_name".to_string(), msg)].into())
+}
+
+/// FAM-004: nomor slot terkecil yang masih kosong dalam 1..=`total_slots`, atau `None` bila penuh.
+pub fn first_free_slot(taken: &[i16], total_slots: i64) -> Option<i16> {
+    (1..=total_slots as i16).find(|n| !taken.contains(n))
 }
 
 /// FAM-002/003: harga plan yang tertaut = ekuivalen bulanan langganan, dan harus muat di rentang
@@ -199,6 +218,40 @@ mod tests {
         );
         // harga tidak wajib bila plan tertaut ke langganan
         assert!(validate_plan(Some("A".into()), None, Some(4), true, false, true).is_ok());
+    }
+
+    #[test]
+    fn fam_004_member_name_rules() {
+        assert_eq!(
+            validate_member_name(Some("  Dewi ".into())),
+            Ok("Dewi".into())
+        );
+        assert!(validate_member_name(Some("x".repeat(24))).is_ok());
+        for bad in [None, Some("  ".into()), Some("x".repeat(25))] {
+            assert!(
+                validate_member_name(bad)
+                    .unwrap_err()
+                    .contains_key("display_name")
+            );
+        }
+    }
+
+    #[test]
+    fn fam_004_picks_the_smallest_free_slot_and_none_when_full() {
+        assert_eq!(first_free_slot(&[1], 4), Some(2));
+        assert_eq!(first_free_slot(&[1, 2, 3], 4), Some(4));
+        assert_eq!(
+            first_free_slot(&[1, 3, 4], 4),
+            Some(2),
+            "slot yang dikosongkan terisi lebih dulu"
+        );
+        assert_eq!(first_free_slot(&[1, 2, 3, 4], 4), None);
+        assert_eq!(first_free_slot(&[1, 2], 2), None);
+        assert_eq!(
+            first_free_slot(&[1, 9], 4),
+            Some(2),
+            "nomor di luar rentang tidak dihitung"
+        );
     }
 
     #[test]

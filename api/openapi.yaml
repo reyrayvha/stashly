@@ -437,9 +437,11 @@ paths:
         required: true
         content: { application/json: { schema: { $ref: '#/components/schemas/MemberName' } } }
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '201': { description: Slot terisi, content: { application/json: { schema: { $ref: '#/components/schemas/FamilyPlan' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
+        '409': { $ref: '#/components/responses/Conflict' }   # PLAN_FULL
+        '422': { $ref: '#/components/responses/ValidationFailed' }
 
   /family-plans/{plan_id}/members/{member_id}:
     parameters: [ { $ref: '#/components/parameters/PlanId' }, { $ref: '#/components/parameters/MemberId' } ]
@@ -451,16 +453,19 @@ paths:
         required: true
         content: { application/json: { schema: { $ref: '#/components/schemas/MemberName' } } }
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/FamilyPlan' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }   # nama kosong/panjang; slot host mengikuti nama akun
     delete:
       tags: [family-plans]
       operationId: removeFamilyPlanMember
       x-ac: [FAM-006]
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '204': { description: Slot dikosongkan }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
+        '409': { $ref: '#/components/responses/Conflict' }   # HOST_SLOT
 
   /family-plans/{plan_id}/members/{member_id}/payments/{period}:
     parameters:
@@ -535,7 +540,7 @@ components:
           type: string
           enum: [UNAUTHENTICATED, NOT_FOUND, VALIDATION_FAILED, INSUFFICIENT_SAVED, ALREADY_REVERSED, ENTRY_IS_REVERSAL, GOAL_ARCHIVED,
                  PAYMENT_LABEL_LOOKS_SENSITIVE, INVITE_NOT_FOUND, VAULT_FULL, VAULT_ARCHIVED, OWNER_CANNOT_LEAVE,
-                 NOT_ENTRY_OWNER, NOT_VAULT_OWNER, PLAN_FULL, SLOTS_IN_USE, SUBSCRIPTION_ALREADY_LINKED, HOST_ALWAYS_PAID,
+                 NOT_ENTRY_OWNER, NOT_VAULT_OWNER, PLAN_FULL, HOST_SLOT, SLOTS_IN_USE, SUBSCRIPTION_ALREADY_LINKED, HOST_ALWAYS_PAID,
                  PERIOD_NOT_CURRENT, UNAVAILABLE, INTERNAL]
         message: { type: string, description: Pesan bahasa Indonesia untuk ditampilkan }
         fields:

@@ -3,6 +3,7 @@
 //! Urutan kunci baris: langganan lebih dulu, baru plan (sama dengan `subscriptions`), supaya
 //! mengubah langganan dan menautkan plan tidak bisa saling menunggu (deadlock).
 
+pub mod members;
 pub mod service;
 
 use std::collections::HashMap;
@@ -33,6 +34,7 @@ pub fn routes() -> Router<AppState> {
             "/family-plans/{plan_id}",
             get(get_plan).patch(update_plan).delete(delete_plan),
         )
+        .merge(members::routes())
 }
 
 /// Body `POST /family-plans`. Divalidasi manual supaya kesalahannya dilaporkan per field.
@@ -410,16 +412,19 @@ pub async fn update_plan(
     };
     let current: Option<(Option<Uuid>, i64)> = sqlx::query_as(
         "SELECT p.subscription_id,
-                (SELECT count(*) FROM family_plan_members m WHERE m.plan_id = p.id)
+                (SELECT COALESCE(max(m.slot_no), 0)::bigint FROM family_plan_members m
+                  WHERE m.plan_id = p.id)
          FROM family_plans p WHERE p.id = $1 AND p.host_id = $2 FOR UPDATE",
     )
     .bind(id)
     .bind(user.id)
     .fetch_optional(&mut *tx)
     .await?;
-    let (linked, filled) = current.ok_or(AppError::NotFound)?;
+    let (linked, highest_slot) = current.ok_or(AppError::NotFound)?;
 
-    if f.total_slots.is_some_and(|n| n < filled) {
+    // Slot terisi = slot bernomor ≤ jumlah baru; anggota di nomor yang lebih besar harus
+    // dikosongkan dulu (jumlah terisi ≤ nomor tertinggi, jadi ini juga mencakup FAM-005).
+    if f.total_slots.is_some_and(|n| n < highest_slot) {
         return Err(conflict(
             "SLOTS_IN_USE",
             "Jumlah slot tidak boleh kurang dari slot yang sudah terisi.",
