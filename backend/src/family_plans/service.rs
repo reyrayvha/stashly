@@ -104,6 +104,31 @@ pub fn validate_member_name(name: Option<String>) -> Result<String, FieldErrors>
     Err([("display_name".to_string(), msg)].into())
 }
 
+/// FAM-021: status tujuan yang sah dari klien.
+pub fn parse_status(s: Option<&str>) -> Result<&'static str, FieldErrors> {
+    match s {
+        Some("paid") => Ok("paid"),
+        Some("unpaid") => Ok("unpaid"),
+        _ => Err([(
+            "status".to_string(),
+            "Harus 'paid' atau 'unpaid'.".to_string(),
+        )]
+        .into()),
+    }
+}
+
+/// FAM-021: hanya periode berjalan yang boleh diubah. Bentuk salah dan periode lain sama-sama 422.
+pub fn check_period(requested: &str, current: &str) -> Result<(), FieldErrors> {
+    let msg = if !is_valid_period(requested) {
+        "Format periode harus YYYY-MM."
+    } else if requested != current {
+        "Hanya periode berjalan yang bisa diubah."
+    } else {
+        return Ok(());
+    };
+    Err([("period".to_string(), msg.to_string())].into())
+}
+
 /// FAM-004: nomor slot terkecil yang masih kosong dalam 1..=`total_slots`, atau `None` bila penuh.
 pub fn first_free_slot(taken: &[i16], total_slots: i64) -> Option<i16> {
     (1..=total_slots as i16).find(|n| !taken.contains(n))
@@ -218,6 +243,24 @@ mod tests {
         );
         // harga tidak wajib bila plan tertaut ke langganan
         assert!(validate_plan(Some("A".into()), None, Some(4), true, false, true).is_ok());
+    }
+
+    #[test]
+    fn fam_021_status_and_period_rules() {
+        assert_eq!(parse_status(Some("paid")), Ok("paid"));
+        assert_eq!(parse_status(Some("unpaid")), Ok("unpaid"));
+        for bad in [None, Some("PAID"), Some(""), Some("lunas")] {
+            assert!(parse_status(bad).unwrap_err().contains_key("status"));
+        }
+        assert!(check_period("2026-12", "2026-12").is_ok());
+        for bad in ["2026-11", "2027-12", "2026-13", "202612", ""] {
+            assert!(
+                check_period(bad, "2026-12")
+                    .unwrap_err()
+                    .contains_key("period"),
+                "{bad:?}"
+            );
+        }
     }
 
     #[test]

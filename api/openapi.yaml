@@ -478,18 +478,13 @@ paths:
       x-ac: [FAM-021, FAM-022]
       requestBody:
         required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [status]
-              properties:
-                status: { $ref: '#/components/schemas/PaymentStatus' }
+        content: { application/json: { schema: { $ref: '#/components/schemas/PaymentInput' } } }
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/FamilyPlan' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
-        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '409': { $ref: '#/components/responses/Conflict' }   # HOST_ALWAYS_PAID
+        '422': { $ref: '#/components/responses/ValidationFailed' }   # status salah, atau periode bukan yang berjalan
 
   /dashboard:
     get:
@@ -531,6 +526,11 @@ components:
     Accent: { type: string, enum: [blue, red, yellow, black] }
     Shape: { type: string, enum: [square, circle, triangle] }
     PaymentStatus: { type: string, enum: [paid, unpaid] }
+    PaymentInput:
+      type: object
+      required: [status]
+      properties:
+        status: { $ref: '#/components/schemas/PaymentStatus' }
 
     Error:
       type: object

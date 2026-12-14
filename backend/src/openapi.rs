@@ -45,6 +45,7 @@ use utoipa::{
         crate::family_plans::members::add_member,
         crate::family_plans::members::rename_member,
         crate::family_plans::members::remove_member,
+        crate::family_plans::payments::set_payment_status,
         crate::devices::register_device,
         crate::devices::unregister_device
     ),
@@ -69,6 +70,7 @@ use utoipa::{
         crate::subscriptions::SubscriptionPatch,
         crate::subscriptions::CycleDoc,
         crate::family_plans::members::MemberName,
+        crate::family_plans::payments::PaymentInput,
         crate::family_plans::FamilyPlanInput,
         crate::family_plans::FamilyPlanPatch,
         crate::family_plans::FamilyPlan,

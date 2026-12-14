@@ -39,7 +39,7 @@ pub struct MemberName {
 }
 
 /// Kunci plan milik `user`; 404 bila bukan miliknya. Mengembalikan `total_slots`.
-async fn lock_plan(
+pub(super) async fn lock_plan(
     tx: &mut sqlx::PgConnection,
     user: &CurrentUser,
     plan_id: Uuid,
@@ -99,7 +99,11 @@ pub async fn add_member(
 }
 
 /// Baris anggota milik plan ini (`(id, plan)` sekaligus: anggota plan lain → 404). `is_host` dikembalikan.
-async fn member(tx: &mut sqlx::PgConnection, plan_id: Uuid, member_id: Uuid) -> AppResult<bool> {
+pub(super) async fn member(
+    tx: &mut sqlx::PgConnection,
+    plan_id: Uuid,
+    member_id: Uuid,
+) -> AppResult<bool> {
     sqlx::query_scalar("SELECT is_host FROM family_plan_members WHERE id = $1 AND plan_id = $2")
         .bind(member_id)
         .bind(plan_id)

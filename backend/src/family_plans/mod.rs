@@ -4,6 +4,7 @@
 //! mengubah langganan dan menautkan plan tidak bisa saling menunggu (deadlock).
 
 pub mod members;
+pub mod payments;
 pub mod service;
 
 use std::collections::HashMap;
@@ -35,6 +36,7 @@ pub fn routes() -> Router<AppState> {
             get(get_plan).patch(update_plan).delete(delete_plan),
         )
         .merge(members::routes())
+        .merge(payments::routes())
 }
 
 /// Body `POST /family-plans`. Divalidasi manual supaya kesalahannya dilaporkan per field.
