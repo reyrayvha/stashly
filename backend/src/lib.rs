@@ -8,12 +8,14 @@ pub mod devices;
 pub mod error;
 pub mod extract;
 pub mod firebase_admin;
+pub mod goals;
 pub mod health;
 pub mod me;
 pub mod money;
 pub mod notify;
 pub mod openapi;
 pub mod pages;
+pub mod style;
 pub mod time;
 
 use std::sync::Arc;
@@ -35,7 +37,8 @@ pub fn app(state: AppState) -> Router {
     let v1 = Router::new()
         .merge(health::routes())
         .merge(me::routes())
-        .merge(devices::routes());
+        .merge(devices::routes())
+        .merge(goals::routes());
     Router::new()
         .nest("/v1", v1)
         // Halaman web publik di luar `/v1` (ditautkan di Play Console).
