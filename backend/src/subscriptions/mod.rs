@@ -1,9 +1,11 @@
 //! Radar langganan: `/v1/subscriptions` (fitur 002). Logika murni ada di [`service`].
 //!
-//! Pengingat H-3 dijadwalkan di sini (T002-03) lewat tabel `reminders`; pengiriman (T002-04)
-//! dan rollover harian (T002-05) menyusul.
+//! Pengingat H-3 dijadwalkan di sini (T002-03) lewat tabel `reminders`; isi dan pengirimannya
+//! ada di [`push`] (T002-04), dan perpanjangan/arsip otomatis setelah jatuh tempo di
+//! [`rollover`] (T002-05).
 
 pub mod push;
+pub mod rollover;
 pub mod service;
 
 use axum::{
@@ -12,7 +14,7 @@ use axum::{
     http::StatusCode,
     routing::{get, post},
 };
-use chrono::{NaiveDate, Utc};
+use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Deserializer, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -211,11 +213,13 @@ fn to_fields(
 /// Ganti pengingat H-3 yang belum terkirim dengan satu yang baru (SUB-020/021). Satu transaksi
 /// dengan pemanggil. Pengingat yang sudah terkirim tidak disentuh, dan `UNIQUE` pada
 /// `(user, kind, ref, due_at)` mencegah pengingat yang sama dibuat dua kali.
-async fn reschedule(
+pub(super) async fn reschedule(
     tx: &mut sqlx::PgConnection,
-    user: &CurrentUser,
+    user_id: Uuid,
+    tz: chrono_tz::Tz,
     id: Uuid,
     due: NaiveDate,
+    now: DateTime<Utc>,
 ) -> AppResult<()> {
     clear_pending(tx, id).await?;
     sqlx::query(
@@ -224,15 +228,15 @@ async fn reschedule(
          ON CONFLICT (user_id, kind, ref_id, due_at) DO NOTHING",
     )
     .bind(Uuid::now_v7())
-    .bind(user.id)
+    .bind(user_id)
     .bind(id)
-    .bind(schedule_at(due, user.tz, Utc::now()))
+    .bind(schedule_at(due, tz, now))
     .execute(&mut *tx)
     .await?;
     Ok(())
 }
 
-async fn clear_pending(tx: &mut sqlx::PgConnection, id: Uuid) -> AppResult<()> {
+pub(super) async fn clear_pending(tx: &mut sqlx::PgConnection, id: Uuid) -> AppResult<()> {
     sqlx::query(
         "DELETE FROM reminders
          WHERE kind = 'subscription_due' AND ref_id = $1 AND sent_at IS NULL",
@@ -333,7 +337,7 @@ pub async fn create_subscription(
     .execute(&mut *tx)
     .await?;
     if let Some(due) = f.next_due_date {
-        reschedule(&mut tx, &user, id, due).await?;
+        reschedule(&mut tx, user.id, user.tz, id, due, Utc::now()).await?;
     }
     let row = fetch(&mut *tx, &user, id).await?;
     tx.commit().await?;
@@ -427,7 +431,7 @@ pub async fn update_subscription(
     // menyentuh pengingat (isi push dirender saat dikirim), jadi pengingat yang sudah terkirim
     // untuk tanggal yang sama tidak terkirim lagi (SUB-022).
     if let Some(due) = f.next_due_date.filter(|d| *d != old_due) {
-        reschedule(&mut tx, &user, id, due).await?;
+        reschedule(&mut tx, user.id, user.tz, id, due, Utc::now()).await?;
     }
     let row = fetch(&mut *tx, &user, id).await?;
     tx.commit().await?;

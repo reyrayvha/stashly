@@ -52,6 +52,29 @@ pub fn advance_due_date(due: NaiveDate, cycle: Cycle) -> NaiveDate {
     due.checked_add_months(Months::new(months)).unwrap_or(due)
 }
 
+/// SUB-025: tanggal tagih berikutnya yang ≥ `today`, dengan memajukan siklus sebanyak yang perlu
+/// (server mati berminggu-minggu tidak membuat langganan tertinggal). Tiap langkah dihitung dari
+/// tanggal tagih *awal* + k siklus, jadi hari 29–31 kembali ke tanggalnya saat bulan cukup
+/// panjang dalam satu lompatan (31 Jan, hari ini 15 Mei → 31 Mei, bukan 28).
+/// Tanggal yang belum lewat dikembalikan apa adanya.
+pub fn roll_forward(due: NaiveDate, cycle: Cycle, today: NaiveDate) -> NaiveDate {
+    let step = match cycle {
+        Cycle::Monthly => 1,
+        Cycle::Yearly => 12,
+    };
+    let mut k = 0;
+    let mut next = due;
+    // Batas pengaman: 100 tahun bulanan. Tanggal yang tak terhitung dikembalikan apa adanya.
+    while next < today && k < 1_200 {
+        k += 1;
+        match due.checked_add_months(Months::new(k * step)) {
+            Some(d) => next = d,
+            None => return due,
+        }
+    }
+    next
+}
+
 /// Kapan pengingat H-3 harus dikirim (SUB-020/021): `(tanggal tagih − 3 hari) 09:00` di zona
 /// pengguna. Bila waktu itu sudah lewat tetapi tagihnya belum, kirim secepatnya (`now`), yaitu
 /// pada siklus job berikutnya. Pemanggil memastikan `due ≥ hari ini`.
@@ -281,6 +304,68 @@ mod tests {
         }
         // angka bukan ASCII (mis. Arab-Indic) tidak dihitung; sengaja mengikuti spec "digit"
         assert!(!looks_sensitive("١٢٣٤٥٦٧٨"));
+    }
+
+    #[test]
+    fn sub_025_roll_forward_one_cycle_when_just_overdue() {
+        assert_eq!(
+            roll_forward(d(2026, 12, 16), Cycle::Monthly, d(2026, 12, 17)),
+            d(2027, 1, 16)
+        );
+        assert_eq!(
+            roll_forward(d(2026, 12, 16), Cycle::Yearly, d(2026, 12, 17)),
+            d(2027, 12, 16)
+        );
+    }
+
+    #[test]
+    fn sub_025_roll_forward_leaves_future_and_today_untouched() {
+        assert_eq!(
+            roll_forward(d(2026, 12, 17), Cycle::Monthly, d(2026, 12, 17)),
+            d(2026, 12, 17)
+        );
+        assert_eq!(
+            roll_forward(d(2027, 3, 1), Cycle::Monthly, d(2026, 12, 17)),
+            d(2027, 3, 1)
+        );
+    }
+
+    #[test]
+    fn sub_025_roll_forward_catches_up_after_long_downtime() {
+        // 16 Sep tertinggal 3 siklus bulanan: Okt, Nov, Des (16 Des < 17 Des) → 16 Jan
+        assert_eq!(
+            roll_forward(d(2026, 9, 16), Cycle::Monthly, d(2026, 12, 17)),
+            d(2027, 1, 16)
+        );
+        assert_eq!(
+            roll_forward(d(2023, 6, 1), Cycle::Yearly, d(2026, 12, 17)),
+            d(2027, 6, 1)
+        );
+    }
+
+    #[test]
+    fn sub_025_roll_forward_keeps_the_anchor_day_within_one_jump() {
+        // 31 Jan → Feb 28 hanya bila Feb yang dituju; lompat ke Mei tetap tanggal 31
+        assert_eq!(
+            roll_forward(d(2027, 1, 31), Cycle::Monthly, d(2027, 2, 1)),
+            d(2027, 2, 28)
+        );
+        assert_eq!(
+            roll_forward(d(2027, 1, 31), Cycle::Monthly, d(2027, 5, 15)),
+            d(2027, 5, 31)
+        );
+        assert_eq!(
+            roll_forward(d(2028, 2, 29), Cycle::Yearly, d(2028, 3, 1)),
+            d(2029, 2, 28)
+        );
+        assert_eq!(
+            roll_forward(d(2028, 2, 29), Cycle::Yearly, d(2032, 3, 1)),
+            d(2033, 2, 28)
+        );
+        assert_eq!(
+            roll_forward(d(2028, 2, 29), Cycle::Yearly, d(2031, 3, 1)),
+            d(2032, 2, 29)
+        );
     }
 
     fn utc(y: i32, m: u32, day: u32, h: u32) -> DateTime<Utc> {
