@@ -1,0 +1,29 @@
+name: Mobile goldens
+
+# Manual: membuat/memperbarui PNG acuan golden di Linux (deterministik dengan CI).
+# Unduh artifact, tinjau gambarnya, lalu commit ke mobile/test/**/goldens/.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update-goldens:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+      - run: flutter pub get
+      - run: flutter test --tags golden --update-goldens
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goldens
+          path: mobile/test/**/goldens/*.png
