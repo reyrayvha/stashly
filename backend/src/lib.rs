@@ -1,5 +1,6 @@
 //! Stashly API — satu monolit modular (ADR-0001).
 
+pub mod account;
 pub mod auth;
 pub mod authz;
 pub mod config;
