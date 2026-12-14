@@ -1,0 +1,32 @@
+# --- Secrets (jangan pernah di-commit) ---
+.env
+.env.*
+!.env.example
+*service-account*.json
+*-firebase-adminsdk-*.json
+google-services.json
+GoogleService-Info.plist
+*.jks
+*.keystore
+key.properties
+
+# --- Rust ---
+backend/target/
+
+# --- Flutter / Dart ---
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/ios/Pods/
+mobile/ios/.symlinks/
+
+# --- Editor / OS ---
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+

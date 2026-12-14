@@ -1,0 +1,292 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stashly — Subscription &amp; Auto-Debit Radar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt-blue': '#1D4ED8',
+        'on-cobalt-blue': '#FFFFFF',
+        'signal-red': '#E63946',
+        'on-signal-red': '#111111',
+        'cadmium-yellow': '#F4D356',
+        'on-cadmium-yellow': '#111111',
+        'ink-black': '#111111',
+        'on-ink-black': '#F4F1EA',
+        'cream-paper': '#F4F1EA',
+        'success': '#157F3D',
+        'on-success': '#FFFFFF',
+        'light-primary': '#1D4ED8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCE1FF',
+        'light-on-primary-container': '#001551',
+        'light-secondary': '#E63946',
+        'light-on-secondary': '#111111',
+        'light-secondary-container': '#FFDAD8',
+        'light-on-secondary-container': '#410007',
+        'light-tertiary': '#F4D356',
+        'light-on-tertiary': '#111111',
+        'light-tertiary-container': '#FFF0C5',
+        'light-on-tertiary-container': '#221B00',
+        'light-surface': '#F4F1EA',
+        'light-on-surface': '#111111',
+        'light-on-surface-variant': '#474742',
+        'light-surface-container-low': '#FEFCF9',
+        'light-surface-container': '#E5E2DB',
+        'light-surface-container-high': '#D8D4CB',
+        'light-outline': '#111111',
+        'light-outline-variant': '#C9C6C0',
+        'light-error': '#BB152C',
+        'light-on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '0px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-lg': ['13px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&amp;family=Space+Grotesk:wght@500;700&amp;family=Space+Mono:wght@700&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <div class="min-h-[884px] flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header (Identical Shell) -->
+    <header class="bg-light-surface-container-low border-b-2 border-light-outline px-page-margin py-gutter-md flex items-center justify-between sticky top-0 z-20">
+      <div class="flex items-center gap-gutter-sm">
+        <svg class="w-8 h-8 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="14" height="14" fill="#1D4ED8" stroke="#111111" stroke-width="2"></rect>
+          <circle cx="24" cy="8" r="7" fill="#E63946" stroke="#111111" stroke-width="2"></circle>
+          <polygon points="1,31 16,17 31,31" fill="#F4D356" stroke="#111111" stroke-width="2"></polygon>
+        </svg>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase tracking-tight text-light-on-surface">STASHLY</span>
+      </div>
+      <a href="#profile" aria-label="Profil Raka Pratama" class="w-10 h-10 bg-cadmium-yellow text-on-cadmium-yellow border-2 border-light-outline rounded-full flex items-center justify-center shadow-[2px_2px_0px_#111111]">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" fill="#111111"></circle>
+          <path d="M4 20C4 16 7.5 14 12 14C16.5 14 20 16 20 20" stroke="#111111" stroke-linecap="square"></path>
+        </svg>
+      </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Cobalt Blue Monthly Spend Summary Block -->
+      <section aria-label="Total Langganan Bulanan">
+        <article class="bg-cobalt-blue text-on-cobalt-blue border-2 border-light-outline rounded-none p-gutter-lg shadow-[4px_4px_0px_#111111] flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg uppercase">RADAR LANGGANAN / BLN</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase bg-cadmium-yellow text-on-cadmium-yellow border-2 border-light-outline px-gutter-sm py-gutter-xs tabular-nums">4 AKTIF</span>
+          </div>
+          <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile tabular-nums">Rp 340.900</h1>
+          <div class="flex items-center justify-between pt-gutter-sm border-t-2 border-light-on-primary">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Semua auto-debit terpantau</span>
+            <a href="family-plan.html" data-design-text-token="label-sm" class="font-label text-label-sm uppercase bg-light-surface-container-low text-light-on-surface border-2 border-light-outline px-gutter-sm py-gutter-xs">FAMILY PLAN →</a>
+          </div>
+        </article>
+      </section>
+
+      <!-- Active Subscriptions Tabular List -->
+      <section aria-label="Daftar Langganan Aktif">
+        <div class="flex items-center justify-between mb-gutter-md">
+          <h2 data-design-text-token="label-lg" class="font-label text-label-lg uppercase text-light-on-surface">JADWAL AUTO-DEBIT</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">DESEMBER 2026</span>
+        </div>
+
+        <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full border-2 border-light-outline bg-light-surface-container-low shadow-[4px_4px_0px_#111111]">
+          <table class="w-full border-collapse text-left">
+            <thead class="bg-ink-black text-on-ink-black border-b-2 border-light-outline">
+              <tr>
+                <th scope="col" class="px-gutter-md py-gutter-sm uppercase">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">LAYANAN</span>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm uppercase">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">TAGIHAN</span>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm text-right uppercase">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">RADAR</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y-2 divide-light-outline">
+              <!-- Row 1: Spotify Family (H-3 Urgent, terhubung Family Plan) -->
+              <tr class="bg-light-tertiary-container">
+                <td class="px-gutter-md py-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="w-3 h-3 rounded-full bg-signal-red border-2 border-light-outline shrink-0" aria-hidden="true"></span>
+                    <div>
+                      <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Spotify Family</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">16 Des • Gopay Auto</p>
+                      <a href="family-plan.html" data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-primary underline underline-offset-4 tabular-nums">PATUNGAN 5/6</a>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md tabular-nums">
+                  <span data-design-text-token="body-md" class="font-body text-body-md font-bold">Rp 86.900</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md text-right">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm bg-signal-red text-on-signal-red border-2 border-light-outline px-gutter-sm py-gutter-xs uppercase tabular-nums">H-3</span>
+                </td>
+              </tr>
+
+              <!-- Row 2: Netflix Premium -->
+              <tr>
+                <td class="px-gutter-md py-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="w-3 h-3 bg-light-primary border-2 border-light-outline shrink-0" aria-hidden="true"></span>
+                    <div>
+                      <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Netflix</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">20 Des • BCA Debit</p>
+                      <a href="family-plan.html" data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-primary underline underline-offset-4 tabular-nums">PATUNGAN 4/4</a>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md tabular-nums">
+                  <span data-design-text-token="body-md" class="font-body text-body-md font-bold">Rp 186.000</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md text-right">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm bg-cadmium-yellow text-on-cadmium-yellow border-2 border-light-outline px-gutter-sm py-gutter-xs uppercase tabular-nums">H-7</span>
+                </td>
+              </tr>
+
+              <!-- Row 3: Google One -->
+              <tr>
+                <td class="px-gutter-md py-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="w-3 h-3 bg-cadmium-yellow border-2 border-light-outline shrink-0" aria-hidden="true"></span>
+                    <div>
+                      <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Google One</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">27 Des • OVO Auto</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md tabular-nums">
+                  <span data-design-text-token="body-md" class="font-body text-body-md font-bold">Rp 43.000</span>
+                </td>
+                <td class="px-gutter-sm py-gutter-md text-right">
+                  <span data-design-text-token="label-sm" class="inline-block whitespace-nowrap font-label text-label-sm bg-light-surface text-light-on-surface border-2 border-light-outline px-gutter-sm py-gutter-xs uppercase tabular-nums">H-14</span>
+                </td>
+              </tr>
+
+              <!-- Row 4: iCloud+ -->
+              <tr>
+                <td class="px-gutter-md py-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="w-3 h-3 rounded-full bg-ink-black border-2 border-light-outline shrink-0" aria-hidden="true"></span>
+                    <div>
+                      <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">iCloud+ 50GB</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">02 Jan • Jago Card</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md tabular-nums">
+                  <span data-design-text-token="body-md" class="font-body text-body-md font-bold">Rp 25.000</span>
+                </td>
+                <td class="px-gutter-sm py-gutter-md text-right">
+                  <span data-design-text-token="label-sm" class="inline-block whitespace-nowrap font-label text-label-sm bg-light-surface text-light-on-surface border-2 border-light-outline px-gutter-sm py-gutter-xs uppercase tabular-nums">H-20</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar (Identical Shell) -->
+    <nav aria-label="Navigasi Utama" class="fixed bottom-0 left-0 right-0 z-30 bg-light-surface-container-low border-t-2 border-light-outline h-[72px] px-gutter-sm grid grid-cols-5 items-center">
+      <a href="home.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface hover:bg-light-surface-container">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <polygon points="12,3 3,11 21,11"></polygon>
+          <rect x="5" y="11" width="14" height="10"></rect>
+        </svg>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">HOME</span>
+      </a>
+
+      <a href="goals.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface hover:bg-light-surface-container">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <rect x="4" y="13" width="4" height="7"></rect>
+          <rect x="10" y="9" width="4" height="11"></rect>
+          <rect x="16" y="4" width="4" height="16"></rect>
+        </svg>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">GOALS</span>
+      </a>
+
+      <div class="flex items-center justify-center">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Tambah Langganan Baru" class="w-12 h-12 -mt-5 bg-signal-red text-on-signal-red border-2 border-light-outline rounded-none shadow-[3px_3px_0px_#111111] flex items-center justify-center active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-transform duration-state-change ease-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true">
+            <path d="M12 5V19M5 12H19"></path>
+          </svg>
+        </button>
+      </div>
+
+      <a href="radar.html" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs bg-cadmium-yellow text-on-cadmium-yellow border-2 border-light-outline">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"></circle>
+          <circle cx="12" cy="12" r="3" fill="#111111"></circle>
+          <path d="M12 12L18 6"></path>
+        </svg>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">RADAR</span>
+      </a>
+
+      <a href="co-save.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface hover:bg-light-surface-container">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="9" cy="12" r="5"></circle>
+          <rect x="13" y="7" width="8" height="10"></rect>
+        </svg>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">CO-SAVE</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

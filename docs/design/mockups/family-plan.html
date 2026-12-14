@@ -1,0 +1,326 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stashly — Family Plan Manager</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt-blue': '#1D4ED8',
+        'on-cobalt-blue': '#FFFFFF',
+        'signal-red': '#E63946',
+        'on-signal-red': '#111111',
+        'cadmium-yellow': '#F4D356',
+        'on-cadmium-yellow': '#111111',
+        'ink-black': '#111111',
+        'on-ink-black': '#F4F1EA',
+        'cream-paper': '#F4F1EA',
+        'success': '#157F3D',
+        'on-success': '#FFFFFF',
+        'light-primary': '#1D4ED8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCE1FF',
+        'light-on-primary-container': '#001551',
+        'light-secondary': '#E63946',
+        'light-on-secondary': '#111111',
+        'light-secondary-container': '#FFDAD8',
+        'light-on-secondary-container': '#410007',
+        'light-tertiary': '#F4D356',
+        'light-on-tertiary': '#111111',
+        'light-tertiary-container': '#FFF0C5',
+        'light-on-tertiary-container': '#221B00',
+        'light-surface': '#F4F1EA',
+        'light-on-surface': '#111111',
+        'light-on-surface-variant': '#474742',
+        'light-surface-container-low': '#FEFCF9',
+        'light-surface-container': '#E5E2DB',
+        'light-surface-container-high': '#D8D4CB',
+        'light-outline': '#111111',
+        'light-outline-variant': '#C9C6C0',
+        'light-error': '#BB152C',
+        'light-on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '0px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-lg': ['13px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&amp;family=Space+Grotesk:wght@500;700&amp;family=Space+Mono:wght@700&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <div class="min-h-[884px] flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Detail Header -->
+    <header class="bg-light-surface-container-low border-b-2 border-light-outline px-page-margin py-gutter-md flex items-center justify-between sticky top-0 z-20">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="radar.html" aria-label="Kembali ke Radar" class="w-9 h-9 bg-light-surface border-2 border-light-outline flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.5" aria-hidden="true">
+            <path d="M19 12H5M11 6L5 12L11 18"></path>
+          </svg>
+        </a>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md uppercase tracking-tight text-light-on-surface">FAMILY PLAN</span>
+      </div>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase bg-cadmium-yellow text-on-cadmium-yellow border-2 border-light-outline px-gutter-sm py-gutter-xs">DES 2026</span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Plan 1: Netflix Premium (4/4 Slots) -->
+      <section aria-label="Netflix Premium 4 dari 4 Slot">
+        <article class="bg-light-surface-container-low border-2 border-light-outline shadow-[4px_4px_0px_#111111]">
+          <header class="p-gutter-lg bg-ink-black text-on-ink-black border-b-2 border-light-outline flex items-center justify-between gap-gutter-sm">
+            <div>
+              <h1 data-design-text-token="title-md" class="font-title text-title-md uppercase">Netflix Premium</h1>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-cadmium-yellow tabular-nums">Rp 186.000 / bln → Rp 46.500 / org</p>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase bg-light-primary text-light-on-primary border-2 border-light-on-primary px-gutter-sm py-gutter-xs tabular-nums">4/4 SLOTS</span>
+          </header>
+
+          <!-- 4-Slot Geometric Allocation Grid -->
+          <div class="grid grid-cols-4 border-b-2 border-light-outline divide-x-2 divide-light-outline">
+            <div class="p-gutter-sm bg-light-primary text-light-on-primary text-center" id="nf-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">S1</span>
+            </div>
+            <div class="p-gutter-sm bg-light-primary text-light-on-primary text-center" id="nf-2">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">S2</span>
+            </div>
+            <div class="p-gutter-sm bg-signal-red text-on-signal-red text-center" id="nf-3">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">S3</span>
+            </div>
+            <div class="p-gutter-sm bg-light-primary text-light-on-primary text-center" id="nf-4">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">S4</span>
+            </div>
+          </div>
+
+          <!-- Per-Member Rows -->
+          <div class="divide-y-2 divide-light-outline">
+            <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-6 h-6 rounded-full bg-light-primary text-light-on-primary border-2 border-light-outline flex items-center justify-center font-label text-label-sm">R</span>
+                <div>
+                  <p data-design-text-token="title-md" class="font-title text-title-md">Raka (Host)</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Rp 46.500</p>
+                </div>
+              </div>
+              <span class="bg-light-surface text-light-on-surface border-2 border-light-outline px-gutter-md py-gutter-xs font-label text-label-sm uppercase" title="Host selalu lunas">HOST</span>
+            </div>
+
+            <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-6 h-6 rounded-none bg-signal-red text-on-signal-red border-2 border-light-outline flex items-center justify-center font-label text-label-sm">N</span>
+                <div>
+                  <p data-design-text-token="title-md" class="font-title text-title-md">Nadia</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Rp 46.500</p>
+                </div>
+              </div>
+              <button type="button" data-cell="nf-2" onclick="toggleStatus(this)" class="bg-light-primary text-light-on-primary border-2 border-light-outline px-gutter-md py-gutter-xs font-label text-label-sm uppercase">LUNAS</button>
+            </div>
+
+            <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm bg-light-tertiary-container">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-6 h-6 rounded-full bg-cadmium-yellow text-on-cadmium-yellow border-2 border-light-outline flex items-center justify-center font-label text-label-sm">B</span>
+                <div>
+                  <p data-design-text-token="title-md" class="font-title text-title-md">Bima</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Rp 46.500</p>
+                </div>
+              </div>
+              <button type="button" data-cell="nf-3" onclick="toggleStatus(this)" class="bg-signal-red text-on-signal-red border-2 border-light-outline px-gutter-md py-gutter-xs font-label text-label-sm uppercase">BELUM</button>
+            </div>
+
+            <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-6 h-6 rounded-full bg-ink-black text-on-ink-black border-2 border-light-outline flex items-center justify-center font-label text-label-sm">S</span>
+                <div>
+                  <p data-design-text-token="title-md" class="font-title text-title-md">Siti</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Rp 46.500</p>
+                </div>
+              </div>
+              <button type="button" data-cell="nf-4" onclick="toggleStatus(this)" class="bg-light-primary text-light-on-primary border-2 border-light-outline px-gutter-md py-gutter-xs font-label text-label-sm uppercase">LUNAS</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Plan 2: Spotify Family (5/6 Slots) -->
+      <section aria-label="Spotify Family 5 dari 6 Slot">
+        <article class="bg-light-surface-container-low border-2 border-light-outline shadow-[4px_4px_0px_#111111]">
+          <header class="p-gutter-lg bg-light-primary text-light-on-primary border-b-2 border-light-outline flex items-center justify-between gap-gutter-sm">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md uppercase">Spotify Family</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">Rp 86.900 / bln → Rp 14.500 / org</p>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase bg-cadmium-yellow text-on-cadmium-yellow border-2 border-light-outline px-gutter-sm py-gutter-xs tabular-nums">5/6 SLOTS</span>
+          </header>
+
+          <!-- 6-Slot Geometric Allocation Grid -->
+          <div class="grid grid-cols-6 border-b-2 border-light-outline divide-x-2 divide-light-outline">
+            <div id="sp-1" class="p-gutter-xs bg-light-primary text-light-on-primary text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm">1</span></div>
+            <div id="sp-2" class="p-gutter-xs bg-signal-red text-on-signal-red text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm">2</span></div>
+            <div id="sp-3" class="p-gutter-xs bg-signal-red text-on-signal-red text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm">3</span></div>
+            <div id="sp-4" class="p-gutter-xs bg-light-primary text-light-on-primary text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm">4</span></div>
+            <div id="sp-5" class="p-gutter-xs bg-light-primary text-light-on-primary text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm">5</span></div>
+            <div class="p-gutter-xs bg-light-surface text-light-on-surface-variant text-center"><span data-design-text-token="label-sm" class="font-label text-label-sm">-</span></div>
+          </div>
+
+          <div class="divide-y-2 divide-light-outline">
+            <div class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-6 h-6 rounded-full bg-light-primary text-light-on-primary border-2 border-light-outline flex items-center justify-center font-label text-label-sm">R</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md">Raka (Host)</span>
+              </div>
+              <span class="bg-light-surface text-light-on-surface border-2 border-light-outline px-gutter-md py-gutter-xs font-label text-label-sm uppercase" title="Host selalu lunas">HOST</span>
+            </div>
+            <div class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm bg-light-tertiary-container">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-6 h-6 rounded-none bg-cadmium-yellow text-on-cadmium-yellow border-2 border-light-outline flex items-center justify-center font-label text-label-sm">B</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md">Bagas Pratama</span>
+              </div>
+              <button type="button" data-cell="sp-2" onclick="toggleStatus(this)" class="bg-signal-red text-on-signal-red border-2 border-light-outline px-gutter-md py-gutter-xs font-label text-label-sm uppercase">BELUM</button>
+            </div>
+            <div class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm bg-light-tertiary-container">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-6 h-6 rounded-full bg-signal-red text-on-signal-red border-2 border-light-outline flex items-center justify-center font-label text-label-sm">D</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md">Dewi</span>
+              </div>
+              <button type="button" data-cell="sp-3" onclick="toggleStatus(this)" class="bg-signal-red text-on-signal-red border-2 border-light-outline px-gutter-md py-gutter-xs font-label text-label-sm uppercase">BELUM</button>
+            </div>
+            <div class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-6 h-6 rounded-none bg-signal-red text-on-signal-red border-2 border-light-outline flex items-center justify-center font-label text-label-sm">N</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md">Nadia</span>
+              </div>
+              <button type="button" data-cell="sp-4" onclick="toggleStatus(this)" class="bg-light-primary text-light-on-primary border-2 border-light-outline px-gutter-md py-gutter-xs font-label text-label-sm uppercase">LUNAS</button>
+            </div>
+            <div class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-6 h-6 rounded-full bg-ink-black text-on-ink-black border-2 border-light-outline flex items-center justify-center font-label text-label-sm">S</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md">Siti</span>
+              </div>
+              <button type="button" data-cell="sp-5" onclick="toggleStatus(this)" class="bg-light-primary text-light-on-primary border-2 border-light-outline px-gutter-md py-gutter-xs font-label text-label-sm uppercase">LUNAS</button>
+            </div>
+            <div class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">1 Slot Kosong Tersedia</span>
+              <button type="button" class="bg-light-surface text-light-on-surface border-2 border-light-outline px-gutter-md py-gutter-xs font-label text-label-sm uppercase">+ Isi Slot</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar (Identical Shell) -->
+    <nav aria-label="Navigasi Utama" class="fixed bottom-0 left-0 right-0 z-30 bg-light-surface-container-low border-t-2 border-light-outline h-[72px] px-gutter-sm grid grid-cols-5 items-center">
+      <a href="home.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface hover:bg-light-surface-container">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <polygon points="12,3 3,11 21,11"></polygon>
+          <rect x="5" y="11" width="14" height="10"></rect>
+        </svg>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">HOME</span>
+      </a>
+
+      <a href="goals.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface hover:bg-light-surface-container">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <rect x="4" y="13" width="4" height="7"></rect>
+          <rect x="10" y="9" width="4" height="11"></rect>
+          <rect x="16" y="4" width="4" height="16"></rect>
+        </svg>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">GOALS</span>
+      </a>
+
+      <div class="flex items-center justify-center">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Tambah Anggota Family Plan" class="w-12 h-12 -mt-5 bg-signal-red text-on-signal-red border-2 border-light-outline rounded-none shadow-[3px_3px_0px_#111111] flex items-center justify-center active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-transform duration-state-change ease-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true">
+            <path d="M12 5V19M5 12H19"></path>
+          </svg>
+        </button>
+      </div>
+
+      <a href="radar.html" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs bg-cadmium-yellow text-on-cadmium-yellow border-2 border-light-outline">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"></circle>
+          <circle cx="12" cy="12" r="3" fill="#111111"></circle>
+          <path d="M12 12L18 6"></path>
+        </svg>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">RADAR</span>
+      </a>
+
+      <a href="co-save.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface hover:bg-light-surface-container">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="9" cy="12" r="5"></circle>
+          <rect x="13" y="7" width="8" height="10"></rect>
+        </svg>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">CO-SAVE</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    // FAM-021/FAM-025: LUNAS = biru kobalt, BELUM = merah sinyal; host tidak bisa diubah (FAM-022)
+    var PAID = 'bg-light-primary text-light-on-primary border-2 border-light-outline px-gutter-md py-gutter-xs font-label text-label-sm uppercase';
+    var UNPAID = 'bg-signal-red text-on-signal-red border-2 border-light-outline px-gutter-md py-gutter-xs font-label text-label-sm uppercase';
+    function toggleStatus(btn) {
+      var toPaid = btn.textContent.trim() !== 'LUNAS';
+      btn.textContent = toPaid ? 'LUNAS' : 'BELUM';
+      btn.className = toPaid ? PAID : UNPAID;
+      var row = btn.parentElement;
+      row.classList.toggle('bg-light-tertiary-container', !toPaid);
+      var cell = document.getElementById(btn.dataset.cell);
+      if (cell) {
+        cell.classList.remove('bg-light-primary', 'text-light-on-primary', 'bg-signal-red', 'text-on-signal-red');
+        cell.classList.add(toPaid ? 'bg-light-primary' : 'bg-signal-red', toPaid ? 'text-light-on-primary' : 'text-on-signal-red');
+      }
+    }
+  </script>
+
+
+</body></html>

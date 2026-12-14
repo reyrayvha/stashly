@@ -1,0 +1,752 @@
+openapi: 3.1.0
+info:
+  title: Stashly API
+  version: 0.1.0
+  description: |
+    Kontrak v0 (draft tulisan tangan). Setelah backend berjalan, file ini dihasilkan
+    oleh utoipa (`cargo run --bin export-openapi`) dan perubahan dicek dengan oasdiff.
+    Semua nominal adalah Rupiah utuh (int64). Semua waktu ISO-8601 UTC; tanggal `YYYY-MM-DD`.
+    Setiap operasi menyebut ID acceptance criteria di `x-ac`.
+servers:
+  - url: https://api.stashly.id/v1
+  - url: http://localhost:8080/v1
+security:
+  - firebase: []
+tags:
+  - name: system
+  - name: me
+  - name: goals
+  - name: subscriptions
+  - name: vaults
+  - name: family-plans
+  - name: dashboard
+
+paths:
+  /healthz:
+    get:
+      tags: [system]
+      operationId: health
+      security: []
+      x-ac: [AUTH-032]
+      responses:
+        '200': { description: OK }
+        '503': { description: Database tidak terjangkau }
+
+  /me:
+    get:
+      tags: [me]
+      operationId: getMe
+      x-ac: [AUTH-004, AUTH-006]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    patch:
+      tags: [me]
+      operationId: updateMe
+      x-ac: [AUTH-006, AUTH-007]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/MeUpdate' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [me]
+      operationId: deleteMe
+      x-ac: [AUTH-020, AUTH-021, AUTH-022]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirm]
+              properties:
+                confirm: { type: string, const: HAPUS }
+      responses:
+        '204': { description: Akun dan data terhapus }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /me/devices:
+    post:
+      tags: [me]
+      operationId: registerDevice
+      x-ac: [AUTH-010]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fcm_token, platform]
+              properties:
+                fcm_token: { type: string, minLength: 10 }
+                platform: { type: string, enum: [android, ios] }
+      responses:
+        '204': { description: Tersimpan }
+
+  /me/devices/{fcm_token}:
+    delete:
+      tags: [me]
+      operationId: unregisterDevice
+      x-ac: [AUTH-011]
+      parameters:
+        - { name: fcm_token, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Terhapus (idempoten) }
+
+  /goals:
+    get:
+      tags: [goals]
+      operationId: listGoals
+      x-ac: [GOAL-003]
+      responses:
+        '200':
+          description: Target aktif, urut target_date naik
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Goal' } } } }
+    post:
+      tags: [goals]
+      operationId: createGoal
+      x-ac: [GOAL-001, GOAL-002]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/GoalInput' } } }
+      responses:
+        '201': { description: Dibuat, content: { application/json: { schema: { $ref: '#/components/schemas/Goal' } } } }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /goals/{goal_id}:
+    parameters: [ { $ref: '#/components/parameters/GoalId' } ]
+    get:
+      tags: [goals]
+      operationId: getGoal
+      x-ac: [GOAL-003]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Goal' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [goals]
+      operationId: updateGoal
+      x-ac: [GOAL-004]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/GoalPatch' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Goal' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /goals/{goal_id}/archive:
+    parameters: [ { $ref: '#/components/parameters/GoalId' } ]
+    post:
+      tags: [goals]
+      operationId: archiveGoal
+      x-ac: [GOAL-005]
+      responses:
+        '204': { description: Diarsipkan }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /goals/{goal_id}/entries:
+    parameters: [ { $ref: '#/components/parameters/GoalId' } ]
+    get:
+      tags: [goals]
+      operationId: listGoalEntries
+      x-ac: [GOAL-013]
+      parameters: [ { $ref: '#/components/parameters/Cursor' } ]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/LedgerPage' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [goals]
+      operationId: createGoalEntry
+      x-ac: [GOAL-010, GOAL-011]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, amount]
+              properties:
+                kind: { type: string, enum: [deposit, withdrawal] }
+                amount: { $ref: '#/components/schemas/Rupiah' }
+                note: { type: string, maxLength: 80 }
+      responses:
+        '201': { description: Tercatat; mengembalikan target terbaru, content: { application/json: { schema: { $ref: '#/components/schemas/Goal' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /goals/{goal_id}/entries/{entry_id}/reverse:
+    parameters: [ { $ref: '#/components/parameters/GoalId' }, { $ref: '#/components/parameters/EntryId' } ]
+    post:
+      tags: [goals]
+      operationId: reverseGoalEntry
+      x-ac: [GOAL-012]
+      responses:
+        '201': { description: Dibatalkan, content: { application/json: { schema: { $ref: '#/components/schemas/Goal' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /subscriptions:
+    get:
+      tags: [subscriptions]
+      operationId: listSubscriptions
+      x-ac: [SUB-003, SUB-030]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SubscriptionList' } } } }
+    post:
+      tags: [subscriptions]
+      operationId: createSubscription
+      x-ac: [SUB-001, SUB-002, SUB-020]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SubscriptionInput' } } }
+      responses:
+        '201': { description: Dibuat, content: { application/json: { schema: { $ref: '#/components/schemas/Subscription' } } } }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /subscriptions/{subscription_id}:
+    parameters: [ { $ref: '#/components/parameters/SubscriptionId' } ]
+    patch:
+      tags: [subscriptions]
+      operationId: updateSubscription
+      x-ac: [SUB-004, SUB-020, FAM-003]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SubscriptionPatch' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Subscription' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /subscriptions/{subscription_id}/archive:
+    parameters: [ { $ref: '#/components/parameters/SubscriptionId' } ]
+    post:
+      tags: [subscriptions]
+      operationId: archiveSubscription
+      x-ac: [SUB-005]
+      responses:
+        '204': { description: Diarsipkan }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /vaults:
+    get:
+      tags: [vaults]
+      operationId: listVaults
+      x-ac: [HOME-031]
+      responses:
+        '200': { description: Brankas aktif tempat saya menjadi anggota, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/VaultSummary' } } } } }
+    post:
+      tags: [vaults]
+      operationId: createVault
+      x-ac: [VLT-001]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/VaultInput' } } }
+      responses:
+        '201': { description: Dibuat, content: { application/json: { schema: { $ref: '#/components/schemas/VaultDetail' } } } }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /vaults/join:
+    post:
+      tags: [vaults]
+      operationId: joinVault
+      x-ac: [VLT-002, VLT-003]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [invite_code]
+              properties:
+                invite_code: { type: string, pattern: '^[A-HJ-NP-Z2-9]{6}$' }
+      responses:
+        '200': { description: Bergabung (atau sudah anggota), content: { application/json: { schema: { $ref: '#/components/schemas/VaultDetail' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /vaults/{vault_id}:
+    parameters: [ { $ref: '#/components/parameters/VaultId' } ]
+    get:
+      tags: [vaults]
+      operationId: getVault
+      x-ac: [VLT-008, VLT-020, VLT-021, VLT-023]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/VaultDetail' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /vaults/{vault_id}/invite-code:
+    parameters: [ { $ref: '#/components/parameters/VaultId' } ]
+    post:
+      tags: [vaults]
+      operationId: regenerateInviteCode
+      x-ac: [VLT-005]
+      responses:
+        '200': { description: Kode baru, content: { application/json: { schema: { type: object, required: [invite_code], properties: { invite_code: { type: string } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /vaults/{vault_id}/leave:
+    parameters: [ { $ref: '#/components/parameters/VaultId' } ]
+    post:
+      tags: [vaults]
+      operationId: leaveVault
+      x-ac: [VLT-006]
+      responses:
+        '204': { description: Keluar }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /vaults/{vault_id}/archive:
+    parameters: [ { $ref: '#/components/parameters/VaultId' } ]
+    post:
+      tags: [vaults]
+      operationId: archiveVault
+      x-ac: [VLT-007]
+      responses:
+        '204': { description: Diarsipkan }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /vaults/{vault_id}/entries:
+    parameters: [ { $ref: '#/components/parameters/VaultId' } ]
+    get:
+      tags: [vaults]
+      operationId: listVaultEntries
+      x-ac: [VLT-012]
+      parameters: [ { $ref: '#/components/parameters/Cursor' } ]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/LedgerPage' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [vaults]
+      operationId: createVaultEntry
+      x-ac: [VLT-010, VLT-030, VLT-031]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount]
+              properties:
+                amount: { $ref: '#/components/schemas/Rupiah' }
+                note: { type: string, maxLength: 80 }
+      responses:
+        '201': { description: Tercatat, content: { application/json: { schema: { $ref: '#/components/schemas/VaultDetail' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /vaults/{vault_id}/entries/{entry_id}/reverse:
+    parameters: [ { $ref: '#/components/parameters/VaultId' }, { $ref: '#/components/parameters/EntryId' } ]
+    post:
+      tags: [vaults]
+      operationId: reverseVaultEntry
+      x-ac: [VLT-011, VLT-013]
+      responses:
+        '201': { description: Dibatalkan, content: { application/json: { schema: { $ref: '#/components/schemas/VaultDetail' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /family-plans:
+    get:
+      tags: [family-plans]
+      operationId: listFamilyPlans
+      x-ac: [FAM-012, FAM-020, FAM-024]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/FamilyPlan' } } } } }
+    post:
+      tags: [family-plans]
+      operationId: createFamilyPlan
+      x-ac: [FAM-001, FAM-002]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/FamilyPlanInput' } } }
+      responses:
+        '201': { description: Dibuat, content: { application/json: { schema: { $ref: '#/components/schemas/FamilyPlan' } } } }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /family-plans/{plan_id}:
+    parameters: [ { $ref: '#/components/parameters/PlanId' } ]
+    get:
+      tags: [family-plans]
+      operationId: getFamilyPlan
+      x-ac: [FAM-010, FAM-011, FAM-012, FAM-020]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/FamilyPlan' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [family-plans]
+      operationId: updateFamilyPlan
+      x-ac: [FAM-002, FAM-005]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/FamilyPlanPatch' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/FamilyPlan' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [family-plans]
+      operationId: deleteFamilyPlan
+      x-ac: [FAM-007]
+      responses:
+        '204': { description: Terhapus }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /family-plans/{plan_id}/members:
+    parameters: [ { $ref: '#/components/parameters/PlanId' } ]
+    post:
+      tags: [family-plans]
+      operationId: addFamilyPlanMember
+      x-ac: [FAM-004, FAM-005]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/MemberName' } } }
+      responses:
+        '201': { description: Slot terisi, content: { application/json: { schema: { $ref: '#/components/schemas/FamilyPlan' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /family-plans/{plan_id}/members/{member_id}:
+    parameters: [ { $ref: '#/components/parameters/PlanId' }, { $ref: '#/components/parameters/MemberId' } ]
+    patch:
+      tags: [family-plans]
+      operationId: renameFamilyPlanMember
+      x-ac: [FAM-006]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/MemberName' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/FamilyPlan' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [family-plans]
+      operationId: removeFamilyPlanMember
+      x-ac: [FAM-006]
+      responses:
+        '204': { description: Slot dikosongkan }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /family-plans/{plan_id}/members/{member_id}/payments/{period}:
+    parameters:
+      - { $ref: '#/components/parameters/PlanId' }
+      - { $ref: '#/components/parameters/MemberId' }
+      - { name: period, in: path, required: true, schema: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$' } }
+    put:
+      tags: [family-plans]
+      operationId: setPaymentStatus
+      x-ac: [FAM-021, FAM-022]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { $ref: '#/components/schemas/PaymentStatus' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/FamilyPlan' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /dashboard:
+    get:
+      tags: [dashboard]
+      operationId: getDashboard
+      x-ac: [HOME-001, HOME-003, HOME-010, HOME-011, HOME-020, HOME-030, HOME-031, HOME-032, HOME-040]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Dashboard' } } } }
+
+components:
+  securitySchemes:
+    firebase:
+      type: http
+      scheme: bearer
+      bearerFormat: Firebase ID token (JWT RS256)
+
+  parameters:
+    GoalId: { name: goal_id, in: path, required: true, schema: { type: string, format: uuid } }
+    EntryId: { name: entry_id, in: path, required: true, schema: { type: string, format: uuid } }
+    SubscriptionId: { name: subscription_id, in: path, required: true, schema: { type: string, format: uuid } }
+    VaultId: { name: vault_id, in: path, required: true, schema: { type: string, format: uuid } }
+    PlanId: { name: plan_id, in: path, required: true, schema: { type: string, format: uuid } }
+    MemberId: { name: member_id, in: path, required: true, schema: { type: string, format: uuid } }
+    Cursor: { name: cursor, in: query, required: false, schema: { type: string } }
+
+  responses:
+    Unauthenticated: { description: Token tidak ada/tidak valid (AUTH-003), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Forbidden: { description: Bukan pemilik/owner, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    NotFound: { description: Tidak ada atau bukan milik Anda (AUTH-031), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Conflict: { description: Konflik status, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    ValidationFailed: { description: Input tidak valid, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  schemas:
+    Rupiah:
+      type: integer
+      format: int64
+      minimum: 1
+      description: Rupiah utuh, tanpa desimal (ADR-0003)
+    Accent: { type: string, enum: [blue, red, yellow, black] }
+    Shape: { type: string, enum: [square, circle, triangle] }
+    PaymentStatus: { type: string, enum: [paid, unpaid] }
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum: [UNAUTHENTICATED, NOT_FOUND, VALIDATION_FAILED, INSUFFICIENT_SAVED, ENTRY_ALREADY_REVERSED, GOAL_ARCHIVED,
+                 PAYMENT_LABEL_LOOKS_SENSITIVE, INVITE_NOT_FOUND, VAULT_FULL, VAULT_ARCHIVED, OWNER_CANNOT_LEAVE,
+                 NOT_ENTRY_OWNER, NOT_VAULT_OWNER, PLAN_FULL, SLOTS_IN_USE, SUBSCRIPTION_ALREADY_LINKED, HOST_ALWAYS_PAID,
+                 PERIOD_NOT_CURRENT, INTERNAL]
+        message: { type: string, description: Pesan bahasa Indonesia untuk ditampilkan }
+        fields:
+          type: object
+          additionalProperties: { type: string }
+          description: Field → pesan (hanya untuk VALIDATION_FAILED)
+
+    Me:
+      type: object
+      required: [id, display_name, tz, notify_enabled]
+      properties:
+        id: { type: string, format: uuid }
+        display_name: { type: string }
+        email: { type: [string, 'null'] }
+        tz: { type: string, examples: [Asia/Jakarta] }
+        notify_enabled: { type: boolean }
+    MeUpdate:
+      type: object
+      properties:
+        display_name: { type: string, minLength: 1, maxLength: 24 }
+        tz: { type: string }
+        notify_enabled: { type: boolean }
+
+    Simulation:
+      type: object
+      required: [state, daily, weekly]
+      properties:
+        state: { type: string, enum: [on_track, reached, overdue] }
+        daily: { type: integer, format: int64, description: 0 bila bukan on_track }
+        weekly: { type: integer, format: int64 }
+    GoalInput:
+      type: object
+      required: [name, target_amount, target_date, accent, shape]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 40 }
+        target_amount: { type: integer, format: int64, minimum: 1000, maximum: 10000000000 }
+        target_date: { type: string, format: date }
+        accent: { $ref: '#/components/schemas/Accent' }
+        shape: { $ref: '#/components/schemas/Shape' }
+    GoalPatch:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 40 }
+        target_amount: { type: integer, format: int64, minimum: 1000, maximum: 10000000000 }
+        target_date: { type: string, format: date }
+        accent: { $ref: '#/components/schemas/Accent' }
+        shape: { $ref: '#/components/schemas/Shape' }
+    Goal:
+      allOf:
+        - $ref: '#/components/schemas/GoalInput'
+        - type: object
+          required: [id, saved, remaining, percent, days_left, simulation]
+          properties:
+            id: { type: string, format: uuid }
+            saved: { type: integer, format: int64 }
+            remaining: { type: integer, format: int64 }
+            percent: { type: integer, minimum: 0, maximum: 100 }
+            days_left: { type: integer, description: Inklusif hari ini; ≤ 0 bila lewat }
+            simulation: { $ref: '#/components/schemas/Simulation' }
+
+    LedgerEntry:
+      type: object
+      required: [id, kind, amount, occurred_at, reversed]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [deposit, withdrawal, reversal] }
+        amount: { type: integer, format: int64 }
+        note: { type: [string, 'null'] }
+        occurred_at: { type: string, format: date-time }
+        reversed: { type: boolean }
+        reverses_id: { type: [string, 'null'], format: uuid }
+        author_name: { type: [string, 'null'], description: Hanya di ledger brankas; null = "Anggota terhapus" }
+        is_mine: { type: boolean }
+    LedgerPage:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/LedgerEntry' } }
+        next_cursor: { type: [string, 'null'] }
+
+    SubscriptionInput:
+      type: object
+      required: [name, amount, cycle, next_due_date, accent]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 40 }
+        amount: { type: integer, format: int64, minimum: 1000, maximum: 100000000 }
+        cycle: { type: string, enum: [monthly, yearly] }
+        next_due_date: { type: string, format: date }
+        payment_label: { type: [string, 'null'], maxLength: 24, description: 'Label bebas, mis. "Gopay Auto". Ditolak bila ≥ 8 digit berurutan (SUB-002)' }
+        accent: { $ref: '#/components/schemas/Accent' }
+        auto_renew: { type: boolean, default: true }
+    SubscriptionPatch:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 40 }
+        amount: { type: integer, format: int64, minimum: 1000, maximum: 100000000 }
+        cycle: { type: string, enum: [monthly, yearly] }
+        next_due_date: { type: string, format: date }
+        payment_label: { type: [string, 'null'], maxLength: 24 }
+        accent: { $ref: '#/components/schemas/Accent' }
+        auto_renew: { type: boolean }
+    Subscription:
+      allOf:
+        - $ref: '#/components/schemas/SubscriptionInput'
+        - type: object
+          required: [id, days_until_due, monthly_equivalent]
+          properties:
+            id: { type: string, format: uuid }
+            days_until_due: { type: integer }
+            monthly_equivalent: { type: integer, format: int64 }
+            family_plan_id: { type: [string, 'null'], format: uuid }
+    SubscriptionList:
+      type: object
+      required: [items, monthly_gross, active_count]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Subscription' } }
+        monthly_gross: { type: integer, format: int64 }
+        active_count: { type: integer }
+
+    VaultInput:
+      type: object
+      required: [name, target_amount, target_date]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 40 }
+        target_amount: { type: integer, format: int64, minimum: 10000, maximum: 10000000000 }
+        target_date: { type: string, format: date }
+    VaultMember:
+      type: object
+      required: [user_id, display_name, role, accent, shape, contribution]
+      properties:
+        user_id: { type: string, format: uuid }
+        display_name: { type: string }
+        role: { type: string, enum: [owner, member] }
+        accent: { $ref: '#/components/schemas/Accent' }
+        shape: { $ref: '#/components/schemas/Shape' }
+        contribution: { type: integer, format: int64 }
+    VaultSummary:
+      type: object
+      required: [id, name, total, target_amount, percent, member_count, my_contribution, avatars]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        total: { type: integer, format: int64 }
+        target_amount: { type: integer, format: int64 }
+        target_date: { type: string, format: date }
+        percent: { type: integer }
+        member_count: { type: integer }
+        my_contribution: { type: integer, format: int64 }
+        avatars:
+          type: array
+          maxItems: 4
+          items:
+            type: object
+            properties:
+              initial: { type: string }
+              accent: { $ref: '#/components/schemas/Accent' }
+              shape: { $ref: '#/components/schemas/Shape' }
+    VaultDetail:
+      allOf:
+        - $ref: '#/components/schemas/VaultSummary'
+        - type: object
+          required: [my_role, members, others_contribution, archived]
+          properties:
+            my_role: { type: string, enum: [owner, member] }
+            invite_code: { type: string, description: Selalu terlihat oleh semua anggota }
+            members: { type: array, items: { $ref: '#/components/schemas/VaultMember' } }
+            others_contribution: { type: integer, format: int64, description: Mantan anggota + anggota terhapus }
+            archived: { type: boolean }
+
+    FamilyPlanInput:
+      type: object
+      required: [name, price, total_slots]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 40 }
+        price: { type: integer, format: int64, minimum: 1000, maximum: 10000000, description: Diabaikan bila subscription_id diisi (FAM-002) }
+        total_slots: { type: integer, minimum: 2, maximum: 10 }
+        subscription_id: { type: [string, 'null'], format: uuid }
+    FamilyPlanPatch:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 40 }
+        price: { type: integer, format: int64, minimum: 1000, maximum: 10000000 }
+        total_slots: { type: integer, minimum: 2, maximum: 10 }
+        subscription_id: { type: [string, 'null'], format: uuid }
+    MemberName:
+      type: object
+      required: [display_name]
+      properties:
+        display_name: { type: string, minLength: 1, maxLength: 24 }
+    FamilyPlanMember:
+      type: object
+      required: [id, slot_no, display_name, is_host, status]
+      properties:
+        id: { type: string, format: uuid }
+        slot_no: { type: integer }
+        display_name: { type: string }
+        is_host: { type: boolean }
+        status: { $ref: '#/components/schemas/PaymentStatus' }
+    FamilyPlan:
+      type: object
+      required: [id, name, price, total_slots, filled_slots, share_per_slot, host_net_cost, period, unpaid_count, members]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        price: { type: integer, format: int64 }
+        total_slots: { type: integer }
+        filled_slots: { type: integer }
+        share_per_slot: { type: integer, format: int64 }
+        host_net_cost: { type: integer, format: int64 }
+        period: { type: string, examples: ['2026-12'] }
+        unpaid_count: { type: integer }
+        subscription_id: { type: [string, 'null'], format: uuid }
+        members: { type: array, items: { $ref: '#/components/schemas/FamilyPlanMember' } }
+
+    Dashboard:
+      type: object
+      required: [total_savings, goal_count, vault_count, monthly_net_burn, monthly_gross, daily_target, due_soon, goals, vaults, family_plans]
+      properties:
+        total_savings: { type: integer, format: int64 }
+        growth_percent_this_month: { type: [integer, 'null'] }
+        goal_count: { type: integer }
+        vault_count: { type: integer }
+        monthly_net_burn: { type: integer, format: int64 }
+        monthly_gross: { type: integer, format: int64 }
+        daily_target: { type: integer, format: int64 }
+        due_soon:
+          type: array
+          description: Langganan dengan days_until_due 0–3, terdekat dulu (HOME-020/021)
+          items: { $ref: '#/components/schemas/Subscription' }
+        goals: { type: array, maxItems: 2, items: { $ref: '#/components/schemas/Goal' } }
+        vaults: { type: array, maxItems: 2, items: { $ref: '#/components/schemas/VaultSummary' } }
+        family_plans:
+          type: array
+          items:
+            type: object
+            required: [id, name, filled_slots, total_slots, unpaid_count]
+            properties:
+              id: { type: string, format: uuid }
+              name: { type: string }
+              filled_slots: { type: integer }
+              total_slots: { type: integer }
+              unpaid_count: { type: integer }
