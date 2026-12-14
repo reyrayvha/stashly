@@ -16,6 +16,7 @@ pub mod notify;
 pub mod openapi;
 pub mod pages;
 pub mod style;
+pub mod subscriptions;
 pub mod time;
 
 use std::sync::Arc;
@@ -38,7 +39,8 @@ pub fn app(state: AppState) -> Router {
         .merge(health::routes())
         .merge(me::routes())
         .merge(devices::routes())
-        .merge(goals::routes());
+        .merge(goals::routes())
+        .merge(subscriptions::routes());
     Router::new()
         .nest("/v1", v1)
         // Halaman web publik di luar `/v1` (ditautkan di Play Console).
