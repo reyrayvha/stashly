@@ -1,7 +1,7 @@
 # 004 — Tasks
 
 ## Backend
-- [ ] T004-01 Fungsi murni `share_per_slot`, `host_net_cost`, `current_period(tz)` + tabel uji — FAM-010, FAM-011, FAM-023
+- [x] T004-01 Fungsi murni `share_per_slot`, `host_net_cost`, `current_period(tz)` + tabel uji — FAM-010, FAM-011, FAM-023
 - [ ] T004-02 CRUD plan + tautan ke langganan + sinkron harga — FAM-001, FAM-002, FAM-003, FAM-005, FAM-007
 - [ ] T004-03 Kelola anggota slot — FAM-004, FAM-005, FAM-006
 - [ ] T004-04 Status bayar periode berjalan + `unpaid_count` — FAM-020..024
