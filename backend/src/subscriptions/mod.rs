@@ -14,7 +14,7 @@ use axum::{
     http::StatusCode,
     routing::{get, post},
 };
-use chrono::{DateTime, NaiveDate, Utc};
+use chrono::{DateTime, Datelike, NaiveDate, Utc};
 use serde::{Deserialize, Deserializer, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -184,6 +184,11 @@ fn today(user: &CurrentUser) -> NaiveDate {
     today_in(user.tz, Utc::now())
 }
 
+/// Hari jangkar tagih (`subscriptions.due_day`, SUB-028) dari tanggal yang dipilih pengguna.
+fn anchor_of(due: NaiveDate) -> i16 {
+    due.day() as i16
+}
+
 fn invalid(e: Invalid) -> AppError {
     match e {
         Invalid::Fields(fields) => AppError::Validation(fields),
@@ -334,8 +339,9 @@ pub async fn create_subscription(
     let mut tx = state.db.begin().await?;
     sqlx::query(
         "INSERT INTO subscriptions
-             (id, user_id, name, amount, cycle, next_due_date, payment_label, accent, auto_renew)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, COALESCE($9, true))",
+             (id, user_id, name, amount, cycle, next_due_date, payment_label, accent, auto_renew,
+              due_day)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, COALESCE($9, true), $10)",
     )
     .bind(id)
     .bind(user.id)
@@ -346,6 +352,8 @@ pub async fn create_subscription(
     .bind(f.payment_label.flatten())
     .bind(f.accent)
     .bind(f.auto_renew)
+    // SUB-028: jangkar = hari dari tanggal tagih pertama.
+    .bind(f.next_due_date.map(anchor_of))
     .execute(&mut *tx)
     .await?;
     if let Some(due) = f.next_due_date {
@@ -414,6 +422,10 @@ pub async fn update_subscription(
     .map_err(invalid)?;
 
     let money_changed = f.amount.is_some() || f.cycle.is_some();
+    // SUB-028: jangkar mengikuti tanggal tagih baru hanya bila tanggalnya benar-benar berubah.
+    // Form yang mengirim ulang tanggal yang sama (mis. 28 Feb hasil rollover jangkar 31) tidak
+    // menurunkan jangkar ke 28.
+    let changed_due = f.next_due_date.filter(|d| *d != old_due);
     let (set_label, label) = match f.payment_label {
         Some(label) => (true, label),
         None => (false, None),
@@ -426,7 +438,8 @@ pub async fn update_subscription(
              next_due_date = COALESCE($5, next_due_date),
              payment_label = CASE WHEN $6 THEN $7 ELSE payment_label END,
              accent        = COALESCE($8, accent),
-             auto_renew    = COALESCE($9, auto_renew)
+             auto_renew    = COALESCE($9, auto_renew),
+             due_day       = COALESCE($10, due_day)
          WHERE id = $1",
     )
     .bind(id)
@@ -438,12 +451,13 @@ pub async fn update_subscription(
     .bind(label)
     .bind(f.accent)
     .bind(f.auto_renew)
+    .bind(changed_due.map(anchor_of))
     .execute(&mut *tx)
     .await?;
     // Jadwal ulang hanya bila tanggal tagih berubah. Mengubah nama atau nominal saja tidak
     // menyentuh pengingat (isi push dirender saat dikirim), jadi pengingat yang sudah terkirim
     // untuk tanggal yang sama tidak terkirim lagi (SUB-022).
-    if let Some(due) = f.next_due_date.filter(|d| *d != old_due) {
+    if let Some(due) = changed_due {
         reschedule(&mut tx, user.id, user.tz, id, due, Utc::now()).await?;
     }
     let row = fetch(&mut *tx, &user, id).await?;

@@ -73,6 +73,7 @@ erDiagram
 | amount | bigint NOT NULL CHECK (> 0) | Tagihan penuh per siklus |
 | cycle | text CHECK IN ('monthly','yearly') | |
 | next_due_date | date NOT NULL | Tanggal auto-debit berikutnya |
+| due_day | smallint NOT NULL CHECK (1..31) | Hari tagih jangkar (SUB-028). Internal, tidak ada di API |
 | payment_label | text NULL | Label bebas: "Gopay Auto", "BCA Debit". **Bukan** nomor kartu/rekening |
 | accent | text NOT NULL | |
 | auto_renew | boolean NOT NULL DEFAULT true | |

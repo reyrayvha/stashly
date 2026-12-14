@@ -28,6 +28,7 @@
 - **SUB-024:** The push SHALL berjudul `H-3: {nama} akan terpotong` dan berisi `{tanggal} dari {label} • Rp {nominal}`. Mengetuk push membuka layar Radar.
 - **SUB-025:** WHEN tanggal tagih sudah lewat dan `auto_renew = true`, the system SHALL memajukan `next_due_date` satu siklus (bulan atau tahun yang sama; tanggal 29–31 menyesuaikan akhir bulan) dan menjadwalkan pengingat berikutnya, paling lambat pukul 01:00 zona pengguna.
 - **SUB-026:** WHEN tanggal tagih sudah lewat dan `auto_renew = false`, the system SHALL mengarsipkan langganan tersebut.
+- **SUB-028:** WHEN the system memajukan `next_due_date` (SUB-025), the system SHALL memakai hari tagih jangkar langganan (hari dalam bulan yang dipilih pengguna) yang dibatasi hari terakhir bulan tujuan, sehingga tanggal yang pernah disesuaikan ke akhir bulan kembali ke jangkarnya (31 Jan → 28 Feb → 31 Mar → 30 Apr; tahunan 29 Feb → 28 Feb → … → 29 Feb tahun kabisat berikutnya). Jangkar diambil dari `next_due_date` saat langganan dibuat dan saat pengguna mengubah `next_due_date` ke tanggal yang berbeda; perpanjangan otomatis dan perubahan field lain tidak mengubahnya.
 
 ### Total
 - **SUB-030:** The API SHALL menghitung `monthly_gross` = Σ ekuivalen bulanan semua langganan aktif. Tahunan dihitung `ceil_div(amount, 12)`.

@@ -31,11 +31,11 @@ INSERT INTO vault_deposits (id, vault_id, user_id, kind, amount, occurred_at) VA
   ('01900000-0000-7000-8000-0000000000d2', '01900000-0000-7000-8000-0000000000c1', '01900000-0000-7000-8000-000000000002', 'deposit', 1000000, now() - interval '30 days');
 
 -- Langganan Radar (Netflix jatuh tempo 2 hari lagi → banner H-3)
-INSERT INTO subscriptions (id, user_id, name, amount, cycle, next_due_date, accent) VALUES
-  ('01900000-0000-7000-8000-0000000000e1', '01900000-0000-7000-8000-000000000001', 'Spotify Family', 86900,  'monthly', (now() AT TIME ZONE 'Asia/Jakarta')::date + 15, 'black'),
-  ('01900000-0000-7000-8000-0000000000e2', '01900000-0000-7000-8000-000000000001', 'Netflix',        186000, 'monthly', (now() AT TIME ZONE 'Asia/Jakarta')::date + 2,  'red'),
-  ('01900000-0000-7000-8000-0000000000e3', '01900000-0000-7000-8000-000000000001', 'Google One',     43000,  'monthly', (now() AT TIME ZONE 'Asia/Jakarta')::date + 20, 'blue'),
-  ('01900000-0000-7000-8000-0000000000e4', '01900000-0000-7000-8000-000000000001', 'iCloud+',        25000,  'monthly', (now() AT TIME ZONE 'Asia/Jakarta')::date + 25, 'yellow');
+INSERT INTO subscriptions (id, user_id, name, amount, cycle, next_due_date, due_day, accent) VALUES
+  ('01900000-0000-7000-8000-0000000000e1', '01900000-0000-7000-8000-000000000001', 'Spotify Family', 86900,  'monthly', (now() AT TIME ZONE 'Asia/Jakarta')::date + 15, EXTRACT(day FROM (now() AT TIME ZONE 'Asia/Jakarta')::date + 15), 'black'),
+  ('01900000-0000-7000-8000-0000000000e2', '01900000-0000-7000-8000-000000000001', 'Netflix',        186000, 'monthly', (now() AT TIME ZONE 'Asia/Jakarta')::date + 2,  EXTRACT(day FROM (now() AT TIME ZONE 'Asia/Jakarta')::date + 2),  'red'),
+  ('01900000-0000-7000-8000-0000000000e3', '01900000-0000-7000-8000-000000000001', 'Google One',     43000,  'monthly', (now() AT TIME ZONE 'Asia/Jakarta')::date + 20, EXTRACT(day FROM (now() AT TIME ZONE 'Asia/Jakarta')::date + 20), 'blue'),
+  ('01900000-0000-7000-8000-0000000000e4', '01900000-0000-7000-8000-000000000001', 'iCloud+',        25000,  'monthly', (now() AT TIME ZONE 'Asia/Jakarta')::date + 25, EXTRACT(day FROM (now() AT TIME ZONE 'Asia/Jakarta')::date + 25), 'yellow');
 
 -- Family plan: Spotify 5/6 (2 belum), Netflix 4/4 (1 belum)
 INSERT INTO family_plans (id, host_id, subscription_id, name, price, total_slots) VALUES
