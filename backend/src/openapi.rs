@@ -15,6 +15,11 @@ use utoipa::{
         crate::me::get_me,
         crate::me::update_me,
         crate::account::delete_me,
+        crate::goals::list_goals,
+        crate::goals::create_goal,
+        crate::goals::get_goal,
+        crate::goals::update_goal,
+        crate::goals::archive_goal,
         crate::devices::register_device,
         crate::devices::unregister_device
     ),
@@ -26,12 +31,19 @@ use utoipa::{
         crate::devices::DeviceRegister,
         crate::devices::Platform,
         crate::account::DeleteMe,
-        crate::account::Confirm
+        crate::account::Confirm,
+        crate::goals::Goal,
+        crate::goals::GoalInput,
+        crate::goals::GoalPatch,
+        crate::goals::service::Simulation,
+        crate::goals::service::SimState,
+        crate::style::Accent,
+        crate::style::Shape
     )),
     modifiers(&FirebaseAuth),
     // Semua endpoint butuh token, kecuali yang menulis `security(())` sendiri (mis. /healthz).
     security(("firebase" = [])),
-    tags((name = "system"), (name = "me"))
+    tags((name = "system"), (name = "me"), (name = "goals"))
 )]
 pub struct ApiDoc;
 

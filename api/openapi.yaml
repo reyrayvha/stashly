@@ -93,6 +93,7 @@ paths:
       operationId: listGoals
       x-ac: [GOAL-003]
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '200':
           description: Target aktif, urut target_date naik
           content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Goal' } } } }
@@ -104,6 +105,7 @@ paths:
         required: true
         content: { application/json: { schema: { $ref: '#/components/schemas/GoalInput' } } }
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '201': { description: Dibuat, content: { application/json: { schema: { $ref: '#/components/schemas/Goal' } } } }
         '422': { $ref: '#/components/responses/ValidationFailed' }
 
@@ -114,6 +116,7 @@ paths:
       operationId: getGoal
       x-ac: [GOAL-003]
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Goal' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
     patch:
@@ -124,8 +127,10 @@ paths:
         required: true
         content: { application/json: { schema: { $ref: '#/components/schemas/GoalPatch' } } }
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Goal' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/ValidationFailed' }
 
   /goals/{goal_id}/archive:
@@ -135,6 +140,7 @@ paths:
       operationId: archiveGoal
       x-ac: [GOAL-005]
       responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '204': { description: Diarsipkan }
         '404': { $ref: '#/components/responses/NotFound' }
 
