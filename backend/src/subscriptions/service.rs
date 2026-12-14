@@ -3,9 +3,10 @@
 
 use std::collections::BTreeMap;
 
-use chrono::{Months, NaiveDate};
+use chrono::{DateTime, Months, NaiveDate, Utc};
+use chrono_tz::Tz;
 
-use crate::{money::monthly_from_yearly, style::valid_accent};
+use crate::{money::monthly_from_yearly, style::valid_accent, time::reminder_due_at};
 
 pub const NAME_MAX: usize = 40;
 pub const AMOUNT_MIN: i64 = 1_000;
@@ -49,6 +50,13 @@ pub fn advance_due_date(due: NaiveDate, cycle: Cycle) -> NaiveDate {
         Cycle::Yearly => 12,
     };
     due.checked_add_months(Months::new(months)).unwrap_or(due)
+}
+
+/// Kapan pengingat H-3 harus dikirim (SUB-020/021): `(tanggal tagih − 3 hari) 09:00` di zona
+/// pengguna. Bila waktu itu sudah lewat tetapi tagihnya belum, kirim secepatnya (`now`), yaitu
+/// pada siklus job berikutnya. Pemanggil memastikan `due ≥ hari ini`.
+pub fn schedule_at(due: NaiveDate, tz: Tz, now: DateTime<Utc>) -> DateTime<Utc> {
+    reminder_due_at(due, tz).max(now)
 }
 
 /// SUB-002: apakah teks memuat `SENSITIVE_DIGITS` angka atau lebih secara berurutan.
@@ -273,6 +281,41 @@ mod tests {
         }
         // angka bukan ASCII (mis. Arab-Indic) tidak dihitung; sengaja mengikuti spec "digit"
         assert!(!looks_sensitive("١٢٣٤٥٦٧٨"));
+    }
+
+    fn utc(y: i32, m: u32, day: u32, h: u32) -> DateTime<Utc> {
+        use chrono::TimeZone;
+        Utc.with_ymd_and_hms(y, m, day, h, 0, 0).unwrap()
+    }
+
+    #[test]
+    fn sub_020_reminder_is_three_days_before_at_nine_local() {
+        let jkt = chrono_tz::Asia::Jakarta;
+        // tagih 20 Des → 17 Des 09:00 WIB = 02:00 UTC
+        let at = schedule_at(d(2026, 12, 20), jkt, utc(2026, 12, 14, 3));
+        assert_eq!(at, utc(2026, 12, 17, 2));
+        // zona lain: 09:00 WITA (UTC+8) = 01:00 UTC
+        let at = schedule_at(
+            d(2026, 12, 20),
+            chrono_tz::Asia::Makassar,
+            utc(2026, 12, 14, 3),
+        );
+        assert_eq!(at, utc(2026, 12, 17, 1));
+    }
+
+    #[test]
+    fn sub_021_overdue_reminder_is_sent_asap_not_in_the_past() {
+        let jkt = chrono_tz::Asia::Jakarta;
+        let now = utc(2026, 12, 16, 5);
+        // tagih 17 Des → H-3 jatuh 14 Des 09:00, sudah lewat → sekarang
+        assert_eq!(schedule_at(d(2026, 12, 17), jkt, now), now);
+        // tagih hari ini juga langsung
+        assert_eq!(schedule_at(d(2026, 12, 16), jkt, now), now);
+        // tepat pada waktu H-3 tidak digeser
+        assert_eq!(
+            schedule_at(d(2026, 12, 19), jkt, utc(2026, 12, 16, 2)),
+            utc(2026, 12, 16, 2)
+        );
     }
 
     fn full() -> Fields {

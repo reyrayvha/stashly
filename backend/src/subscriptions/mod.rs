@@ -1,7 +1,7 @@
 //! Radar langganan: `/v1/subscriptions` (fitur 002). Logika murni ada di [`service`].
 //!
-//! Penjadwalan pengingat (T002-03), pengiriman (T002-04), dan rollover harian (T002-05)
-//! menyusul; modul ini hanya mengelola data langganan dan totalnya.
+//! Pengingat H-3 dijadwalkan di sini (T002-03) lewat tabel `reminders`; pengiriman (T002-04)
+//! dan rollover harian (T002-05) menyusul.
 
 pub mod service;
 
@@ -24,7 +24,7 @@ use crate::{
     extract::ApiJson,
     time::{days_until, today_in},
 };
-use service::{Cycle, Fields, Invalid, monthly_equivalent, validate};
+use service::{Cycle, Fields, Invalid, monthly_equivalent, schedule_at, validate};
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -207,6 +207,41 @@ fn to_fields(
     }
 }
 
+/// Ganti pengingat H-3 yang belum terkirim dengan satu yang baru (SUB-020/021). Satu transaksi
+/// dengan pemanggil. Pengingat yang sudah terkirim tidak disentuh, dan `UNIQUE` pada
+/// `(user, kind, ref, due_at)` mencegah pengingat yang sama dibuat dua kali.
+async fn reschedule(
+    tx: &mut sqlx::PgConnection,
+    user: &CurrentUser,
+    id: Uuid,
+    due: NaiveDate,
+) -> AppResult<()> {
+    clear_pending(tx, id).await?;
+    sqlx::query(
+        "INSERT INTO reminders (id, user_id, kind, ref_id, due_at)
+         VALUES ($1, $2, 'subscription_due', $3, $4)
+         ON CONFLICT (user_id, kind, ref_id, due_at) DO NOTHING",
+    )
+    .bind(Uuid::now_v7())
+    .bind(user.id)
+    .bind(id)
+    .bind(schedule_at(due, user.tz, Utc::now()))
+    .execute(&mut *tx)
+    .await?;
+    Ok(())
+}
+
+async fn clear_pending(tx: &mut sqlx::PgConnection, id: Uuid) -> AppResult<()> {
+    sqlx::query(
+        "DELETE FROM reminders
+         WHERE kind = 'subscription_due' AND ref_id = $1 AND sent_at IS NULL",
+    )
+    .bind(id)
+    .execute(&mut *tx)
+    .await?;
+    Ok(())
+}
+
 async fn fetch(db: impl sqlx::PgExecutor<'_>, user: &CurrentUser, id: Uuid) -> AppResult<Row> {
     let sql = format!("{SELECT_SUB} WHERE s.id = $1 AND s.user_id = $2");
     sqlx::query_as::<_, Row>(sqlx::AssertSqlSafe(sql))
@@ -279,6 +314,7 @@ pub async fn create_subscription(
     .map_err(invalid)?;
 
     let id = Uuid::now_v7();
+    let mut tx = state.db.begin().await?;
     sqlx::query(
         "INSERT INTO subscriptions
              (id, user_id, name, amount, cycle, next_due_date, payment_label, accent, auto_renew)
@@ -293,9 +329,13 @@ pub async fn create_subscription(
     .bind(f.payment_label.flatten())
     .bind(f.accent)
     .bind(f.auto_renew)
-    .execute(&state.db)
+    .execute(&mut *tx)
     .await?;
-    let row = fetch(&state.db, &user, id).await?;
+    if let Some(due) = f.next_due_date {
+        reschedule(&mut tx, &user, id, due).await?;
+    }
+    let row = fetch(&mut *tx, &user, id).await?;
+    tx.commit().await?;
     Ok((StatusCode::CREATED, Json(row.into_subscription(today))))
 }
 
@@ -321,24 +361,25 @@ pub async fn update_subscription(
     let today = today(&user);
     let mut tx = state.db.begin().await?;
     // Kunci baris supaya arsip dan edit yang bersamaan tidak saling menimpa.
-    let archived: Option<bool> = sqlx::query_scalar(
-        "SELECT archived_at IS NOT NULL FROM subscriptions WHERE id = $1 AND user_id = $2 FOR UPDATE",
+    let current: Option<(bool, NaiveDate)> = sqlx::query_as(
+        "SELECT archived_at IS NOT NULL, next_due_date FROM subscriptions
+         WHERE id = $1 AND user_id = $2 FOR UPDATE",
     )
     .bind(id)
     .bind(user.id)
     .fetch_optional(&mut *tx)
     .await?;
-    match archived {
+    let old_due = match current {
         None => return Err(AppError::NotFound),
-        Some(true) => {
+        Some((true, _)) => {
             return Err(AppError::Conflict {
                 status: StatusCode::CONFLICT,
                 code: "SUBSCRIPTION_ARCHIVED",
                 message: "Langganan ini sudah diarsipkan.".into(),
             });
         }
-        Some(false) => {}
-    }
+        Some((false, due)) => due,
+    };
 
     let f = validate(
         to_fields(
@@ -381,6 +422,12 @@ pub async fn update_subscription(
     .bind(f.auto_renew)
     .execute(&mut *tx)
     .await?;
+    // Jadwal ulang hanya bila tanggal tagih berubah. Mengubah nama atau nominal saja tidak
+    // menyentuh pengingat (isi push dirender saat dikirim), jadi pengingat yang sudah terkirim
+    // untuk tanggal yang sama tidak terkirim lagi (SUB-022).
+    if let Some(due) = f.next_due_date.filter(|d| *d != old_due) {
+        reschedule(&mut tx, &user, id, due).await?;
+    }
     let row = fetch(&mut *tx, &user, id).await?;
     tx.commit().await?;
     Ok(Json(row.into_subscription(today)))
@@ -401,18 +448,21 @@ pub async fn archive_subscription(
     user: CurrentUser,
     ApiPath(id): ApiPath<Uuid>,
 ) -> AppResult<StatusCode> {
-    // Keluar dari daftar dan total karena daftar hanya memuat yang aktif (SUB-005).
-    // Pengingat yang belum terkirim dibersihkan di T002-03.
+    // Keluar dari daftar dan total karena daftar hanya memuat yang aktif, dan pengingat yang
+    // belum terkirim dihapus (SUB-005). Satu transaksi supaya tidak ada pengingat yatim.
+    let mut tx = state.db.begin().await?;
     let result = sqlx::query(
         "UPDATE subscriptions SET archived_at = COALESCE(archived_at, now())
          WHERE id = $1 AND user_id = $2",
     )
     .bind(id)
     .bind(user.id)
-    .execute(&state.db)
+    .execute(&mut *tx)
     .await?;
     if result.rows_affected() == 0 {
         return Err(AppError::NotFound);
     }
+    clear_pending(&mut tx, id).await?;
+    tx.commit().await?;
     Ok(StatusCode::NO_CONTENT)
 }
