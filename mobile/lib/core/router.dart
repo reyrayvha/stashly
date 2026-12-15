@@ -8,6 +8,8 @@ import '../features/goals/goal_detail_screen.dart';
 import '../features/goals/goal_form_screen.dart';
 import '../features/family_plan/family_plan_screen.dart';
 import '../features/co_save/co_save_screen.dart';
+import '../features/co_save/join_vault_screen.dart';
+import '../features/co_save/vault_form_screen.dart';
 import '../features/family_plan/plan_form_screen.dart';
 import '../features/goals/goals_screen.dart';
 import '../features/radar/radar_screen.dart';
@@ -118,6 +120,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/family-plan',
         builder: (_, _) => const FamilyPlanScreen(),
+      ),
+      GoRoute(path: '/co-save/new', builder: (_, _) => const VaultFormScreen()),
+      GoRoute(
+        path: '/co-save/join',
+        builder: (_, state) =>
+            JoinVaultScreen(initialCode: state.uri.queryParameters['code']),
+      ),
+      // App link VLT-004: https://stashly.id/j/{code} membuka layar gabung dengan kode terisi.
+      GoRoute(
+        path: '/j/:code',
+        redirect: (_, state) =>
+            '/co-save/join?code=${Uri.encodeQueryComponent(state.pathParameters['code'] ?? '')}',
       ),
       GoRoute(
         path: '/co-save/:vaultId',

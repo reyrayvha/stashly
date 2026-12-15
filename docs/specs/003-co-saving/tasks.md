@@ -10,7 +10,7 @@
 
 ## Mobile
 - [x] T003-10 Layar Co-Save sesuai mockup (bar proporsional, kartu anggota, ledger) — VLT-020..024
-- [ ] T003-11 Alur buat brankas + gabung via kode + bagikan undangan + app link `/j/{code}` — VLT-001..005
-- [ ] T003-12 Bottom sheet setor + batalkan setoran sendiri — VLT-010, VLT-011
-- [ ] T003-13 Menu owner/anggota: kode baru, arsip, keluar — VLT-005..007
+- [x] T003-11 Alur buat brankas + gabung via kode + bagikan undangan + app link `/j/{code}` — VLT-001..005
+- [x] T003-12 Bottom sheet setor + batalkan setoran sendiri — VLT-010, VLT-011
+- [x] T003-13 Menu owner/anggota: kode baru, arsip, keluar — VLT-005..007
 - [x] T003-14 Golden test: 4 anggota, 1 anggota (baru dibuat), brankas tercapai
