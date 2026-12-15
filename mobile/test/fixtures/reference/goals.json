@@ -1,0 +1,8 @@
+[
+  {"id": "01900000-0000-7000-8000-0000000000a1", "name": "Laptop Baru", "target_amount": 12000000, "target_date": "2027-05-04", "accent": "blue", "shape": "square",
+   "saved": 7800000, "remaining": 4200000, "percent": 65, "days_left": 170,
+   "simulation": {"state": "on_track", "daily": 25000, "weekly": 175000}},
+  {"id": "01900000-0000-7000-8000-0000000000a2", "name": "Dana Darurat", "target_amount": 12000000, "target_date": "2027-04-26", "accent": "red", "shape": "circle",
+   "saved": 5400000, "remaining": 6600000, "percent": 45, "days_left": 132,
+   "simulation": {"state": "on_track", "daily": 50000, "weekly": 350000}}
+]
