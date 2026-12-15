@@ -107,6 +107,12 @@ SubscriptionList subList(List<Map<String, Object?>> items, {int? gross}) =>
       'active_count': items.length,
     });
 
+/// Jumlah slot per plan pada data acuan, untuk tautan PATUNGAN di Radar.
+Map<String, String> get referenceFamilySlots => {
+  for (final p in referenceFamilyPlans())
+    p.id: '${p.filledSlots}/${p.totalSlots}',
+};
+
 /// Data acuan Family Plan (mockup family-plan.html): Netflix 4/4 dengan 1 BELUM, Spotify 5/6 dengan 2 BELUM.
 List<FamilyPlan> referenceFamilyPlans() => [
   for (final e in jsonDecode(

@@ -37,7 +37,11 @@ class BauAvatar extends StatelessWidget {
         : name.trim().characters.first.toUpperCase();
     final label = Text(
       initial,
-      style: BauText.labelLg.copyWith(color: fg, fontSize: size * 0.4),
+      style: BauText.labelLg.copyWith(
+        color: fg,
+        fontSize: size * 0.4,
+        letterSpacing: 0,
+      ),
     );
     Widget body = switch (shape) {
       AvatarShape.square => Container(

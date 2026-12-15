@@ -6,6 +6,7 @@ import '../../api/stashly_api.dart';
 import '../../core/failure.dart';
 import '../../core/format/date.dart';
 import '../../core/format/rupiah.dart';
+import '../../ui/accent_shape.dart';
 import '../../ui/bau_avatar.dart';
 import '../../ui/bau_badge.dart';
 import '../../ui/bau_banner.dart';
@@ -35,7 +36,7 @@ List<(Color, int)> contributionSegments(VaultDetail v) {
       (BauColors.outlineVariant, v.othersContribution),
   ];
   final sum = segs.fold<int>(0, (a, s) => a + s.$2);
-  if (v.targetAmount > sum) segs.add((BauColors.card, v.targetAmount - sum));
+  if (v.targetAmount > sum) segs.add((BauColors.paper, v.targetAmount - sum));
   return segs;
 }
 
@@ -57,19 +58,21 @@ class VaultDetailView extends ConsumerWidget {
     return switch (detail) {
       AsyncData(:final value) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: BauSpace.lg,
         children: [
-          if (value.archived)
+          if (value.archived) ...[
             const BauBanner(
               'Brankas ini sudah diarsipkan.',
               tone: BauBannerTone.info,
             ),
+            const SizedBox(height: BauSpace.lg),
+          ],
           _ProgressCard(
             vault: value,
             actions: _Actions(vault: value),
           ),
           _Members(vault: value),
-          _Ledger(vaultId: vaultId, archived: value.archived),
+          const SizedBox(height: BauSpace.lg),
+          _Ledger(vault: value),
         ],
       ),
       AsyncError(:final error) when error is NotFoundFailure =>
@@ -117,7 +120,12 @@ class _ProgressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = vault.percent.clamp(0, 100);
     return Container(
-      padding: const EdgeInsets.all(BauSpace.lg),
+      padding: const EdgeInsets.fromLTRB(
+        BauSpace.lg,
+        BauSpace.lg,
+        BauSpace.lg,
+        14,
+      ),
       decoration: BoxDecoration(
         color: BauColors.card,
         border: Border.all(color: BauColors.ink, width: BauShape.border),
@@ -144,6 +152,7 @@ class _ProgressCard extends StatelessWidget {
                   style: BauText.headlineLg,
                 ),
               ),
+              const SizedBox(height: BauSpace.xs),
               RupiahText(vault.total, style: BauText.displayLg),
               Text(
                 targetLine(vault),
@@ -217,11 +226,20 @@ class _Members extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: BauSpace.md,
       children: [
-        Semantics(
-          header: true,
-          child: Text('ANGGOTA (${vault.memberCount})', style: BauText.labelLg),
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  'ANGGOTA (${vault.memberCount})',
+                  style: BauText.labelLg,
+                ),
+              ),
+            ),
+            _MenuLink(vault: vault),
+          ],
         ),
         LayoutBuilder(
           builder: (context, c) {
@@ -240,11 +258,13 @@ class _Members extends StatelessWidget {
             );
           },
         ),
-        if (vault.othersContribution > 0)
+        if (vault.othersContribution > 0) ...[
+          const SizedBox(height: BauSpace.sm),
           Text(
             'Mantan anggota dan akun terhapus: ${formatRupiah(vault.othersContribution)}',
             style: BauText.bodySm.copyWith(color: BauColors.onSurfaceVariant),
           ),
+        ],
       ],
     );
   }
@@ -275,7 +295,7 @@ class _MemberTile extends StatelessWidget {
                 name: member.displayName,
                 accent: avatarAccent(member.accent),
                 shape: avatarShape(member.shape),
-                size: 40,
+                size: 44,
               ),
               Text(
                 member.displayName.toUpperCase(),
@@ -298,10 +318,35 @@ class _MemberTile extends StatelessWidget {
 }
 
 class _Ledger extends ConsumerWidget {
-  const _Ledger({required this.vaultId, required this.archived});
+  const _Ledger({required this.vault});
 
-  final String vaultId;
-  final bool archived;
+  final VaultDetail vault;
+
+  String get vaultId => vault.id;
+  bool get archived => vault.archived;
+
+  /// Bentuk dan aksen penyetor. API ledger hanya membawa nama, jadi dicocokkan ke anggota; nama yang
+  /// tidak ada atau dipakai lebih dari satu anggota diberi persegi netral supaya tidak salah tunjuk.
+  Widget _marker(LedgerEntry e) {
+    final found = vault.members
+        .where((m) => m.displayName == e.authorName)
+        .toList();
+    if (found.length != 1) {
+      return Container(
+        width: 16,
+        height: 16,
+        decoration: BoxDecoration(
+          color: BauColors.outlineVariant,
+          border: Border.all(color: BauColors.ink, width: BauShape.border),
+        ),
+      );
+    }
+    return AccentShape(
+      accent: avatarAccent(found.single.accent),
+      shape: avatarShape(found.single.shape),
+      size: 16,
+    );
+  }
 
   Future<void> _reverse(
     BuildContext context,
@@ -370,7 +415,13 @@ class _Ledger extends ConsumerWidget {
               ),
               child: Column(
                 children: [
-                  for (final e in value.items)
+                  for (final (i, e) in value.items.indexed) ...[
+                    if (i > 0)
+                      const SizedBox(
+                        height: BauShape.border,
+                        width: double.infinity,
+                        child: ColoredBox(color: BauColors.ink),
+                      ),
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: BauSpace.md,
@@ -394,8 +445,11 @@ class _Ledger extends ConsumerWidget {
                                 !archived
                             ? () => _reverse(context, ref, e)
                             : null,
+                        leading: _marker(e),
+                        divider: false,
                       ),
                     ),
+                  ],
                 ],
               ),
             ),
@@ -425,17 +479,12 @@ class _Ledger extends ConsumerWidget {
           ],
           _ => const [SkeletonBlock(height: 56), SkeletonBlock(height: 56)],
         },
-        BauButton(
-          label: 'Patungan',
-          variant: BauButtonVariant.neutral,
-          onPressed: () => context.push('/family-plan'),
-        ),
       ],
     );
   }
 }
 
-/// Aksi brankas di kartu progres: `Setor ke Brankas` (disembunyikan bila diarsipkan, VLT-007) dan menu.
+/// Aksi di kartu progres: `Setor ke Brankas` (disembunyikan bila diarsipkan, VLT-007) dan `Patungan`.
 class _Actions extends StatelessWidget {
   const _Actions({required this.vault});
 
@@ -443,20 +492,29 @@ class _Actions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final split = BauButton(
+      label: 'Patungan',
+      variant: BauButtonVariant.neutral,
+      size: BauButtonSize.medium,
+      expand: vault.archived,
+      onPressed: () => context.push('/family-plan'),
+    );
     return Container(
-      padding: const EdgeInsets.only(top: BauSpace.md),
       decoration: const BoxDecoration(
         border: Border(
           top: BorderSide(color: BauColors.ink, width: BauShape.border),
         ),
       ),
+      padding: const EdgeInsets.only(top: 6),
       child: Row(
         spacing: BauSpace.sm,
         children: [
-          if (!vault.archived)
+          if (!vault.archived) ...[
             Expanded(
               child: BauButton(
                 label: 'Setor ke Brankas',
+                size: BauButtonSize.medium,
+                expand: true,
                 onPressed: () async {
                   final message = await showVaultEntrySheet(
                     context,
@@ -468,25 +526,60 @@ class _Actions extends StatelessWidget {
                 },
               ),
             ),
-          if (vault.archived)
-            Expanded(child: _menu(context))
-          else
-            SizedBox(width: 110, child: _menu(context)),
+            split,
+          ] else
+            Expanded(child: split),
         ],
       ),
     );
   }
+}
 
-  Widget _menu(BuildContext context) => BauButton(
-    label: 'Menu',
-    variant: BauButtonVariant.neutral,
-    onPressed: () async {
-      final r = await showVaultMenuSheet(context, vault: vault);
-      if (r == null || !context.mounted) return;
-      showBauToast(context, r.message);
-      if (r.left) {
-        context.go('/co-save');
-      }
-    },
-  );
+/// Tautan `MENU` di judul ANGGOTA: undang, ubah, arsip, atau keluar dari brankas.
+class _MenuLink extends StatelessWidget {
+  const _MenuLink({required this.vault});
+
+  final VaultDetail vault;
+
+  Future<void> _open(BuildContext context) async {
+    final r = await showVaultMenuSheet(context, vault: vault);
+    if (r == null || !context.mounted) return;
+    showBauToast(context, r.message);
+    if (r.left) context.go('/co-save');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Menu brankas',
+      onTap: () => _open(context),
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _open(context),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: BauShape.minTouch,
+              minWidth: BauShape.minTouch,
+            ),
+            child: Align(
+              alignment: Alignment.centerRight,
+              widthFactor: 1,
+              heightFactor: 1,
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  border: Border(bottom: BorderSide(color: BauColors.cobalt)),
+                ),
+                child: Text(
+                  'MENU',
+                  style: BauText.labelSm.copyWith(color: BauColors.cobalt),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

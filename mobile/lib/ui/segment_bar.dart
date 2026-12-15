@@ -33,7 +33,7 @@ class SegmentBar extends StatelessWidget {
         child: Container(
           height: 20,
           decoration: BoxDecoration(
-            color: BauColors.card,
+            color: BauColors.paper,
             border: Border.all(color: BauColors.ink, width: BauShape.border),
           ),
           child: Row(
@@ -46,11 +46,14 @@ class SegmentBar extends StatelessWidget {
                           ? accent
                           : (i == fill.full && fill.partial
                                 ? BauColors.cadmium
-                                : BauColors.card),
+                                : BauColors.paper),
                       border: i == 0
                           ? null
                           : const Border(
-                              left: BorderSide(color: BauColors.ink, width: 1),
+                              left: BorderSide(
+                                color: BauColors.ink,
+                                width: BauShape.border,
+                              ),
                             ),
                     ),
                     child: const SizedBox.expand(),

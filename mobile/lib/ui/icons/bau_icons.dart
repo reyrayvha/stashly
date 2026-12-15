@@ -14,6 +14,7 @@ enum BauIconKind {
   warning,
   profile,
   arrow,
+  back,
   chevron,
   familyPlan,
 }
@@ -24,28 +25,33 @@ class BauIcon extends StatelessWidget {
     super.key,
     this.size = 24,
     this.color = BauColors.ink,
+    this.filled = false,
   });
 
   final BauIconKind kind;
   final double size;
   final Color color;
 
+  /// Versi terisi untuk tab aktif (home, goals, co-save).
+  final bool filled;
+
   @override
   Widget build(BuildContext context) {
     return ExcludeSemantics(
       child: CustomPaint(
         size: Size.square(size),
-        painter: _IconPainter(kind, color),
+        painter: _IconPainter(kind, color, filled),
       ),
     );
   }
 }
 
 class _IconPainter extends CustomPainter {
-  _IconPainter(this.kind, this.color);
+  _IconPainter(this.kind, this.color, this.filled);
 
   final BauIconKind kind;
   final Color color;
+  final bool filled;
 
   @override
   void paint(Canvas canvas, Size s) {
@@ -67,19 +73,22 @@ class _IconPainter extends CustomPainter {
           ..lineTo(3 * u, 11 * u)
           ..lineTo(21 * u, 11 * u)
           ..close();
-        canvas.drawPath(roof, fill);
+        if (filled) canvas.drawPath(roof, fill);
         canvas.drawPath(roof, thin);
         canvas.drawRect(Rect.fromLTWH(5 * u, 11 * u, 14 * u, 10 * u), thin);
       case BauIconKind.goals:
-        canvas.drawRect(Rect.fromLTWH(4 * u, 13 * u, 4 * u, 7 * u), thin);
-        canvas.drawRect(Rect.fromLTWH(10 * u, 9 * u, 4 * u, 11 * u), thin);
-        canvas.drawRect(Rect.fromLTWH(16 * u, 4 * u, 4 * u, 16 * u), thin);
+        for (final (x, y) in [(4, 13), (10, 9), (16, 4)]) {
+          final bar = Rect.fromLTWH(x * u, y * u, 4 * u, (20 - y) * u);
+          if (filled) canvas.drawRect(bar, fill);
+          canvas.drawRect(bar, thin);
+        }
       case BauIconKind.radar:
         canvas.drawCircle(Offset(12 * u, 12 * u), 8 * u, thin);
         canvas.drawCircle(Offset(12 * u, 12 * u), 3 * u, fill);
         canvas.drawCircle(Offset(12 * u, 12 * u), 3 * u, thin);
         canvas.drawLine(Offset(12 * u, 12 * u), Offset(18 * u, 6 * u), thin);
       case BauIconKind.coSave:
+        if (filled) canvas.drawCircle(Offset(9 * u, 12 * u), 5 * u, fill);
         canvas.drawCircle(Offset(9 * u, 12 * u), 5 * u, thin);
         canvas.drawRect(Rect.fromLTWH(13 * u, 7 * u, 8 * u, 10 * u), thin);
       case BauIconKind.profile:
@@ -100,6 +109,16 @@ class _IconPainter extends CustomPainter {
             ..moveTo(13 * u, 6 * u)
             ..lineTo(19 * u, 12 * u)
             ..lineTo(13 * u, 18 * u),
+          stroke..strokeWidth = 2.5 * u,
+        );
+      case BauIconKind.back:
+        canvas.drawPath(
+          Path()
+            ..moveTo(19 * u, 12 * u)
+            ..lineTo(5 * u, 12 * u)
+            ..moveTo(11 * u, 6 * u)
+            ..lineTo(5 * u, 12 * u)
+            ..lineTo(11 * u, 18 * u),
           stroke..strokeWidth = 2.5 * u,
         );
       case BauIconKind.chevron:
@@ -156,7 +175,7 @@ class _IconPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_IconPainter old) =>
-      old.kind != kind || old.color != color;
+      old.kind != kind || old.color != color || old.filled != filled;
 }
 
 /// Logo Stashly (mockup home.html): persegi kobalt, lingkaran merah, segitiga kuning.

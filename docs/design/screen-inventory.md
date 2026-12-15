@@ -36,9 +36,10 @@ Prioritas: **P0** wajib untuk M0/M1 · **P1** untuk M2 · **P2** boleh menyusul.
 Kode layar L21–L26 mengikuti tabel `docs/mobile-plan.md` §4.1. Setiap mockup memuat catatan desain, komponen `mobile/lib/ui/` yang dipakai, dan label per state.
 
 ### Keputusan
-- **Penanda non-warna `SlotGrid` (D-11):** sel BELUM = merah sinyal + arsir diagonal ink (1,5 px tiap 8 px, 45°) + ikon silang di atas pelat merah polos. LUNAS = kobalt polos + centang, kosong = abu netral + strip. Berlaku juga untuk grid lebar penuh di `family-plan.html`.
+- **Penanda non-warna `SlotGrid` (D-11):** sel BELUM = merah sinyal + arsir diagonal ink (1,5 px tiap 8 px, 45°) + ikon silang di atas pelat merah polos. LUNAS = kobalt polos + centang, kosong = kertas + strip. Grid selebar kartu dengan label `S1` (≤ 4 slot) atau `1` (lebih dari 4) seperti `family-plan.html`.
+- **Tambahan di atas mockup:** Co-Save punya tautan `MENU` di judul ANGGOTA (undang, ubah, arsip, keluar); tiap tab punya tombol buat baru di bawah daftar. Area sentuh tetap 48 dp walau tombol tampak lebih kecil.
 - **Family Plan kosong (L20, bagian D-11):** `EmptyState` + "+ Buat plan" (frame L21-0).
-- **Pintu masuk Family Plan:** tombol `+` merah = buat plan; tautan `UBAH` (48 dp) di header kartu = ubah plan (hapus plan di bawah form); `+ Isi Slot` = sheet isi slot; tautan `UBAH` di baris non-host = sheet ubah/kosongkan. Baris host tidak punya aksi.
+- **Pintu masuk Family Plan:** tombol `+` merah = buat plan; header kartu (bertanda `UBAH`) = ubah plan (hapus plan di bawah form); `+ Isi Slot` = sheet isi slot; tautan `UBAH` di baris non-host = sheet ubah/kosongkan. Baris host tidak punya aksi.
 - **Pilih langganan:** sheet berisi daftar radio persegi; langganan yang sudah tertaut ke plan lain tampil nonaktif dengan badge `SUDAH TERTAUT`. Saat tertaut, field harga nonaktif dan menampilkan `monthly_equivalent`.
 - **Isi slot** tidak memilih nomor slot; server mengisi slot kosong terkecil (FAM-004).
 - **Hapus akun dua langkah:** layar dampak (target, langganan, family plan terhapus; setoran brankas tetap sebagai "Anggota terhapus"; owner pindah ke anggota terlama; Stashly tidak memindahkan uang), lalu `showBauDialog(typeToConfirm: "HAPUS")`.

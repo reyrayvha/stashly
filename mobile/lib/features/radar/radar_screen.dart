@@ -16,6 +16,8 @@ import '../../ui/empty_state.dart';
 import '../../ui/rupiah_text.dart';
 import '../../ui/skeleton_block.dart';
 import '../../ui/tokens.dart';
+import '../../ui/icons/bau_icons.dart';
+import '../family_plan/family_plan_providers.dart';
 import '../goals/goal_card.dart' show avatarAccent;
 import 'radar_providers.dart';
 
@@ -132,6 +134,13 @@ class _Header extends StatelessWidget {
     return BauCard(
       variant: BauCardVariant.elevated,
       color: BauColors.cobalt,
+      // Baris tombol setinggi area sentuh 48; jarak bawah dikurangi supaya tampak 16.
+      padding: const EdgeInsets.fromLTRB(
+        BauSpace.lg,
+        BauSpace.lg,
+        BauSpace.lg,
+        6,
+      ),
       child: DefaultTextStyle.merge(
         style: const TextStyle(color: BauColors.onCobalt),
         child: Column(
@@ -140,8 +149,11 @@ class _Header extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Expanded(
-                  child: Text('RADAR LANGGANAN / BLN', style: BauText.labelLg),
+                Expanded(
+                  child: Text(
+                    'RADAR LANGGANAN / BLN',
+                    style: BauText.labelLg.copyWith(color: BauColors.onCobalt),
+                  ),
                 ),
                 if (l != null)
                   BauBadge('${l.activeCount} AKTIF', tone: BauBadgeTone.yellow),
@@ -155,7 +167,6 @@ class _Header extends StatelessWidget {
                 style: BauText.displayLg.copyWith(color: BauColors.onCobalt),
               ),
             Container(
-              padding: const EdgeInsets.only(top: BauSpace.sm),
               decoration: const BoxDecoration(
                 border: Border(
                   top: BorderSide(
@@ -166,10 +177,10 @@ class _Header extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Semua auto-debit terpantau',
-                      style: BauText.bodySm,
+                      style: BauText.bodySm.copyWith(color: BauColors.onCobalt),
                     ),
                   ),
                   Semantics(
@@ -180,25 +191,33 @@ class _Header extends StatelessWidget {
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () => context.push('/family-plan'),
-                        child: Container(
+                        child: ConstrainedBox(
                           constraints: const BoxConstraints(
                             minHeight: BauShape.minTouch,
                           ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: BauSpace.md,
-                          ),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: BauColors.card,
-                            border: Border.all(
-                              color: BauColors.ink,
-                              width: BauShape.border,
-                            ),
-                          ),
-                          child: Text(
-                            'FAMILY PLAN >',
-                            style: BauText.labelSm.copyWith(
-                              color: BauColors.ink,
+                          child: Align(
+                            widthFactor: 1,
+                            heightFactor: 1,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: BauSpace.sm,
+                                vertical: BauSpace.xs,
+                              ),
+                              decoration: BoxDecoration(
+                                color: BauColors.card,
+                                border: Border.all(
+                                  color: BauColors.ink,
+                                  width: BauShape.border,
+                                ),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: BauSpace.xs,
+                                children: [
+                                  Text('FAMILY PLAN', style: BauText.labelSm),
+                                  BauIcon(BauIconKind.arrow, size: 14),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -215,13 +234,18 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _Table extends StatelessWidget {
+class _Table extends ConsumerWidget {
   const _Table({required this.items});
 
   final List<Subscription> items;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Jumlah slot hanya pelengkap: bila belum termuat atau gagal, tautan tetap tampil tanpa angka.
+    final linked = items.any((s) => s.familyPlanId != null);
+    final slots = linked
+        ? ref.watch(familySlotsProvider).value ?? const <String, String>{}
+        : const <String, String>{};
     return Container(
       decoration: BoxDecoration(
         color: BauColors.card,
@@ -233,10 +257,7 @@ class _Table extends StatelessWidget {
         children: [
           Container(
             color: BauColors.ink,
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauSpace.md,
-              vertical: BauSpace.sm,
-            ),
+            padding: const EdgeInsets.all(BauSpace.md),
             child: const Row(
               children: [
                 Expanded(flex: 6, child: _Th('LAYANAN')),
@@ -251,7 +272,7 @@ class _Table extends StatelessWidget {
                 height: BauShape.border,
                 child: ColoredBox(color: BauColors.ink),
               ),
-            _SubRow(sub: items[i]),
+            _SubRow(sub: items[i], slots: slots[items[i].familyPlanId]),
           ],
         ],
       ),
@@ -274,9 +295,12 @@ class _Th extends StatelessWidget {
 }
 
 class _SubRow extends StatelessWidget {
-  const _SubRow({required this.sub});
+  const _SubRow({required this.sub, this.slots});
 
   final Subscription sub;
+
+  /// `5/6` untuk langganan yang tertaut ke family plan.
+  final String? slots;
 
   @override
   Widget build(BuildContext context) {
@@ -297,21 +321,16 @@ class _SubRow extends StatelessWidget {
               : null,
           padding: const EdgeInsets.all(BauSpace.md),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 flex: 6,
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: BauSpace.sm,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: AccentShape(
-                        accent: avatarAccent(sub.accent),
-                        shape: subscriptionShape(sub.accent),
-                        size: 14,
-                      ),
+                    AccentShape(
+                      accent: avatarAccent(sub.accent),
+                      shape: subscriptionShape(sub.accent),
+                      size: 12,
                     ),
                     Expanded(
                       child: Column(
@@ -338,11 +357,21 @@ class _SubRow extends StatelessWidget {
                                       minHeight: BauShape.minTouch - 24,
                                     ),
                                     alignment: Alignment.centerLeft,
-                                    child: Text(
-                                      'PATUNGAN >',
-                                      style: BauText.labelSm.copyWith(
-                                        color: BauColors.cobalt,
-                                        decoration: TextDecoration.underline,
+                                    child: DecoratedBox(
+                                      decoration: const BoxDecoration(
+                                        border: Border(
+                                          bottom: BorderSide(
+                                            color: BauColors.cobalt,
+                                          ),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        slots == null
+                                            ? 'PATUNGAN'
+                                            : 'PATUNGAN $slots',
+                                        style: BauText.labelSm.copyWith(
+                                          color: BauColors.cobalt,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -360,7 +389,12 @@ class _SubRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    RupiahText(sub.amount, style: BauText.titleMd),
+                    RupiahText(
+                      sub.amount,
+                      style: BauText.bodyMd.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     if (yearly)
                       Text(
                         'per tahun',
@@ -374,7 +408,7 @@ class _SubRow extends StatelessWidget {
               SizedBox(
                 width: 72,
                 child: Align(
-                  alignment: Alignment.topRight,
+                  alignment: Alignment.centerRight,
                   child: BauBadge(badgeText, tone: tone),
                 ),
               ),

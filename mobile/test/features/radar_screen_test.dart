@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stashly/core/api_providers.dart';
 import 'package:stashly/core/clock.dart';
 import 'package:stashly/core/format/date.dart';
 import 'package:stashly/core/failure.dart';
@@ -11,6 +12,7 @@ import 'package:stashly/ui/tokens.dart';
 import 'package:stashly/api/stashly_api.dart';
 
 import '../support/app_harness.dart';
+import '../support/fake_adapter.dart';
 import '../support/fake_auth.dart';
 import '../support/fixtures.dart';
 
@@ -143,8 +145,9 @@ void main() {
     'SUB-032 family_plan_shortcut_only_on_linked_rows_and_opens_family_plan',
     (tester) async {
       final app = await _open(tester, () async => referenceSubscriptions());
-      expect(find.text('PATUNGAN >'), findsNWidgets(2));
-      await tester.tap(find.text('PATUNGAN >').first);
+      expect(find.text('PATUNGAN 5/6'), findsOneWidget);
+      expect(find.text('PATUNGAN 4/4'), findsOneWidget);
+      await tester.tap(find.text('PATUNGAN 5/6'));
       await tester.pumpAndSettle();
       expect(app.location, '/family-plan');
       expect(find.text('FAMILY PLAN'), findsWidgets);
@@ -153,7 +156,7 @@ void main() {
 
   testWidgets('SUB-032 header_button_opens_family_plan', (tester) async {
     final app = await _open(tester, () async => referenceSubscriptions());
-    await tester.tap(find.text('FAMILY PLAN >'));
+    await tester.tap(find.text('FAMILY PLAN'));
     await tester.pumpAndSettle();
     expect(app.location, '/family-plan');
   });
@@ -248,5 +251,40 @@ void main() {
     expect(subscriptionShape(Accent.black), AvatarShape.circle);
     expect(subscriptionShape(Accent.blue), AvatarShape.square);
     expect(subscriptionShape(Accent.yellow), AvatarShape.square);
+  });
+
+  testWidgets('SUB-032 family_plan_link_stays_without_count_when_plans_fail', (
+    tester,
+  ) async {
+    final fake = fakeApi([
+      FakeAdapter.json(503, {'code': 'UNAVAILABLE', 'message': 'x'}),
+    ]);
+    final app = await AppHarness.start(
+      tester,
+      FakeAuthRepository(initial: FakeAuthRepository.demo),
+      stubFamilySlots: false,
+      overrides: [
+        apiProvider.overrideWithValue(fake.api),
+        subscriptionsProvider.overrideWith(
+          (ref) async => referenceSubscriptions(),
+        ),
+        nowProvider.overrideWithValue(DateTime(2026, 12, 13)),
+      ],
+    );
+    app.router.go('/radar');
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('PATUNGAN'), findsNWidgets(2));
+  });
+
+  testWidgets('SUB-031 header_text_is_readable_on_cobalt', (tester) async {
+    await _open(tester, () async => referenceSubscriptions());
+    for (final s in ['RADAR LANGGANAN / BLN', 'Semua auto-debit terpantau']) {
+      expect(
+        tester.widget<Text>(find.text(s)).style?.color,
+        BauColors.onCobalt,
+        reason: s,
+      );
+    }
   });
 }

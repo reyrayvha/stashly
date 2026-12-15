@@ -130,7 +130,7 @@ class _NavTab extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 spacing: BauSpace.xs,
                 children: [
-                  BauIcon(item.icon, size: 20),
+                  BauIcon(item.icon, size: 20, filled: selected),
                   SizedBox(
                     height: 16,
                     child: FittedBox(

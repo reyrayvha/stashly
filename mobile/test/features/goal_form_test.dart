@@ -384,7 +384,7 @@ void main() {
       final (app, _, _) = await _open(tester, '/goals/new');
       await tester.tap(find.bySemanticsLabel('Kembali'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Laptop Baru').last);
+      await tester.tap(find.text('LAPTOP BARU').last);
       await tester.pumpAndSettle();
       expect(app.location, '/goals/${referenceGoals().first.id}');
       await tester.tap(find.bySemanticsLabel('Kembali'));

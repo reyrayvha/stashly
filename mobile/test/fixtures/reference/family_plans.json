@@ -1,6 +1,6 @@
 [
   {
-    "id": "fp-netflix",
+    "id": "01900000-0000-7000-8000-0000000000f2",
     "name": "Netflix Premium",
     "price": 186000,
     "total_slots": 4,
@@ -42,7 +42,7 @@
     ]
   },
   {
-    "id": "fp-spotify",
+    "id": "01900000-0000-7000-8000-0000000000f1",
     "name": "Spotify Family",
     "price": 86900,
     "total_slots": 6,

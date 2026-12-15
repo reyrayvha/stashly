@@ -27,30 +27,44 @@ class GoalsScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(BauSpace.pageMargin),
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('TABUNGAN PRIBADI', style: BauText.labelSm),
-                  Semantics(
-                    header: true,
-                    child: const Text(
-                      'TARGET & SIMULASI',
-                      style: BauText.headlineLg,
-                    ),
-                  ),
-                ],
-              ),
+        Container(
+          padding: const EdgeInsets.only(bottom: BauSpace.md),
+          decoration: const BoxDecoration(
+            border: Border(
+              bottom: BorderSide(color: BauColors.ink, width: BauShape.border),
             ),
-            if (goals.hasValue)
-              BauBadge(
-                '${goals.requireValue.length} AKTIF',
-                tone: BauBadgeTone.cobalt,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            spacing: BauSpace.md,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'TABUNGAN PRIBADI',
+                      style: BauText.labelSm.copyWith(
+                        color: BauColors.onSurfaceVariant,
+                      ),
+                    ),
+                    Semantics(
+                      header: true,
+                      child: const Text(
+                        'TARGET & SIMULASI',
+                        style: BauText.headlineLg,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-          ],
+              if (goals.hasValue)
+                BauBadge(
+                  '${goals.requireValue.length} AKTIF',
+                  tone: BauBadgeTone.ink,
+                ),
+            ],
+          ),
         ),
         const SizedBox(height: BauSpace.lg),
         ...switch (goals) {

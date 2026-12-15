@@ -16,7 +16,7 @@ import '../../ui/icons/bau_icons.dart';
 import '../../ui/rupiah_text.dart';
 import '../../ui/skeleton_block.dart';
 import '../../ui/tokens.dart';
-import '../goals/goal_card.dart' show avatarAccent, avatarShape;
+import '../goals/goal_card.dart' show accentTone, avatarAccent, avatarShape;
 import 'home_providers.dart';
 
 /// Badge pertumbuhan (HOME-003/004): `BARU` bila tidak ada pembanding, `+x% BLN INI`, atau `-x% BLN INI` (merah).
@@ -442,7 +442,7 @@ class _GoalTile extends StatelessWidget {
                     ),
                     BauBadge(
                       '$percent%',
-                      tone: _accentTone(accent),
+                      tone: accentTone(accent),
                       padding: const EdgeInsets.all(BauSpace.xs),
                     ),
                   ],
@@ -469,13 +469,6 @@ class _GoalTile extends StatelessWidget {
     );
   }
 }
-
-BauBadgeTone _accentTone(AvatarAccent a) => switch (a) {
-  AvatarAccent.blue => BauBadgeTone.cobalt,
-  AvatarAccent.red => BauBadgeTone.red,
-  AvatarAccent.yellow => BauBadgeTone.yellow,
-  AvatarAccent.black => BauBadgeTone.ink,
-};
 
 /// Bar progres tipis 12 px pada kartu target: isi penuh warna aksen dengan garis ink di ujungnya.
 class _TileBar extends StatelessWidget {
