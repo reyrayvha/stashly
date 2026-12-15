@@ -1,3 +1,4 @@
 {
-  "API_BASE_URL": "https://api.stashly.id/v1"
+  "API_BASE_URL": "https://api.stashly.id/v1",
+  "GOOGLE_SERVER_CLIENT_ID": ""
 }
