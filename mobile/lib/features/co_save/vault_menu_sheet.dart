@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../api/stashly_api.dart';
 import '../../core/api_providers.dart';
+import '../../core/device.dart';
 import '../../core/failure.dart';
 import '../../ui/bau_banner.dart';
 import '../../ui/bau_button.dart';
@@ -50,6 +51,16 @@ class _MenuState extends ConsumerState<_Menu> {
       () =>
           _note = 'Teks undangan disalin. Tempel ke pesan untuk membagikannya.',
     );
+  }
+
+  /// Lembar bagikan sistem (VLT-004); bila tidak tersedia, teksnya disalin.
+  Future<void> _share(VaultDetail v) async {
+    final code = v.inviteCode;
+    if (code == null) return;
+    final shared = await ref
+        .read(deviceProvider)
+        .shareText(inviteShareText(v.name, code));
+    if (!shared) await _copy(v);
   }
 
   void _fail(Object e) {
@@ -173,7 +184,12 @@ class _MenuState extends ConsumerState<_Menu> {
             style: BauText.bodySm.copyWith(color: BauColors.onSurfaceVariant),
           ),
           BauButton(
+            label: 'Bagikan undangan',
+            onPressed: _busy ? null : () => _share(v),
+          ),
+          BauButton(
             label: 'Salin teks undangan',
+            variant: BauButtonVariant.neutral,
             onPressed: _busy ? null : () => _copy(v),
           ),
           if (owner)

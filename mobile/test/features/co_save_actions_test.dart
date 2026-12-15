@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stashly/api/stashly_api.dart';
 import 'package:stashly/core/api_providers.dart';
+import 'package:stashly/core/device.dart';
 import 'package:stashly/core/format/date.dart';
 import 'package:stashly/features/co_save/vault_providers.dart';
 import 'package:stashly/features/co_save/vault_validation.dart';
@@ -486,6 +487,28 @@ void main() {
         );
       },
     );
+
+    testWidgets('VLT-004 share_opens_system_sheet_with_invite_text', (
+      tester,
+    ) async {
+      MethodCall? shared;
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(Device.channel, (call) async {
+        if (call.method == 'shareText') shared = call;
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(Device.channel, null),
+      );
+      await _open(tester, '/co-save', responses: [ledgerPage([])]);
+      await _tap(tester, 'MENU');
+      await _tap(tester, 'BAGIKAN UNDANGAN');
+      expect(
+        shared?.arguments,
+        inviteShareText('Liburan Bareng Bali', 'ABC234'),
+      );
+      expect(find.textContaining('Teks undangan disalin'), findsNothing);
+    });
 
     testWidgets('VLT-004 copy_puts_share_text_on_clipboard', (tester) async {
       String? copied;

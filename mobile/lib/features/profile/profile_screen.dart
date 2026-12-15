@@ -29,7 +29,7 @@ String? validateDisplayName(String raw) {
 }
 
 /// Profil & Pengaturan (L23, mockup profile.html): nama, saklar notifikasi, keluar, hapus akun.
-/// Kebijakan privasi, izin notifikasi OS, dan sinkron zona waktu menyusul (butuh paket/URL yang belum diputuskan).
+/// Tautan kebijakan privasi dan izin notifikasi OS menyusul (URL belum diputuskan).
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -156,7 +156,7 @@ class _BodyState extends ConsumerState<_Body> {
   }
 
   /// Keluar (AUTH-011): bersihkan data lokal lalu sign out; router mengarahkan ke login.
-  /// Pencabutan token perangkat dari server menyusul bersama FCM (T000-44).
+  /// Token perangkat dicabut dari server lebih dulu.
   Future<void> _signOut() async {
     setState(() => _signingOut = true);
     try {
