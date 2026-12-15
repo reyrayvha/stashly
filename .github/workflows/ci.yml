@@ -74,6 +74,15 @@ jobs:
           flutter-version: 3.50.3
           cache: true
       - run: flutter pub get
+      - name: Klien API hasil generate harus sama dengan kontrak
+        run: |
+          dart run swagger_parser
+          dart run build_runner build -d
+          if [ -n "$(git status --porcelain -- lib/api)" ]; then
+            echo "lib/api berbeda dari hasil generate api/openapi.yaml. Jalankan: dart run swagger_parser && dart run build_runner build -d"
+            git status --porcelain -- lib/api
+            exit 1
+          fi
       - run: flutter analyze
       # Golden dibuat di Linux lewat workflow manual 'Mobile goldens'; lihat mobile/dart_test.yaml
       - run: flutter test --exclude-tags golden
