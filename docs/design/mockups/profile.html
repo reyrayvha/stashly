@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stashly — Profil, Pengaturan & Hapus Akun (L23, L24)</title>
+<style>/* Stashly mockup: gaya bersama (disalin ke tiap file, tanpa dependensi jaringan).
+   Font dibaca dari mobile/assets/fonts (relatif terhadap repo); bila tidak ada, fallback sans-serif/monospace. */
+@font-face { font-family: "Space Grotesk"; src: url("../../../mobile/assets/fonts/SpaceGrotesk.ttf") format("truetype"); font-weight: 300 700; }
+@font-face { font-family: "Instrument Sans"; src: url("../../../mobile/assets/fonts/InstrumentSans.ttf") format("truetype"); font-weight: 400 700; }
+@font-face { font-family: "Space Mono"; src: url("../../../mobile/assets/fonts/SpaceMono-Bold.ttf") format("truetype"); font-weight: 700; }
+@font-face { font-family: "Space Mono"; src: url("../../../mobile/assets/fonts/SpaceMono-Regular.ttf") format("truetype"); font-weight: 400; }
+:root {
+  --cobalt: #1D4ED8; --on-cobalt: #FFFFFF; --red: #E63946; --on-red: #111111;
+  --yellow: #F4D356; --on-yellow: #111111; --ink: #111111; --on-ink: #F4F1EA;
+  --paper: #F4F1EA; --card: #FEFCF9; --pc: #DCE1FF; --sec: #FFDAD8; --tc: #FFF0C5;
+  --sc: #E5E2DB; --sch: #D8D4CB; --osv: #474742; --ov: #C9C6C0; --err: #BB152C;
+  --g: "Space Grotesk", "Segoe UI", Arial, sans-serif;
+  --b: "Instrument Sans", "Segoe UI", Arial, sans-serif;
+  --m: "Space Mono", Consolas, "Courier New", monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--sc); color: var(--ink); font: 500 14px/20px var(--b); font-variant-numeric: tabular-nums; padding: 16px 0 48px; }
+h1, h2, h3 { font-family: var(--g); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: inherit; }
+.doc { width: 390px; max-width: 100%; margin: 0 auto 24px; background: var(--card); border: 2px solid var(--ink); padding: 16px; }
+.doc h1 { font: 700 22px/26px var(--g); text-transform: uppercase; margin-bottom: 8px; }
+.doc h2 { font: 700 16px/22px var(--g); text-transform: uppercase; margin: 16px 0 4px; }
+.doc p, .doc li { font-size: 13px; line-height: 18px; }
+.doc ul { padding-left: 18px; }
+.doc code, .note code { font: 400 12px var(--m); background: var(--sc); padding: 0 3px; }
+.doc table { border-collapse: collapse; width: 100%; font-size: 12px; line-height: 16px; margin-top: 4px; }
+.doc td, .doc th { border: 2px solid var(--ink); padding: 4px 6px; vertical-align: top; text-align: left; }
+.doc th { background: var(--ink); color: var(--on-ink); font: 700 12px var(--g); text-transform: uppercase; }
+.q { display: block; background: var(--tc); border: 2px solid var(--ink); padding: 6px 8px; margin-top: 8px; font-size: 12px; line-height: 16px; }
+.section-h { width: 390px; max-width: 100%; margin: 32px auto 12px; font: 700 28px/32px var(--g); text-transform: uppercase; letter-spacing: -.5px; }
+.board { display: flex; flex-wrap: wrap; gap: 32px 24px; justify-content: center; }
+.shot { width: 390px; max-width: 100%; }
+.tag { background: var(--ink); color: var(--on-ink); font: 700 12px/16px var(--m); padding: 6px 10px; text-transform: uppercase; }
+.tag b { color: var(--yellow); }
+.phone { position: relative; background: var(--paper); border: 2px solid var(--ink); border-top: 0; min-height: 760px; overflow: hidden; }
+.phone.short { min-height: 0; }
+.note { background: var(--card); border: 2px solid var(--ink); border-top: 0; padding: 8px 10px; font-size: 12px; line-height: 16px; }
+.note b { font-family: var(--g); }
+
+/* BauAppBar */
+.appbar { height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 16px 0 4px; background: var(--card); border-bottom: 2px solid var(--ink); }
+.appbar.home { padding-left: 16px; }
+.appbar .back { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; font: 700 22px var(--g); }
+.appbar .title { flex: 1; font: 700 16px/22px var(--g); text-transform: uppercase; }
+.wordmark { flex: 1; display: flex; align-items: center; gap: 8px; font: 700 22px/26px var(--g); letter-spacing: 2px; }
+.content { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.pb { padding-bottom: 96px; }
+
+/* Teks */
+.lbl { font: 700 12px/16px var(--g); letter-spacing: .5px; text-transform: uppercase; }
+.lbl-lg { font: 700 13px/16px var(--g); letter-spacing: .5px; text-transform: uppercase; }
+.t-title { font: 700 16px/22px var(--g); }
+.t-head { font: 700 22px/26px var(--g); text-transform: uppercase; letter-spacing: -.25px; }
+.t-headlg { font: 700 28px/32px var(--g); letter-spacing: -.5px; }
+.t-sm { font-size: 12px; line-height: 16px; }
+.muted { color: var(--osv); }
+.mono { font-family: var(--m); font-weight: 700; }
+.err-t { color: var(--err); }
+.up { text-transform: uppercase; }
+
+/* Ikon (sama dengan BauIconKind) */
+.ic { width: 20px; height: 20px; flex: none; display: inline-block; vertical-align: middle; }
+.ic16 { width: 16px; height: 16px; }
+.ic32 { width: 32px; height: 32px; }
+
+/* BauTextField */
+.field { display: flex; flex-direction: column; gap: 4px; }
+.box { min-height: 48px; border: 2px solid var(--ink); background: var(--card); padding: 0 12px; display: flex; align-items: center; gap: 8px; font: 600 16px/22px var(--g); }
+.box .ph { color: var(--osv); font-weight: 500; }
+.box.focus { border-color: var(--cobalt); box-shadow: 2px 2px 0 var(--ink); }
+.box.focus::after { content: ""; width: 2px; height: 22px; background: var(--ink); margin-left: -6px; }
+.box.err { border-color: var(--err); }
+.box.dis { background: var(--sch); color: var(--osv); }
+.help { display: flex; gap: 4px; align-items: flex-start; font-size: 12px; line-height: 16px; color: var(--osv); }
+.help.err { color: var(--err); }
+.help .ic { width: 16px; height: 16px; }
+
+/* BauButton */
+.btn { min-height: 48px; min-width: 48px; width: 100%; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); padding: 12px 16px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 700 13px/16px var(--g); letter-spacing: .5px; text-transform: uppercase; text-align: center; }
+.btn.primary { background: var(--cobalt); color: var(--on-cobalt); }
+.btn.danger { background: var(--red); color: var(--on-red); }
+.btn.neutral { background: var(--card); color: var(--ink); }
+.btn.ink { background: var(--ink); color: var(--on-ink); }
+.btn.dis { background: var(--sch); color: var(--osv); box-shadow: none; cursor: default; }
+.btn.auto { width: auto; }
+.btn.pressed { transform: translate(2px, 2px); box-shadow: none; }
+.dots { display: inline-flex; gap: 4px; }
+.dots i { width: 8px; height: 8px; background: currentColor; display: block; }
+.btnrow { display: flex; gap: 12px; }
+.btnrow > * { flex: 1; }
+.link { min-height: 48px; display: flex; align-items: center; gap: 8px; font: 700 13px/16px var(--g); letter-spacing: .5px; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+.chip { min-height: 48px; min-width: 48px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--ink); background: var(--card); box-shadow: 2px 2px 0 var(--ink); font: 700 12px/16px var(--g); letter-spacing: .5px; text-transform: uppercase; }
+
+/* BauCard */
+.card { background: var(--card); border: 2px solid var(--ink); padding: 16px; }
+.card.elev { box-shadow: 4px 4px 0 var(--ink); }
+.card.flush { padding: 0; }
+.divider { border-top: 2px solid var(--ink); }
+
+/* BauBanner */
+.banner { border: 2px solid var(--ink); padding: 8px 12px; display: flex; gap: 8px; align-items: flex-start; font: 500 14px/20px var(--b); }
+.banner .ic { margin-top: 0; }
+.banner.info { background: var(--yellow); color: var(--on-yellow); }
+.banner.error { background: var(--red); color: var(--on-red); }
+.banner.offline { background: var(--ink); color: var(--on-ink); }
+.banner.success { background: var(--cobalt); color: var(--on-cobalt); }
+.banner .grow { flex: 1; }
+.toast { position: absolute; left: 16px; right: 16px; bottom: 96px; z-index: 6; }
+
+/* BauSwitch */
+.swrow { min-height: 48px; display: flex; align-items: center; gap: 12px; }
+.swrow .grow { flex: 1; }
+.sw { width: 64px; height: 32px; border: 2px solid var(--ink); padding: 2px; display: flex; background: var(--card); flex: none; }
+.sw.on { background: var(--cobalt); justify-content: flex-end; }
+.sw.dis { background: var(--sch); }
+.sw .knob { width: 24px; height: 100%; background: var(--ink); color: var(--on-ink); font: 700 8px var(--g); display: flex; align-items: center; justify-content: center; }
+
+/* BauStepper */
+.stepper { display: inline-flex; }
+.stbtn { width: 48px; height: 48px; border: 2px solid var(--ink); background: var(--yellow); display: flex; align-items: center; justify-content: center; }
+.stbtn.dis { background: var(--sch); color: var(--osv); }
+.stbtn .minus { width: 14px; height: 3px; background: currentColor; }
+.stval { min-width: 64px; height: 48px; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); background: var(--card); display: flex; align-items: center; justify-content: center; font: 700 22px/26px var(--g); }
+.stval.err { border-color: var(--err); }
+
+/* Pilihan (radio persegi) */
+.opt { min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 2px solid var(--ink); background: var(--card); }
+.opt:last-child { border-bottom: 0; }
+.opt .grow { flex: 1; min-width: 0; }
+.radio { width: 24px; height: 24px; border: 2px solid var(--ink); background: var(--card); display: flex; align-items: center; justify-content: center; flex: none; }
+.radio.on::after { content: ""; width: 12px; height: 12px; background: var(--ink); }
+.opt.sel { background: var(--pc); }
+.opt.off { background: var(--sc); color: var(--osv); }
+.opt.off .radio { background: var(--sch); border-color: var(--osv); }
+.badge { white-space: nowrap; display: inline-block; border: 2px solid var(--ink); padding: 0 6px; font: 700 12px/16px var(--g); letter-spacing: .5px; text-transform: uppercase; }
+.badge.y { background: var(--yellow); }
+.badge.b { background: var(--cobalt); color: var(--on-cobalt); }
+.badge.k { background: var(--ink); color: var(--on-ink); }
+.badge.n { background: var(--card); }
+.badge.r { background: var(--red); color: var(--on-red); }
+
+/* Bentuk aksen (AccentShape) */
+.shape { width: 20px; height: 20px; border: 2px solid var(--ink); flex: none; display: inline-block; }
+.shape.circle { border-radius: 50%; }
+.blue { background: var(--cobalt); } .red { background: var(--red); } .yellow { background: var(--yellow); } .black { background: var(--ink); }
+
+/* Avatar */
+.av { width: 32px; height: 32px; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; font: 700 12px var(--g); flex: none; }
+.av.c { border-radius: 50%; }
+.av.lg { width: 56px; height: 56px; font-size: 22px; box-shadow: 2px 2px 0 var(--ink); }
+.av.blue { color: var(--on-cobalt); } .av.black { color: var(--on-ink); }
+
+/* SlotGrid (FAM-025 + D-11) */
+.slotgrid { display: flex; flex-wrap: wrap; gap: 8px; }
+.cell { width: 48px; height: 48px; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; flex: none; }
+.cell.paid { background: var(--cobalt); color: var(--on-cobalt); }
+.cell.unpaid { background-color: var(--red); color: var(--on-red);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-2 2L2-2M0 8L8 0M6 10L10 6' stroke='%23111111' stroke-width='1.5'/%3E%3C/svg%3E"); }
+.cell.unpaid .plate { width: 26px; height: 26px; background: var(--red); display: flex; align-items: center; justify-content: center; }
+.cell.empty { background: var(--sc); color: var(--osv); font: 700 22px var(--g); }
+.cell .ic { width: 20px; height: 20px; }
+
+/* Family plan card (L20) */
+.plan-h { padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 2px solid var(--ink); }
+.plan-h.blue { background: var(--cobalt); color: var(--on-cobalt); }
+.plan-h.k { background: var(--ink); color: var(--on-ink); }
+.plan-h .sub { font-size: 12px; line-height: 16px; }
+.mrow { min-height: 64px; padding: 8px 16px; display: flex; align-items: center; gap: 8px; border-top: 2px solid var(--ink); }
+.mrow .grow { flex: 1; min-width: 0; }
+.mrow.unpaid { background: var(--tc); }
+.st { min-height: 48px; min-width: 88px; padding: 0 12px; border: 2px solid var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 4px; font: 700 13px/16px var(--g); letter-spacing: .5px; box-shadow: 2px 2px 0 var(--ink); }
+.st.paid { background: var(--cobalt); color: var(--on-cobalt); }
+.st.unpaid { background: var(--red); color: var(--on-red); }
+.st.host { background: var(--ink); color: var(--on-ink); box-shadow: none; }
+.st.dis { box-shadow: none; opacity: 1; }
+.edit { min-width: 48px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; font: 700 12px/16px var(--g); letter-spacing: .5px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* Daftar pengaturan */
+.list { background: var(--card); border: 2px solid var(--ink); }
+.li { min-height: 56px; padding: 8px 12px; display: flex; align-items: center; gap: 12px; border-top: 2px solid var(--ink); }
+.li:first-child { border-top: 0; }
+.li .grow { flex: 1; min-width: 0; }
+.chev { font: 700 18px var(--g); }
+
+/* Overlay: scrim, sheet, dialog (barrier default Flutter: hitam 54%) */
+.scrim { position: absolute; inset: 0; background: rgba(17, 17, 17, .54); z-index: 3; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; background: var(--card); border: 2px solid var(--ink); padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 16px; }
+.sheet .handle { width: 40px; height: 6px; background: var(--ink); margin: 0 auto; }
+.sheet .t-head { margin-top: -4px; }
+.dialog { position: absolute; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); z-index: 4; background: var(--card); border: 2px solid var(--ink); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.dialog .btnrow { margin-top: 8px; }
+.kbd { position: absolute; left: 0; right: 0; bottom: 0; height: 0; }
+
+/* Skeleton (SkeletonBlock: datar, tanpa shimmer) */
+.sk { background: var(--sc); display: block; }
+
+/* Penanda refresh Bauhaus */
+.refresh { display: flex; justify-content: center; gap: 6px; padding: 10px 0; border-bottom: 2px solid var(--ink); background: var(--card); }
+.refresh i { width: 12px; height: 12px; border: 2px solid var(--ink); display: block; }
+
+/* Penanda anotasi pada mockup */
+.anno { outline: 3px dashed var(--cobalt); outline-offset: 3px; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 12px; }
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .cell { width: 32px; height: 32px; }
+.legend .cell .plate { width: 18px; height: 18px; }
+.legend .cell .ic { width: 14px; height: 14px; }
+.hidden-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* BauBottomNav (ringkas) */
+.nav { position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: var(--card); border-top: 2px solid var(--ink); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; padding: 0 8px; z-index: 2; }
+.nav span { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 700 12px/16px var(--g); letter-spacing: .5px; padding: 4px 0; }
+.nav span.on { background: var(--yellow); border: 2px solid var(--ink); }
+.nav .fab { width: 48px; height: 48px; margin: -20px auto 0; background: var(--red); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); display: flex; align-items: center; justify-content: center; }
+.nav .dot { width: 20px; height: 20px; border: 2px solid var(--ink); }
+</style>
+</head>
+<body>
+<svg class="hidden-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <!-- Geometri sama dengan BauIconKind (mobile/lib/ui/icons/bau_icons.dart), grid 24 -->
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 13L10 19L20 6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="miter"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="3.4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3L22 21H2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/><path d="M12 9V15" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="18" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4V20M4 12H20" stroke="currentColor" stroke-width="3"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 32 32"><rect x="1" y="1" width="14" height="14" fill="#1D4ED8" stroke="#111111" stroke-width="2"/><circle cx="24" cy="8" r="7" fill="#E63946" stroke="#111111" stroke-width="2"/><polygon points="1,31 16,17 31,31" fill="#F4D356" stroke="#111111" stroke-width="2"/></symbol>
+</svg>
+
+
+<section class="doc" aria-label="Catatan desain">
+  <h1>L23 + L24 · Profil, pengaturan, hapus akun</h1>
+  <p>Spec <code>000-foundation</code> (AUTH-006, 007, 011, 020, 021, 022). Endpoint: <code>getMe</code>, <code>updateMe</code>, <code>unregisterDevice</code>, <code>deleteMe {confirm: "HAPUS"}</code>. Route <code>/settings</code> dan <code>/settings/delete-account</code>, dibuka dari avatar profil di app bar tab.</p>
+  <h2>Komponen yang dipakai</h2>
+  <p><code>BauAppBar</code>, <code>BauAvatar</code>, <code>BauCard</code>, <code>BauTextField</code>, <code>BauButton</code> (primary, danger, neutral, ink, loading), <code>BauSwitch</code>, <code>BauBanner</code>, <code>showBauDialog(kind: destructive, typeToConfirm: "HAPUS")</code>, <code>showBauToast</code>.</p>
+  <h2>Keputusan desain</h2>
+  <ul>
+    <li>Isi Pengaturan hanya yang ada di spec dan inventaris: nama, saklar notifikasi, kebijakan privasi, keluar, hapus akun. Zona waktu tidak ditampilkan karena disinkronkan diam-diam (AUTH-007).</li>
+    <li>Saklar notifikasi menyimpan preferensi server <code>notify_enabled</code>. Izin OS adalah hal terpisah: bila ditolak, saklar tetap bisa diubah, dan di bawahnya muncul keterangan + tombol "Buka pengaturan sistem" (mobile-plan §2, baris "Saklar notifikasi").</li>
+    <li>Keluar tidak memakai dialog konfirmasi (tidak destruktif; tidak termasuk daftar konfirmasi di mobile-plan §4.3). Selama proses, tombol dalam state loading.</li>
+    <li>Hapus akun dibagi dua langkah: <b>layar dampak</b> (L24-1) yang menjelaskan semua akibat, lalu <b>dialog ketik HAPUS</b> (widget yang sudah ada). Penjelasan panjang tidak muat di <code>message</code> dialog.</li>
+    <li>"Hapus akun" diletakkan terpisah di bagian bawah, sebagai tautan berwarna <code>error</code> + ikon, bukan tombol merah besar, supaya tidak tertekan tanpa sengaja.</li>
+  </ul>
+  <h2>Catatan implementasi</h2>
+  <ul>
+    <li>Field "Ketik HAPUS" di <code>showBauDialog</code> sekarang memakai <code>TextCapitalization.sentences</code>, sehingga keyboard mengetik "Hapus" dan tombol tidak aktif. Usulan: field konfirmasi memakai kapitalisasi huruf besar (seperti <code>code6</code>) dan perbandingan tetap persis "HAPUS" sesuai kontrak <code>Confirm</code>.</li>
+  </ul>
+  <span class="q">[NEEDS CLARIFICATION: Q10 di mobile-plan. Setelah hapus akun berhasil, apakah perlu layar konfirmasi tersendiri? Desain ini memakai usulan sementara: langsung ke Login + toast "Akun Anda sudah dihapus."]</span>
+  <span class="q">[NEEDS CLARIFICATION: apakah layar dampak perlu menyebut brankas mana yang kepemilikannya akan pindah (data personal)? Spec tidak memintanya; desain ini memakai teks umum.]</span>
+  <span class="q">[NEEDS CLARIFICATION: URL kebijakan privasi untuk tautan di Pengaturan. mobile-plan menyebut <code>/privasi</code> disajikan backend, tetapi domain finalnya (lihat Q2) belum pasti.]</span>
+</section>
+
+<h2 class="section-h">L23 · Profil & Pengaturan</h2>
+<div class="board">
+
+  <!-- L23-1 -->
+  <div class="shot">
+    <div class="tag"><b>L23-1</b> · Default</div>
+    <div class="phone">
+      <div class="appbar"><button class="back" aria-label="Kembali">&lt;</button><h1 class="title">Profil</h1></div>
+      <div class="content">
+        <div class="card elev" style="display:flex;gap:12px;align-items:center">
+          <span class="av c lg yellow">R</span>
+          <div style="min-width:0"><div class="t-head" style="text-transform:none">Raka Pratama</div><div class="t-sm muted">raka@example.com</div></div>
+        </div>
+        <div class="field">
+          <label class="lbl">Nama tampilan</label>
+          <div class="box">Raka Pratama</div>
+          <div class="help">Tampil di brankas bareng dan sebagai host family plan. 1–24 karakter.</div>
+        </div>
+        <button class="btn primary">Simpan nama</button>
+        <div class="card">
+          <h2 class="lbl-lg" style="margin-bottom:4px">Notifikasi</h2>
+          <div class="swrow"><span class="grow">Pengingat &amp; notifikasi</span><span class="sw on" role="switch" aria-checked="true" aria-label="Pengingat dan notifikasi"><span class="knob">ON</span></span></div>
+          <p class="t-sm muted">Pengingat 3 hari sebelum langganan terpotong, dan kabar saat teman setor ke brankas bareng.</p>
+        </div>
+        <div class="list">
+          <a class="li" href="#" style="color:inherit;text-decoration:none"><span class="grow t-title">Kebijakan privasi</span><span class="chev" aria-hidden="true">↗</span></a>
+        </div>
+        <button class="btn ink">Keluar</button>
+        <a class="link err-t" href="#l24-1" style="justify-content:center"><svg class="ic"><use href="#i-warn"/></svg>Hapus akun</a>
+      </div>
+    </div>
+    <div class="note"><b>AUTH-006.</b> Data dari <code>getMe</code> (cache <code>me</code>). Email dari Firebase bila ada; disembunyikan bila <code>null</code>. "Kebijakan privasi" membuka browser eksternal (ikon ↗ = keluar dari app). "Hapus akun" membuka L24-1.</div>
+  </div>
+
+  <!-- L23-2 -->
+  <div class="shot">
+    <div class="tag"><b>L23-2</b> · Ubah nama · menyimpan</div>
+    <div class="phone short" style="min-height:360px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Profil</h1></div>
+      <div class="content">
+        <div class="field">
+          <label class="lbl">Nama tampilan</label>
+          <div class="box focus">Raka</div>
+          <div class="help">Tampil di brankas bareng dan sebagai host family plan. 1–24 karakter.</div>
+        </div>
+        <button class="btn primary" aria-busy="true" aria-label="Menyimpan"><span class="dots"><i></i><i></i><i></i></span></button>
+      </div>
+    </div>
+    <div class="note"><code>updateMe {display_name}</code>. Nama di-trim. Setelah sukses: toast "Nama tersimpan.", <code>meProvider</code> dan semua provider data di-refresh (nama host di family plan ikut berubah).</div>
+  </div>
+
+  <!-- L23-3 -->
+  <div class="shot">
+    <div class="tag"><b>L23-3</b> · 422 nama</div>
+    <div class="phone short" style="min-height:360px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Profil</h1></div>
+      <div class="content">
+        <div class="field">
+          <label class="lbl">Nama tampilan</label>
+          <div class="box err focus" style="border-color:var(--err)"></div>
+          <div class="help err" role="alert"><svg class="ic"><use href="#i-warn"/></svg>Nama wajib diisi, 1–24 karakter.</div>
+        </div>
+        <button class="btn primary">Simpan nama</button>
+      </div>
+    </div>
+    <div class="note">Pesan dari <code>fields.display_name</code> server bila ada; teks di atas cadangan klien. Field memakai <code>maxLength: 24</code>. Nama yang hanya berisi spasi dianggap kosong.</div>
+  </div>
+
+  <!-- L23-4 -->
+  <div class="shot">
+    <div class="tag"><b>L23-4</b> · Sukses simpan nama</div>
+    <div class="phone short" style="min-height:360px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Profil</h1></div>
+      <div class="content">
+        <div class="field"><label class="lbl">Nama tampilan</label><div class="box">Raka</div></div>
+        <button class="btn primary">Simpan nama</button>
+      </div>
+      <div class="toast" style="bottom:24px"><div class="banner success" role="status"><svg class="ic"><use href="#i-check"/></svg><span class="grow">Nama tersimpan.</span></div></div>
+    </div>
+    <div class="note">Layar ini tanpa bottom nav, jadi toast diletakkan 24 dp dari bawah (bukan 96).</div>
+  </div>
+
+  <!-- L23-5 -->
+  <div class="shot">
+    <div class="tag"><b>L23-5</b> · Izin notifikasi OS ditolak</div>
+    <div class="phone short" style="min-height:420px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Profil</h1></div>
+      <div class="content">
+        <div class="card" style="display:flex;flex-direction:column;gap:8px">
+          <h2 class="lbl-lg">Notifikasi</h2>
+          <div class="swrow"><span class="grow">Pengingat &amp; notifikasi</span><span class="sw on" role="switch" aria-checked="true"><span class="knob">ON</span></span></div>
+          <div class="banner info" role="status"><svg class="ic"><use href="#i-warn"/></svg><span class="grow">Notifikasi diblokir di pengaturan Android. Pengingat tidak akan muncul sampai izinnya dinyalakan.</span></div>
+          <button class="btn neutral">Buka pengaturan sistem</button>
+        </div>
+      </div>
+    </div>
+    <div class="note"><b>AUTH-006, AUTH-012.</b> Status izin dibaca setiap layar kembali aktif (<code>resumed</code>), sehingga banner hilang sendiri setelah pengguna menyalakan izin. Tombol membuka halaman notifikasi aplikasi di pengaturan Android.</div>
+  </div>
+
+  <!-- L23-6 -->
+  <div class="shot">
+    <div class="tag"><b>L23-6</b> · Notifikasi mati · menyimpan saklar</div>
+    <div class="phone short" style="min-height:360px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Profil</h1></div>
+      <div class="content">
+        <div class="card">
+          <h2 class="lbl-lg" style="margin-bottom:4px">Notifikasi</h2>
+          <div class="swrow"><span class="grow">Pengingat &amp; notifikasi</span><span class="sw" role="switch" aria-checked="false"><span class="knob">OFF</span></span></div>
+          <p class="t-sm muted">Anda tidak akan menerima pengingat langganan maupun kabar setoran brankas.</p>
+        </div>
+        <div class="card">
+          <h2 class="lbl-lg" style="margin-bottom:4px">Sedang menyimpan</h2>
+          <div class="swrow"><span class="grow muted">Pengingat &amp; notifikasi</span><span class="sw dis" role="switch" aria-checked="false" aria-disabled="true"><span class="knob">OFF</span></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><code>updateMe {notify_enabled}</code>. Selama request, saklar nonaktif (<code>onChanged: null</code>). Gagal: saklar kembali ke posisi semula + toast error "Tidak ada koneksi. Perubahan belum tersimpan. Coba lagi setelah tersambung."</div>
+  </div>
+
+  <!-- L23-7 -->
+  <div class="shot">
+    <div class="tag"><b>L23-7</b> · Keluar · memproses</div>
+    <div class="phone short" style="min-height:300px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Profil</h1></div>
+      <div class="content">
+        <button class="btn ink" aria-busy="true" aria-label="Sedang keluar"><span class="dots"><i></i><i></i><i></i></span></button>
+        <a class="link muted" style="justify-content:center;color:var(--osv)"><svg class="ic"><use href="#i-warn"/></svg>Hapus akun</a>
+      </div>
+    </div>
+    <div class="note"><b>AUTH-011.</b> Urutan: <code>unregisterDevice</code> → <code>FirebaseAuth.signOut()</code> → hapus seluruh cache → <code>/login</code>. Gagal jaringan saat unregister tidak memblokir keluar. Aksi lain di layar dinonaktifkan selama proses.</div>
+  </div>
+</div>
+
+<h2 class="section-h">L24 · Hapus akun</h2>
+<div class="board">
+
+  <!-- L24-1 -->
+  <div class="shot" id="l24-1">
+    <div class="tag"><b>L24-1</b> · Layar dampak</div>
+    <div class="phone">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Hapus akun</h1></div>
+      <div class="content">
+        <h2 class="t-headlg">Hapus akun dan semua data?</h2>
+        <div class="card flush">
+          <div style="background:var(--red);color:var(--on-red);padding:8px 12px;border-bottom:2px solid var(--ink)" class="lbl-lg">Dihapus permanen</div>
+          <ul style="list-style:none;padding:12px;display:flex;flex-direction:column;gap:8px">
+            <li style="display:flex;gap:8px"><svg class="ic"><use href="#i-cross"/></svg>Target pribadi dan riwayat setorannya</li>
+            <li style="display:flex;gap:8px"><svg class="ic"><use href="#i-cross"/></svg>Langganan di Radar dan pengingatnya</li>
+            <li style="display:flex;gap:8px"><svg class="ic"><use href="#i-cross"/></svg>Family plan, slot anggota, dan status bayar</li>
+            <li style="display:flex;gap:8px"><svg class="ic"><use href="#i-cross"/></svg>Profil dan perangkat yang terdaftar</li>
+          </ul>
+        </div>
+        <div class="card flush">
+          <div style="background:var(--ink);color:var(--on-ink);padding:8px 12px;border-bottom:2px solid var(--ink)" class="lbl-lg">Brankas bareng</div>
+          <ul style="list-style:none;padding:12px;display:flex;flex-direction:column;gap:8px">
+            <li style="display:flex;gap:8px"><span class="shape blue" style="margin-top:0"></span><span>Anda dikeluarkan dari semua brankas.</span></li>
+            <li style="display:flex;gap:8px"><span class="shape circle red"></span><span>Setoran Anda tetap tercatat di riwayat brankas sebagai <b>"Anggota terhapus"</b>, jadi total tabungan teman tidak berubah.</span></li>
+            <li style="display:flex;gap:8px"><span class="shape yellow"></span><span>Bila Anda pemilik brankas, kepemilikan pindah ke anggota yang paling lama bergabung. Brankas tanpa anggota lain diarsipkan.</span></li>
+          </ul>
+        </div>
+        <div class="banner info"><svg class="ic"><use href="#i-warn"/></svg><span class="grow">Stashly hanya mencatat. Menghapus akun tidak memindahkan, menarik, atau mengembalikan uang apa pun.</span></div>
+        <p class="t-sm">Tindakan ini tidak bisa dibatalkan. Bila nanti masuk lagi dengan akun yang sama, Anda mulai dari akun baru yang kosong.</p>
+        <button class="btn danger">Hapus akun</button>
+        <button class="btn neutral">Batal</button>
+      </div>
+    </div>
+    <div class="note"><b>AUTH-020, AUTH-021.</b> Isi mengikuti copy "Hapus akun" di mobile-plan §4.3, dipecah menjadi daftar. Bentuk biru/merah/kuning di daftar brankas hanya penanda butir, bukan status. "Hapus akun" membuka dialog L24-2; "Batal" kembali ke Profil.</div>
+  </div>
+
+  <!-- L24-2 -->
+  <div class="shot">
+    <div class="tag"><b>L24-2</b> · Dialog ketik HAPUS · belum cocok</div>
+    <div class="phone short" style="min-height:560px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Hapus akun</h1></div>
+      <div class="scrim"></div>
+      <div class="dialog" role="alertdialog" aria-labelledby="dlg3">
+        <h2 class="t-head" id="dlg3">Hapus akun?</h2>
+        <p>Tindakan ini tidak bisa dibatalkan. Ketik HAPUS untuk melanjutkan.</p>
+        <div class="field" style="margin-top:4px">
+          <label class="lbl">Ketik HAPUS</label>
+          <div class="box focus" style="font-family:var(--g)">HAP</div>
+        </div>
+        <div class="btnrow"><button class="btn neutral">Batal</button><button class="btn dis" aria-disabled="true">Hapus akun</button></div>
+      </div>
+    </div>
+    <div class="note"><code>showBauDialog(kind: destructive, typeToConfirm: "HAPUS")</code>. Tombol nonaktif (abu, tanpa bayangan) sampai teks persis "HAPUS". Lihat catatan kapitalisasi di atas.</div>
+  </div>
+
+  <!-- L24-3 -->
+  <div class="shot">
+    <div class="tag"><b>L24-3</b> · Dialog ketik HAPUS · siap</div>
+    <div class="phone short" style="min-height:560px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Hapus akun</h1></div>
+      <div class="scrim"></div>
+      <div class="dialog" role="alertdialog" aria-labelledby="dlg4">
+        <h2 class="t-head" id="dlg4">Hapus akun?</h2>
+        <p>Tindakan ini tidak bisa dibatalkan. Ketik HAPUS untuk melanjutkan.</p>
+        <div class="field" style="margin-top:4px">
+          <label class="lbl">Ketik HAPUS</label>
+          <div class="box focus">HAPUS</div>
+        </div>
+        <div class="btnrow"><button class="btn neutral">Batal</button><button class="btn danger">Hapus akun</button></div>
+      </div>
+    </div>
+    <div class="note">Request <code>deleteMe {confirm: "HAPUS"}</code> dikirim saat tombol ditekan; dialog tertutup dan layar berpindah ke L24-4.</div>
+  </div>
+
+  <!-- L24-4 -->
+  <div class="shot">
+    <div class="tag"><b>L24-4</b> · Menghapus</div>
+    <div class="phone short" style="min-height:560px">
+      <div class="appbar" style="padding-left:16px"><h1 class="title">Hapus akun</h1></div>
+      <div class="content" style="align-items:center;text-align:center;padding-top:120px" role="status" aria-live="polite">
+        <div style="display:flex;gap:8px"><span class="shape blue" style="width:24px;height:24px"></span><span class="shape circle red" style="width:24px;height:24px"></span><span class="shape yellow" style="width:24px;height:24px"></span></div>
+        <h2 class="t-head">Menghapus akun…</h2>
+        <p class="muted">Jangan tutup aplikasi. Biasanya hanya beberapa detik.</p>
+      </div>
+    </div>
+    <div class="note">Layar penuh tanpa tombol kembali; gesture kembali diblokir sampai ada respons. Tiga bentuk menyala bergantian 100 ms (statis bila animasi dimatikan). TalkBack membacakan "Menghapus akun".</div>
+  </div>
+
+  <!-- L24-5 -->
+  <div class="shot">
+    <div class="tag"><b>L24-5</b> · Gagal</div>
+    <div class="phone short" style="min-height:520px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Hapus akun</h1></div>
+      <div class="content">
+        <div class="banner error" role="alert"><svg class="ic"><use href="#i-warn"/></svg><span class="grow">Akun belum terhapus dan data Anda tidak berubah. Periksa koneksi internet, lalu coba lagi.</span></div>
+        <h2 class="t-headlg">Hapus akun dan semua data?</h2>
+        <p class="muted t-sm">(daftar dampak sama dengan L24-1)</p>
+        <button class="btn danger">Hapus akun</button>
+        <button class="btn neutral">Batal</button>
+      </div>
+    </div>
+    <div class="note">Kembali ke layar dampak dengan banner error di atas. Mencoba lagi tetap lewat dialog ketik HAPUS. Untuk <code>503</code>/timeout dipakai pesan server atau copy umum L25 ("Layanan sedang gangguan. Data Anda aman. Coba lagi beberapa menit lagi."). Hapus di DB bersifat satu transaksi, jadi "data tidak berubah" benar saat gagal.</div>
+  </div>
+
+  <!-- L24-6 -->
+  <div class="shot">
+    <div class="tag"><b>L24-6</b> · Sukses → Login</div>
+    <div class="phone short" style="min-height:560px">
+      <div class="content" style="align-items:center;padding-top:96px;gap:12px">
+        <svg width="72" height="72" aria-hidden="true"><use href="#i-logo"/></svg>
+        <div class="t-headlg" style="letter-spacing:2px">STASHLY</div>
+        <div style="width:100%;margin-top:24px;display:flex;flex-direction:column;gap:12px">
+          <span class="sk" style="height:48px"></span><span class="sk" style="height:48px"></span>
+          <p class="t-sm muted" style="text-align:center">Area tombol login (L2, desain D-03 menyusul)</p>
+        </div>
+      </div>
+      <div class="toast" style="bottom:24px"><div class="banner success" role="status"><svg class="ic"><use href="#i-check"/></svg><span class="grow">Akun Anda sudah dihapus.</span></div></div>
+    </div>
+    <div class="note"><b>AUTH-022, Q10.</b> Setelah <code>204</code>: hapus cache, <code>signOut</code>, ke <code>/login</code>, toast. Kegagalan hapus user di Firebase ditangani server (job ulang), tidak terlihat oleh pengguna.</div>
+  </div>
+</div>
+</body>
+</html>

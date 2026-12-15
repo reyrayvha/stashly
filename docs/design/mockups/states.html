@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stashly — State umum (L25)</title>
+<style>/* Stashly mockup: gaya bersama (disalin ke tiap file, tanpa dependensi jaringan).
+   Font dibaca dari mobile/assets/fonts (relatif terhadap repo); bila tidak ada, fallback sans-serif/monospace. */
+@font-face { font-family: "Space Grotesk"; src: url("../../../mobile/assets/fonts/SpaceGrotesk.ttf") format("truetype"); font-weight: 300 700; }
+@font-face { font-family: "Instrument Sans"; src: url("../../../mobile/assets/fonts/InstrumentSans.ttf") format("truetype"); font-weight: 400 700; }
+@font-face { font-family: "Space Mono"; src: url("../../../mobile/assets/fonts/SpaceMono-Bold.ttf") format("truetype"); font-weight: 700; }
+@font-face { font-family: "Space Mono"; src: url("../../../mobile/assets/fonts/SpaceMono-Regular.ttf") format("truetype"); font-weight: 400; }
+:root {
+  --cobalt: #1D4ED8; --on-cobalt: #FFFFFF; --red: #E63946; --on-red: #111111;
+  --yellow: #F4D356; --on-yellow: #111111; --ink: #111111; --on-ink: #F4F1EA;
+  --paper: #F4F1EA; --card: #FEFCF9; --pc: #DCE1FF; --sec: #FFDAD8; --tc: #FFF0C5;
+  --sc: #E5E2DB; --sch: #D8D4CB; --osv: #474742; --ov: #C9C6C0; --err: #BB152C;
+  --g: "Space Grotesk", "Segoe UI", Arial, sans-serif;
+  --b: "Instrument Sans", "Segoe UI", Arial, sans-serif;
+  --m: "Space Mono", Consolas, "Courier New", monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--sc); color: var(--ink); font: 500 14px/20px var(--b); font-variant-numeric: tabular-nums; padding: 16px 0 48px; }
+h1, h2, h3 { font-family: var(--g); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: inherit; }
+.doc { width: 390px; max-width: 100%; margin: 0 auto 24px; background: var(--card); border: 2px solid var(--ink); padding: 16px; }
+.doc h1 { font: 700 22px/26px var(--g); text-transform: uppercase; margin-bottom: 8px; }
+.doc h2 { font: 700 16px/22px var(--g); text-transform: uppercase; margin: 16px 0 4px; }
+.doc p, .doc li { font-size: 13px; line-height: 18px; }
+.doc ul { padding-left: 18px; }
+.doc code, .note code { font: 400 12px var(--m); background: var(--sc); padding: 0 3px; }
+.doc table { border-collapse: collapse; width: 100%; font-size: 12px; line-height: 16px; margin-top: 4px; }
+.doc td, .doc th { border: 2px solid var(--ink); padding: 4px 6px; vertical-align: top; text-align: left; }
+.doc th { background: var(--ink); color: var(--on-ink); font: 700 12px var(--g); text-transform: uppercase; }
+.q { display: block; background: var(--tc); border: 2px solid var(--ink); padding: 6px 8px; margin-top: 8px; font-size: 12px; line-height: 16px; }
+.section-h { width: 390px; max-width: 100%; margin: 32px auto 12px; font: 700 28px/32px var(--g); text-transform: uppercase; letter-spacing: -.5px; }
+.board { display: flex; flex-wrap: wrap; gap: 32px 24px; justify-content: center; }
+.shot { width: 390px; max-width: 100%; }
+.tag { background: var(--ink); color: var(--on-ink); font: 700 12px/16px var(--m); padding: 6px 10px; text-transform: uppercase; }
+.tag b { color: var(--yellow); }
+.phone { position: relative; background: var(--paper); border: 2px solid var(--ink); border-top: 0; min-height: 760px; overflow: hidden; }
+.phone.short { min-height: 0; }
+.note { background: var(--card); border: 2px solid var(--ink); border-top: 0; padding: 8px 10px; font-size: 12px; line-height: 16px; }
+.note b { font-family: var(--g); }
+
+/* BauAppBar */
+.appbar { height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 16px 0 4px; background: var(--card); border-bottom: 2px solid var(--ink); }
+.appbar.home { padding-left: 16px; }
+.appbar .back { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; font: 700 22px var(--g); }
+.appbar .title { flex: 1; font: 700 16px/22px var(--g); text-transform: uppercase; }
+.wordmark { flex: 1; display: flex; align-items: center; gap: 8px; font: 700 22px/26px var(--g); letter-spacing: 2px; }
+.content { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.pb { padding-bottom: 96px; }
+
+/* Teks */
+.lbl { font: 700 12px/16px var(--g); letter-spacing: .5px; text-transform: uppercase; }
+.lbl-lg { font: 700 13px/16px var(--g); letter-spacing: .5px; text-transform: uppercase; }
+.t-title { font: 700 16px/22px var(--g); }
+.t-head { font: 700 22px/26px var(--g); text-transform: uppercase; letter-spacing: -.25px; }
+.t-headlg { font: 700 28px/32px var(--g); letter-spacing: -.5px; }
+.t-sm { font-size: 12px; line-height: 16px; }
+.muted { color: var(--osv); }
+.mono { font-family: var(--m); font-weight: 700; }
+.err-t { color: var(--err); }
+.up { text-transform: uppercase; }
+
+/* Ikon (sama dengan BauIconKind) */
+.ic { width: 20px; height: 20px; flex: none; display: inline-block; vertical-align: middle; }
+.ic16 { width: 16px; height: 16px; }
+.ic32 { width: 32px; height: 32px; }
+
+/* BauTextField */
+.field { display: flex; flex-direction: column; gap: 4px; }
+.box { min-height: 48px; border: 2px solid var(--ink); background: var(--card); padding: 0 12px; display: flex; align-items: center; gap: 8px; font: 600 16px/22px var(--g); }
+.box .ph { color: var(--osv); font-weight: 500; }
+.box.focus { border-color: var(--cobalt); box-shadow: 2px 2px 0 var(--ink); }
+.box.focus::after { content: ""; width: 2px; height: 22px; background: var(--ink); margin-left: -6px; }
+.box.err { border-color: var(--err); }
+.box.dis { background: var(--sch); color: var(--osv); }
+.help { display: flex; gap: 4px; align-items: flex-start; font-size: 12px; line-height: 16px; color: var(--osv); }
+.help.err { color: var(--err); }
+.help .ic { width: 16px; height: 16px; }
+
+/* BauButton */
+.btn { min-height: 48px; min-width: 48px; width: 100%; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); padding: 12px 16px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 700 13px/16px var(--g); letter-spacing: .5px; text-transform: uppercase; text-align: center; }
+.btn.primary { background: var(--cobalt); color: var(--on-cobalt); }
+.btn.danger { background: var(--red); color: var(--on-red); }
+.btn.neutral { background: var(--card); color: var(--ink); }
+.btn.ink { background: var(--ink); color: var(--on-ink); }
+.btn.dis { background: var(--sch); color: var(--osv); box-shadow: none; cursor: default; }
+.btn.auto { width: auto; }
+.btn.pressed { transform: translate(2px, 2px); box-shadow: none; }
+.dots { display: inline-flex; gap: 4px; }
+.dots i { width: 8px; height: 8px; background: currentColor; display: block; }
+.btnrow { display: flex; gap: 12px; }
+.btnrow > * { flex: 1; }
+.link { min-height: 48px; display: flex; align-items: center; gap: 8px; font: 700 13px/16px var(--g); letter-spacing: .5px; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+.chip { min-height: 48px; min-width: 48px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--ink); background: var(--card); box-shadow: 2px 2px 0 var(--ink); font: 700 12px/16px var(--g); letter-spacing: .5px; text-transform: uppercase; }
+
+/* BauCard */
+.card { background: var(--card); border: 2px solid var(--ink); padding: 16px; }
+.card.elev { box-shadow: 4px 4px 0 var(--ink); }
+.card.flush { padding: 0; }
+.divider { border-top: 2px solid var(--ink); }
+
+/* BauBanner */
+.banner { border: 2px solid var(--ink); padding: 8px 12px; display: flex; gap: 8px; align-items: flex-start; font: 500 14px/20px var(--b); }
+.banner .ic { margin-top: 0; }
+.banner.info { background: var(--yellow); color: var(--on-yellow); }
+.banner.error { background: var(--red); color: var(--on-red); }
+.banner.offline { background: var(--ink); color: var(--on-ink); }
+.banner.success { background: var(--cobalt); color: var(--on-cobalt); }
+.banner .grow { flex: 1; }
+.toast { position: absolute; left: 16px; right: 16px; bottom: 96px; z-index: 6; }
+
+/* BauSwitch */
+.swrow { min-height: 48px; display: flex; align-items: center; gap: 12px; }
+.swrow .grow { flex: 1; }
+.sw { width: 64px; height: 32px; border: 2px solid var(--ink); padding: 2px; display: flex; background: var(--card); flex: none; }
+.sw.on { background: var(--cobalt); justify-content: flex-end; }
+.sw.dis { background: var(--sch); }
+.sw .knob { width: 24px; height: 100%; background: var(--ink); color: var(--on-ink); font: 700 8px var(--g); display: flex; align-items: center; justify-content: center; }
+
+/* BauStepper */
+.stepper { display: inline-flex; }
+.stbtn { width: 48px; height: 48px; border: 2px solid var(--ink); background: var(--yellow); display: flex; align-items: center; justify-content: center; }
+.stbtn.dis { background: var(--sch); color: var(--osv); }
+.stbtn .minus { width: 14px; height: 3px; background: currentColor; }
+.stval { min-width: 64px; height: 48px; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); background: var(--card); display: flex; align-items: center; justify-content: center; font: 700 22px/26px var(--g); }
+.stval.err { border-color: var(--err); }
+
+/* Pilihan (radio persegi) */
+.opt { min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 2px solid var(--ink); background: var(--card); }
+.opt:last-child { border-bottom: 0; }
+.opt .grow { flex: 1; min-width: 0; }
+.radio { width: 24px; height: 24px; border: 2px solid var(--ink); background: var(--card); display: flex; align-items: center; justify-content: center; flex: none; }
+.radio.on::after { content: ""; width: 12px; height: 12px; background: var(--ink); }
+.opt.sel { background: var(--pc); }
+.opt.off { background: var(--sc); color: var(--osv); }
+.opt.off .radio { background: var(--sch); border-color: var(--osv); }
+.badge { white-space: nowrap; display: inline-block; border: 2px solid var(--ink); padding: 0 6px; font: 700 12px/16px var(--g); letter-spacing: .5px; text-transform: uppercase; }
+.badge.y { background: var(--yellow); }
+.badge.b { background: var(--cobalt); color: var(--on-cobalt); }
+.badge.k { background: var(--ink); color: var(--on-ink); }
+.badge.n { background: var(--card); }
+.badge.r { background: var(--red); color: var(--on-red); }
+
+/* Bentuk aksen (AccentShape) */
+.shape { width: 20px; height: 20px; border: 2px solid var(--ink); flex: none; display: inline-block; }
+.shape.circle { border-radius: 50%; }
+.blue { background: var(--cobalt); } .red { background: var(--red); } .yellow { background: var(--yellow); } .black { background: var(--ink); }
+
+/* Avatar */
+.av { width: 32px; height: 32px; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; font: 700 12px var(--g); flex: none; }
+.av.c { border-radius: 50%; }
+.av.lg { width: 56px; height: 56px; font-size: 22px; box-shadow: 2px 2px 0 var(--ink); }
+.av.blue { color: var(--on-cobalt); } .av.black { color: var(--on-ink); }
+
+/* SlotGrid (FAM-025 + D-11) */
+.slotgrid { display: flex; flex-wrap: wrap; gap: 8px; }
+.cell { width: 48px; height: 48px; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; flex: none; }
+.cell.paid { background: var(--cobalt); color: var(--on-cobalt); }
+.cell.unpaid { background-color: var(--red); color: var(--on-red);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-2 2L2-2M0 8L8 0M6 10L10 6' stroke='%23111111' stroke-width='1.5'/%3E%3C/svg%3E"); }
+.cell.unpaid .plate { width: 26px; height: 26px; background: var(--red); display: flex; align-items: center; justify-content: center; }
+.cell.empty { background: var(--sc); color: var(--osv); font: 700 22px var(--g); }
+.cell .ic { width: 20px; height: 20px; }
+
+/* Family plan card (L20) */
+.plan-h { padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 2px solid var(--ink); }
+.plan-h.blue { background: var(--cobalt); color: var(--on-cobalt); }
+.plan-h.k { background: var(--ink); color: var(--on-ink); }
+.plan-h .sub { font-size: 12px; line-height: 16px; }
+.mrow { min-height: 64px; padding: 8px 16px; display: flex; align-items: center; gap: 8px; border-top: 2px solid var(--ink); }
+.mrow .grow { flex: 1; min-width: 0; }
+.mrow.unpaid { background: var(--tc); }
+.st { min-height: 48px; min-width: 88px; padding: 0 12px; border: 2px solid var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 4px; font: 700 13px/16px var(--g); letter-spacing: .5px; box-shadow: 2px 2px 0 var(--ink); }
+.st.paid { background: var(--cobalt); color: var(--on-cobalt); }
+.st.unpaid { background: var(--red); color: var(--on-red); }
+.st.host { background: var(--ink); color: var(--on-ink); box-shadow: none; }
+.st.dis { box-shadow: none; opacity: 1; }
+.edit { min-width: 48px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; font: 700 12px/16px var(--g); letter-spacing: .5px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* Daftar pengaturan */
+.list { background: var(--card); border: 2px solid var(--ink); }
+.li { min-height: 56px; padding: 8px 12px; display: flex; align-items: center; gap: 12px; border-top: 2px solid var(--ink); }
+.li:first-child { border-top: 0; }
+.li .grow { flex: 1; min-width: 0; }
+.chev { font: 700 18px var(--g); }
+
+/* Overlay: scrim, sheet, dialog (barrier default Flutter: hitam 54%) */
+.scrim { position: absolute; inset: 0; background: rgba(17, 17, 17, .54); z-index: 3; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; background: var(--card); border: 2px solid var(--ink); padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 16px; }
+.sheet .handle { width: 40px; height: 6px; background: var(--ink); margin: 0 auto; }
+.sheet .t-head { margin-top: -4px; }
+.dialog { position: absolute; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); z-index: 4; background: var(--card); border: 2px solid var(--ink); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.dialog .btnrow { margin-top: 8px; }
+.kbd { position: absolute; left: 0; right: 0; bottom: 0; height: 0; }
+
+/* Skeleton (SkeletonBlock: datar, tanpa shimmer) */
+.sk { background: var(--sc); display: block; }
+
+/* Penanda refresh Bauhaus */
+.refresh { display: flex; justify-content: center; gap: 6px; padding: 10px 0; border-bottom: 2px solid var(--ink); background: var(--card); }
+.refresh i { width: 12px; height: 12px; border: 2px solid var(--ink); display: block; }
+
+/* Penanda anotasi pada mockup */
+.anno { outline: 3px dashed var(--cobalt); outline-offset: 3px; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 12px; }
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .cell { width: 32px; height: 32px; }
+.legend .cell .plate { width: 18px; height: 18px; }
+.legend .cell .ic { width: 14px; height: 14px; }
+.hidden-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* BauBottomNav (ringkas) */
+.nav { position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: var(--card); border-top: 2px solid var(--ink); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; padding: 0 8px; z-index: 2; }
+.nav span { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 700 12px/16px var(--g); letter-spacing: .5px; padding: 4px 0; }
+.nav span.on { background: var(--yellow); border: 2px solid var(--ink); }
+.nav .fab { width: 48px; height: 48px; margin: -20px auto 0; background: var(--red); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); display: flex; align-items: center; justify-content: center; }
+.nav .dot { width: 20px; height: 20px; border: 2px solid var(--ink); }
+</style>
+</head>
+<body>
+<svg class="hidden-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <!-- Geometri sama dengan BauIconKind (mobile/lib/ui/icons/bau_icons.dart), grid 24 -->
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 13L10 19L20 6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="miter"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="3.4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3L22 21H2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/><path d="M12 9V15" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="18" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4V20M4 12H20" stroke="currentColor" stroke-width="3"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 32 32"><rect x="1" y="1" width="14" height="14" fill="#1D4ED8" stroke="#111111" stroke-width="2"/><circle cx="24" cy="8" r="7" fill="#E63946" stroke="#111111" stroke-width="2"/><polygon points="1,31 16,17 31,31" fill="#F4D356" stroke="#111111" stroke-width="2"/></symbol>
+</svg>
+
+
+<section class="doc" aria-label="Catatan desain">
+  <h1>L25 · State umum (D-02)</h1>
+  <p>Pola yang dipakai semua layar: loading, refresh, offline + cache, error jaringan tanpa cache, tulis gagal, timeout/503, 404, sesi berakhir. Copy persis mengikuti tabel "Copy Indonesia untuk pesan umum" di <code>docs/mobile-plan.md</code> §4.3; strategi cache mengikuti §2.5.</p>
+  <h2>Komponen yang dipakai</h2>
+  <p><code>SkeletonBlock</code> (blok datar, tanpa shimmer), <code>BauCard</code>, <code>BauBanner</code> (tone <code>offline</code>, <code>error</code>, <code>info</code>, <code>success</code>), <code>BauButton</code>, <code>showBauToast</code>, <code>BauAppBar</code>, <code>BauBottomNav</code>.</p>
+  <h2>Aturan</h2>
+  <table>
+    <tr><th>Situasi</th><th>Pola</th></tr>
+    <tr><td>Belum ada cache, sedang memuat</td><td>Skeleton yang meniru tata letak akhir (L25-1)</td></tr>
+    <tr><td>Ada cache, sedang refresh</td><td>Data cache + penanda refresh 3 kotak di bawah app bar (L25-2)</td></tr>
+    <tr><td>Refresh gagal, ada cache</td><td>Data cache + banner offline dengan waktu <code>fetched_at</code> (L25-3)</td></tr>
+    <tr><td>Gagal, tanpa cache</td><td>State penuh + "Muat ulang" (L25-4)</td></tr>
+    <tr><td>Aksi tulis gagal</td><td>Di sheet/form: banner error di atas tombol; di luar sheet: toast error (L25-5). Tanpa ulang otomatis.</td></tr>
+    <tr><td>Timeout / 503</td><td>Banner error + "Coba lagi" (L25-7)</td></tr>
+    <tr><td>404 di detail</td><td>State penuh + "Kembali" (L25-6)</td></tr>
+    <tr><td>401 setelah refresh token gagal</td><td>Login + banner info (L25-8)</td></tr>
+  </table>
+  <h2>Keputusan desain</h2>
+  <ul>
+    <li>Skeleton statis (tanpa animasi gradien) sesuai design system dan ramah "animasi dimatikan".</li>
+    <li>State penuh (error, 404) memakai komposisi <code>EmptyState</code> (blok ilustrasi + judul + isi + satu aksi), dengan blok ilustrasi diganti ikon peringatan di kotak berbayangan. Butuh parameter ikon opsional di <code>EmptyState</code>, atau widget kecil <code>ErrorState</code> dengan susunan yang sama.</li>
+    <li>Offline memakai banner <code>offline</code> (ink + ikon silang), bukan merah, karena data masih bisa dibaca. Merah dipakai untuk kegagalan yang butuh tindakan.</li>
+    <li>Penanda refresh: tiga kotak (kobalt, merah, kuning) yang terisi bergantian, menggantikan <code>RefreshIndicator</code> Material.</li>
+  </ul>
+  <span class="q">[NEEDS CLARIFICATION: apakah banner offline bisa ditutup pengguna? Desain ini membuatnya tetap tampil selama data berasal dari cache basi, supaya tidak menyesatkan.]</span>
+</section>
+
+<div class="board" style="margin-top:24px">
+
+  <!-- L25-1 -->
+  <div class="shot">
+    <div class="tag"><b>L25-1</b> · Loading pertama (skeleton)</div>
+    <div class="phone">
+      <div class="appbar home"><div class="wordmark"><svg width="32" height="32" aria-hidden="true"><use href="#i-logo"/></svg>STASHLY</div><span class="av c yellow">R</span></div>
+      <div class="content" aria-busy="true" aria-label="Memuat">
+        <div class="card elev" style="display:flex;flex-direction:column;gap:8px">
+          <span class="sk" style="width:40%;height:12px"></span>
+          <span class="sk" style="width:75%;height:36px"></span>
+          <span class="sk" style="width:55%;height:12px"></span>
+        </div>
+        <span class="sk" style="width:45%;height:16px"></span>
+        <div class="card" style="display:flex;gap:12px;align-items:center"><span class="sk" style="width:40px;height:40px"></span><div style="flex:1;display:flex;flex-direction:column;gap:6px"><span class="sk" style="width:60%;height:16px"></span><span class="sk" style="height:12px"></span></div></div>
+        <div class="card" style="display:flex;gap:12px;align-items:center"><span class="sk" style="width:40px;height:40px"></span><div style="flex:1;display:flex;flex-direction:column;gap:6px"><span class="sk" style="width:50%;height:16px"></span><span class="sk" style="height:12px"></span></div></div>
+        <div class="card" style="display:flex;gap:12px;align-items:center"><span class="sk" style="width:40px;height:40px"></span><div style="flex:1;display:flex;flex-direction:column;gap:6px"><span class="sk" style="width:70%;height:16px"></span><span class="sk" style="height:12px"></span></div></div>
+      </div>
+      <nav class="nav" aria-label="Navigasi utama"><span class="on"><i class="dot"></i>HOME</span><span><i class="dot"></i>GOALS</span><span><i class="fab"><svg class="ic"><use href="#i-plus"/></svg></i></span><span><i class="dot" style="border-radius:50%"></i>RADAR</span><span><i class="dot"></i>CO-SAVE</span></nav>
+    </div>
+    <div class="note">Hanya saat cache kosong (login pertama, HP baru). Blok <code>SkeletonBlock</code> warna <code>surfaceContainer</code> di dalam kartu ber-border, meniru bentuk konten akhir. Seluruh area dibacakan satu kali "Memuat". Tombol + tetap aktif.</div>
+  </div>
+
+  <!-- L25-2 -->
+  <div class="shot">
+    <div class="tag"><b>L25-2</b> · Refresh di latar / tarik untuk refresh</div>
+    <div class="phone short" style="min-height:420px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Radar</h1></div>
+      <div class="refresh" role="status" aria-label="Memperbarui"><i class="blue"></i><i></i><i></i></div>
+      <div class="content">
+        <div class="card" style="display:flex;gap:12px;align-items:center"><span class="shape circle blue"></span><div style="flex:1"><div class="t-title">Spotify Family</div><div class="t-sm muted">16 Des · Gopay Auto</div></div><span class="t-title">Rp 86.900</span></div>
+        <div class="card" style="display:flex;gap:12px;align-items:center"><span class="shape red"></span><div style="flex:1"><div class="t-title">Netflix</div><div class="t-sm muted">20 Des · BCA Debit</div></div><span class="t-title">Rp 186.000</span></div>
+      </div>
+    </div>
+    <div class="note">Data cache langsung tampil (layar pertama &lt; 2 dtk). Strip 48 dp dengan tiga kotak 12 dp yang terisi bergantian (kobalt → merah → kuning, 200 ms per langkah); hilang saat selesai. Saat animasi dimatikan: ketiga kotak terisi statis.</div>
+  </div>
+
+  <!-- L25-3 -->
+  <div class="shot">
+    <div class="tag"><b>L25-3</b> · Offline + data cache</div>
+    <div class="phone">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Family Plan</h1><span class="badge y">DES 2026</span></div>
+      <div class="content">
+        <div class="banner offline" role="status"><svg class="ic"><use href="#i-cross"/></svg><span class="grow">Offline. Menampilkan data terakhir (16 Des, 19:40).</span></div>
+        <article class="card flush elev">
+          <header class="plan-h k"><div><h2 class="t-title up">Netflix Premium</h2><p class="sub" style="color:var(--yellow)">Rp 186.000 / bln → Rp 46.500 / org</p></div><span class="badge b" style="border-color:var(--on-cobalt)">4/4 SLOTS</span></header>
+          <div class="mrow"><span class="av c blue">R</span><div class="grow"><div class="t-title">Raka (Host)</div><div class="t-sm muted">Rp 46.500</div></div><span class="st host">HOST</span></div>
+          <div class="mrow"><span class="av red">N</span><div class="grow"><div class="t-title">Nadia</div><div class="t-sm muted">Rp 46.500</div></div><span class="st paid dis"><svg class="ic16"><use href="#i-check"/></svg>LUNAS</span></div>
+          <div class="mrow unpaid"><span class="av c yellow">B</span><div class="grow"><div class="t-title">Bima</div><div class="t-sm muted">Rp 46.500</div></div><span class="st unpaid dis"><svg class="ic16"><use href="#i-cross"/></svg>BELUM</span></div>
+        </article>
+      </div>
+      <nav class="nav"><span><i class="dot"></i>HOME</span><span><i class="dot"></i>GOALS</span><span><i class="fab"><svg class="ic"><use href="#i-plus"/></svg></i></span><span class="on"><i class="dot" style="border-radius:50%"></i>RADAR</span><span><i class="dot"></i>CO-SAVE</span></nav>
+    </div>
+    <div class="note">Banner <code>BauBanner(tone: offline)</code> di atas konten, waktu dari <code>fetched_at</code> (format <code>16 Des, 19:40</code>, zona pengguna). Khusus Family Plan: tombol LUNAS/BELUM nonaktif (tanpa bayangan) selama data dari cache (mobile-plan §2.5). Layar lain: tombol tulis tetap aktif, kegagalan ditangani L25-5.</div>
+  </div>
+
+  <!-- L25-4 -->
+  <div class="shot">
+    <div class="tag"><b>L25-4</b> · Error jaringan tanpa cache</div>
+    <div class="phone">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Goals</h1></div>
+      <div class="content" style="align-items:center;text-align:center;padding-top:96px" role="alert">
+        <span style="width:64px;height:64px;border:2px solid var(--ink);background:var(--red);color:var(--on-red);display:flex;align-items:center;justify-content:center;box-shadow:4px 4px 0 var(--ink)"><svg style="width:32px;height:32px"><use href="#i-warn"/></svg></span>
+        <h2 class="t-head">Belum bisa dimuat</h2>
+        <p>Data belum bisa dimuat. Periksa koneksi internet, lalu coba lagi.</p>
+        <button class="btn primary auto" style="min-width:180px">Muat ulang</button>
+      </div>
+      <nav class="nav"><span><i class="dot"></i>HOME</span><span class="on"><i class="dot"></i>GOALS</span><span><i class="fab"><svg class="ic"><use href="#i-plus"/></svg></i></span><span><i class="dot" style="border-radius:50%"></i>RADAR</span><span><i class="dot"></i>CO-SAVE</span></nav>
+    </div>
+    <div class="note">Pengganti seluruh konten layar. Bottom nav tetap bisa dipakai. "Muat ulang" masuk state loading (L25-1 atau tombol loading) lalu kembali ke state ini bila gagal lagi.</div>
+  </div>
+
+  <!-- L25-5 -->
+  <div class="shot">
+    <div class="tag"><b>L25-5</b> · Tulis gagal (offline)</div>
+    <div class="phone short" style="min-height:540px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Goals</h1></div>
+      <div class="scrim"></div>
+      <div class="sheet" role="dialog" aria-label="Setor ke Laptop Baru">
+        <div class="handle"></div>
+        <h2 class="t-head">Setor · Laptop Baru</h2>
+        <div class="field"><label class="lbl">Nominal</label><div class="box"><span>Rp</span><span>50.000</span></div></div>
+        <div class="banner error" role="alert"><svg class="ic"><use href="#i-warn"/></svg><span class="grow">Tidak ada koneksi. Perubahan belum tersimpan. Coba lagi setelah tersambung.</span></div>
+        <button class="btn primary">Coba lagi</button>
+      </div>
+      <div style="position:absolute;left:0;right:0;bottom:0"></div>
+    </div>
+    <div class="note">Dalam sheet/form, pesan tampil sebagai banner di atas tombol (toast akan tertutup sheet), dan label tombol utama berubah menjadi "Coba lagi". Isian tidak hilang. Di luar sheet (mis. toggle LUNAS, arsip) dipakai <code>showBauToast(error: true)</code> dengan copy yang sama. Tidak ada ulang otomatis supaya setoran tidak tercatat dua kali.</div>
+  </div>
+
+  <!-- L25-6 -->
+  <div class="shot">
+    <div class="tag"><b>L25-6</b> · 404 / tidak ditemukan</div>
+    <div class="phone short" style="min-height:560px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Detail brankas</h1></div>
+      <div class="content" style="align-items:center;text-align:center;padding-top:96px">
+        <span style="width:64px;height:64px;border:2px solid var(--ink);background:var(--yellow);display:flex;align-items:center;justify-content:center;box-shadow:4px 4px 0 var(--ink)"><svg style="width:32px;height:32px"><use href="#i-warn"/></svg></span>
+        <h2 class="t-head">Tidak ditemukan</h2>
+        <p>Data ini tidak ditemukan. Mungkin sudah dihapus atau Anda bukan anggotanya.</p>
+        <button class="btn neutral auto" style="min-width:160px">Kembali</button>
+      </div>
+    </div>
+    <div class="note"><b>AUTH-031.</b> Untuk semua layar detail (target, brankas, plan) dan deep link push yang menunjuk data yang sudah tidak ada. Kuning (bukan merah) karena ini bukan kegagalan sistem. Cache untuk kunci itu dibuang.</div>
+  </div>
+
+  <!-- L25-7 -->
+  <div class="shot">
+    <div class="tag"><b>L25-7</b> · Timeout / 503 (ada data)</div>
+    <div class="phone short" style="min-height:420px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Radar</h1></div>
+      <div class="content">
+        <div class="banner error" role="alert" style="flex-wrap:wrap"><svg class="ic"><use href="#i-warn"/></svg><span class="grow">Server terlalu lama merespons. Coba lagi sebentar lagi.</span><button class="chip" style="margin-left:28px">Coba lagi</button></div>
+        <div class="card" style="display:flex;gap:12px;align-items:center"><span class="shape circle blue"></span><div style="flex:1"><div class="t-title">Spotify Family</div><div class="t-sm muted">16 Des · Gopay Auto</div></div><span class="t-title">Rp 86.900</span></div>
+      </div>
+    </div>
+    <div class="note"><code>503 UNAVAILABLE</code>: pesan server; cadangan "Layanan sedang gangguan. Data Anda aman. Coba lagi beberapa menit lagi." Tanpa data cache, pola L25-4 dipakai dengan copy ini dan tombol "Coba lagi". Tombol "Coba lagi" adalah <code>chip</code> 48 dp di bawah teks banner (komposisi; <code>BauBanner</code> hanya punya tombol tutup).</div>
+  </div>
+
+  <!-- L25-8 -->
+  <div class="shot">
+    <div class="tag"><b>L25-8</b> · Sesi berakhir</div>
+    <div class="phone short" style="min-height:480px">
+      <div class="content" style="align-items:center;padding-top:48px;gap:12px">
+        <div class="banner info" role="alert" style="width:100%"><svg class="ic"><use href="#i-warn"/></svg><span class="grow">Sesi Anda berakhir. Masuk lagi untuk melanjutkan.</span></div>
+        <svg width="72" height="72" aria-hidden="true" style="margin-top:24px"><use href="#i-logo"/></svg>
+        <div class="t-headlg" style="letter-spacing:2px">STASHLY</div>
+        <div style="width:100%;margin-top:16px;display:flex;flex-direction:column;gap:12px">
+          <span class="sk" style="height:48px"></span><span class="sk" style="height:48px"></span>
+          <p class="t-sm muted" style="text-align:center">Area tombol login (L2, desain D-03 menyusul)</p>
+        </div>
+      </div>
+    </div>
+    <div class="note"><b>AUTH-005.</b> Setelah refresh token + ulang sekali tetap 401: hapus cache, keluar, ke <code>/login</code> dengan banner ini. Tombol aksi "Masuk" = tombol login di L2.</div>
+  </div>
+</div>
+</body>
+</html>

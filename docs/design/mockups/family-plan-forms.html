@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stashly — Form Family Plan & Slot (L21, L22)</title>
+<style>/* Stashly mockup: gaya bersama (disalin ke tiap file, tanpa dependensi jaringan).
+   Font dibaca dari mobile/assets/fonts (relatif terhadap repo); bila tidak ada, fallback sans-serif/monospace. */
+@font-face { font-family: "Space Grotesk"; src: url("../../../mobile/assets/fonts/SpaceGrotesk.ttf") format("truetype"); font-weight: 300 700; }
+@font-face { font-family: "Instrument Sans"; src: url("../../../mobile/assets/fonts/InstrumentSans.ttf") format("truetype"); font-weight: 400 700; }
+@font-face { font-family: "Space Mono"; src: url("../../../mobile/assets/fonts/SpaceMono-Bold.ttf") format("truetype"); font-weight: 700; }
+@font-face { font-family: "Space Mono"; src: url("../../../mobile/assets/fonts/SpaceMono-Regular.ttf") format("truetype"); font-weight: 400; }
+:root {
+  --cobalt: #1D4ED8; --on-cobalt: #FFFFFF; --red: #E63946; --on-red: #111111;
+  --yellow: #F4D356; --on-yellow: #111111; --ink: #111111; --on-ink: #F4F1EA;
+  --paper: #F4F1EA; --card: #FEFCF9; --pc: #DCE1FF; --sec: #FFDAD8; --tc: #FFF0C5;
+  --sc: #E5E2DB; --sch: #D8D4CB; --osv: #474742; --ov: #C9C6C0; --err: #BB152C;
+  --g: "Space Grotesk", "Segoe UI", Arial, sans-serif;
+  --b: "Instrument Sans", "Segoe UI", Arial, sans-serif;
+  --m: "Space Mono", Consolas, "Courier New", monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--sc); color: var(--ink); font: 500 14px/20px var(--b); font-variant-numeric: tabular-nums; padding: 16px 0 48px; }
+h1, h2, h3 { font-family: var(--g); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: inherit; }
+.doc { width: 390px; max-width: 100%; margin: 0 auto 24px; background: var(--card); border: 2px solid var(--ink); padding: 16px; }
+.doc h1 { font: 700 22px/26px var(--g); text-transform: uppercase; margin-bottom: 8px; }
+.doc h2 { font: 700 16px/22px var(--g); text-transform: uppercase; margin: 16px 0 4px; }
+.doc p, .doc li { font-size: 13px; line-height: 18px; }
+.doc ul { padding-left: 18px; }
+.doc code, .note code { font: 400 12px var(--m); background: var(--sc); padding: 0 3px; }
+.doc table { border-collapse: collapse; width: 100%; font-size: 12px; line-height: 16px; margin-top: 4px; }
+.doc td, .doc th { border: 2px solid var(--ink); padding: 4px 6px; vertical-align: top; text-align: left; }
+.doc th { background: var(--ink); color: var(--on-ink); font: 700 12px var(--g); text-transform: uppercase; }
+.q { display: block; background: var(--tc); border: 2px solid var(--ink); padding: 6px 8px; margin-top: 8px; font-size: 12px; line-height: 16px; }
+.section-h { width: 390px; max-width: 100%; margin: 32px auto 12px; font: 700 28px/32px var(--g); text-transform: uppercase; letter-spacing: -.5px; }
+.board { display: flex; flex-wrap: wrap; gap: 32px 24px; justify-content: center; }
+.shot { width: 390px; max-width: 100%; }
+.tag { background: var(--ink); color: var(--on-ink); font: 700 12px/16px var(--m); padding: 6px 10px; text-transform: uppercase; }
+.tag b { color: var(--yellow); }
+.phone { position: relative; background: var(--paper); border: 2px solid var(--ink); border-top: 0; min-height: 760px; overflow: hidden; }
+.phone.short { min-height: 0; }
+.note { background: var(--card); border: 2px solid var(--ink); border-top: 0; padding: 8px 10px; font-size: 12px; line-height: 16px; }
+.note b { font-family: var(--g); }
+
+/* BauAppBar */
+.appbar { height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 16px 0 4px; background: var(--card); border-bottom: 2px solid var(--ink); }
+.appbar.home { padding-left: 16px; }
+.appbar .back { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; font: 700 22px var(--g); }
+.appbar .title { flex: 1; font: 700 16px/22px var(--g); text-transform: uppercase; }
+.wordmark { flex: 1; display: flex; align-items: center; gap: 8px; font: 700 22px/26px var(--g); letter-spacing: 2px; }
+.content { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.pb { padding-bottom: 96px; }
+
+/* Teks */
+.lbl { font: 700 12px/16px var(--g); letter-spacing: .5px; text-transform: uppercase; }
+.lbl-lg { font: 700 13px/16px var(--g); letter-spacing: .5px; text-transform: uppercase; }
+.t-title { font: 700 16px/22px var(--g); }
+.t-head { font: 700 22px/26px var(--g); text-transform: uppercase; letter-spacing: -.25px; }
+.t-headlg { font: 700 28px/32px var(--g); letter-spacing: -.5px; }
+.t-sm { font-size: 12px; line-height: 16px; }
+.muted { color: var(--osv); }
+.mono { font-family: var(--m); font-weight: 700; }
+.err-t { color: var(--err); }
+.up { text-transform: uppercase; }
+
+/* Ikon (sama dengan BauIconKind) */
+.ic { width: 20px; height: 20px; flex: none; display: inline-block; vertical-align: middle; }
+.ic16 { width: 16px; height: 16px; }
+.ic32 { width: 32px; height: 32px; }
+
+/* BauTextField */
+.field { display: flex; flex-direction: column; gap: 4px; }
+.box { min-height: 48px; border: 2px solid var(--ink); background: var(--card); padding: 0 12px; display: flex; align-items: center; gap: 8px; font: 600 16px/22px var(--g); }
+.box .ph { color: var(--osv); font-weight: 500; }
+.box.focus { border-color: var(--cobalt); box-shadow: 2px 2px 0 var(--ink); }
+.box.focus::after { content: ""; width: 2px; height: 22px; background: var(--ink); margin-left: -6px; }
+.box.err { border-color: var(--err); }
+.box.dis { background: var(--sch); color: var(--osv); }
+.help { display: flex; gap: 4px; align-items: flex-start; font-size: 12px; line-height: 16px; color: var(--osv); }
+.help.err { color: var(--err); }
+.help .ic { width: 16px; height: 16px; }
+
+/* BauButton */
+.btn { min-height: 48px; min-width: 48px; width: 100%; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); padding: 12px 16px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 700 13px/16px var(--g); letter-spacing: .5px; text-transform: uppercase; text-align: center; }
+.btn.primary { background: var(--cobalt); color: var(--on-cobalt); }
+.btn.danger { background: var(--red); color: var(--on-red); }
+.btn.neutral { background: var(--card); color: var(--ink); }
+.btn.ink { background: var(--ink); color: var(--on-ink); }
+.btn.dis { background: var(--sch); color: var(--osv); box-shadow: none; cursor: default; }
+.btn.auto { width: auto; }
+.btn.pressed { transform: translate(2px, 2px); box-shadow: none; }
+.dots { display: inline-flex; gap: 4px; }
+.dots i { width: 8px; height: 8px; background: currentColor; display: block; }
+.btnrow { display: flex; gap: 12px; }
+.btnrow > * { flex: 1; }
+.link { min-height: 48px; display: flex; align-items: center; gap: 8px; font: 700 13px/16px var(--g); letter-spacing: .5px; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+.chip { min-height: 48px; min-width: 48px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--ink); background: var(--card); box-shadow: 2px 2px 0 var(--ink); font: 700 12px/16px var(--g); letter-spacing: .5px; text-transform: uppercase; }
+
+/* BauCard */
+.card { background: var(--card); border: 2px solid var(--ink); padding: 16px; }
+.card.elev { box-shadow: 4px 4px 0 var(--ink); }
+.card.flush { padding: 0; }
+.divider { border-top: 2px solid var(--ink); }
+
+/* BauBanner */
+.banner { border: 2px solid var(--ink); padding: 8px 12px; display: flex; gap: 8px; align-items: flex-start; font: 500 14px/20px var(--b); }
+.banner .ic { margin-top: 0; }
+.banner.info { background: var(--yellow); color: var(--on-yellow); }
+.banner.error { background: var(--red); color: var(--on-red); }
+.banner.offline { background: var(--ink); color: var(--on-ink); }
+.banner.success { background: var(--cobalt); color: var(--on-cobalt); }
+.banner .grow { flex: 1; }
+.toast { position: absolute; left: 16px; right: 16px; bottom: 96px; z-index: 6; }
+
+/* BauSwitch */
+.swrow { min-height: 48px; display: flex; align-items: center; gap: 12px; }
+.swrow .grow { flex: 1; }
+.sw { width: 64px; height: 32px; border: 2px solid var(--ink); padding: 2px; display: flex; background: var(--card); flex: none; }
+.sw.on { background: var(--cobalt); justify-content: flex-end; }
+.sw.dis { background: var(--sch); }
+.sw .knob { width: 24px; height: 100%; background: var(--ink); color: var(--on-ink); font: 700 8px var(--g); display: flex; align-items: center; justify-content: center; }
+
+/* BauStepper */
+.stepper { display: inline-flex; }
+.stbtn { width: 48px; height: 48px; border: 2px solid var(--ink); background: var(--yellow); display: flex; align-items: center; justify-content: center; }
+.stbtn.dis { background: var(--sch); color: var(--osv); }
+.stbtn .minus { width: 14px; height: 3px; background: currentColor; }
+.stval { min-width: 64px; height: 48px; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); background: var(--card); display: flex; align-items: center; justify-content: center; font: 700 22px/26px var(--g); }
+.stval.err { border-color: var(--err); }
+
+/* Pilihan (radio persegi) */
+.opt { min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 2px solid var(--ink); background: var(--card); }
+.opt:last-child { border-bottom: 0; }
+.opt .grow { flex: 1; min-width: 0; }
+.radio { width: 24px; height: 24px; border: 2px solid var(--ink); background: var(--card); display: flex; align-items: center; justify-content: center; flex: none; }
+.radio.on::after { content: ""; width: 12px; height: 12px; background: var(--ink); }
+.opt.sel { background: var(--pc); }
+.opt.off { background: var(--sc); color: var(--osv); }
+.opt.off .radio { background: var(--sch); border-color: var(--osv); }
+.badge { white-space: nowrap; display: inline-block; border: 2px solid var(--ink); padding: 0 6px; font: 700 12px/16px var(--g); letter-spacing: .5px; text-transform: uppercase; }
+.badge.y { background: var(--yellow); }
+.badge.b { background: var(--cobalt); color: var(--on-cobalt); }
+.badge.k { background: var(--ink); color: var(--on-ink); }
+.badge.n { background: var(--card); }
+.badge.r { background: var(--red); color: var(--on-red); }
+
+/* Bentuk aksen (AccentShape) */
+.shape { width: 20px; height: 20px; border: 2px solid var(--ink); flex: none; display: inline-block; }
+.shape.circle { border-radius: 50%; }
+.blue { background: var(--cobalt); } .red { background: var(--red); } .yellow { background: var(--yellow); } .black { background: var(--ink); }
+
+/* Avatar */
+.av { width: 32px; height: 32px; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; font: 700 12px var(--g); flex: none; }
+.av.c { border-radius: 50%; }
+.av.lg { width: 56px; height: 56px; font-size: 22px; box-shadow: 2px 2px 0 var(--ink); }
+.av.blue { color: var(--on-cobalt); } .av.black { color: var(--on-ink); }
+
+/* SlotGrid (FAM-025 + D-11) */
+.slotgrid { display: flex; flex-wrap: wrap; gap: 8px; }
+.cell { width: 48px; height: 48px; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; flex: none; }
+.cell.paid { background: var(--cobalt); color: var(--on-cobalt); }
+.cell.unpaid { background-color: var(--red); color: var(--on-red);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-2 2L2-2M0 8L8 0M6 10L10 6' stroke='%23111111' stroke-width='1.5'/%3E%3C/svg%3E"); }
+.cell.unpaid .plate { width: 26px; height: 26px; background: var(--red); display: flex; align-items: center; justify-content: center; }
+.cell.empty { background: var(--sc); color: var(--osv); font: 700 22px var(--g); }
+.cell .ic { width: 20px; height: 20px; }
+
+/* Family plan card (L20) */
+.plan-h { padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 2px solid var(--ink); }
+.plan-h.blue { background: var(--cobalt); color: var(--on-cobalt); }
+.plan-h.k { background: var(--ink); color: var(--on-ink); }
+.plan-h .sub { font-size: 12px; line-height: 16px; }
+.mrow { min-height: 64px; padding: 8px 16px; display: flex; align-items: center; gap: 8px; border-top: 2px solid var(--ink); }
+.mrow .grow { flex: 1; min-width: 0; }
+.mrow.unpaid { background: var(--tc); }
+.st { min-height: 48px; min-width: 88px; padding: 0 12px; border: 2px solid var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 4px; font: 700 13px/16px var(--g); letter-spacing: .5px; box-shadow: 2px 2px 0 var(--ink); }
+.st.paid { background: var(--cobalt); color: var(--on-cobalt); }
+.st.unpaid { background: var(--red); color: var(--on-red); }
+.st.host { background: var(--ink); color: var(--on-ink); box-shadow: none; }
+.st.dis { box-shadow: none; opacity: 1; }
+.edit { min-width: 48px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; font: 700 12px/16px var(--g); letter-spacing: .5px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* Daftar pengaturan */
+.list { background: var(--card); border: 2px solid var(--ink); }
+.li { min-height: 56px; padding: 8px 12px; display: flex; align-items: center; gap: 12px; border-top: 2px solid var(--ink); }
+.li:first-child { border-top: 0; }
+.li .grow { flex: 1; min-width: 0; }
+.chev { font: 700 18px var(--g); }
+
+/* Overlay: scrim, sheet, dialog (barrier default Flutter: hitam 54%) */
+.scrim { position: absolute; inset: 0; background: rgba(17, 17, 17, .54); z-index: 3; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; background: var(--card); border: 2px solid var(--ink); padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 16px; }
+.sheet .handle { width: 40px; height: 6px; background: var(--ink); margin: 0 auto; }
+.sheet .t-head { margin-top: -4px; }
+.dialog { position: absolute; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); z-index: 4; background: var(--card); border: 2px solid var(--ink); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.dialog .btnrow { margin-top: 8px; }
+.kbd { position: absolute; left: 0; right: 0; bottom: 0; height: 0; }
+
+/* Skeleton (SkeletonBlock: datar, tanpa shimmer) */
+.sk { background: var(--sc); display: block; }
+
+/* Penanda refresh Bauhaus */
+.refresh { display: flex; justify-content: center; gap: 6px; padding: 10px 0; border-bottom: 2px solid var(--ink); background: var(--card); }
+.refresh i { width: 12px; height: 12px; border: 2px solid var(--ink); display: block; }
+
+/* Penanda anotasi pada mockup */
+.anno { outline: 3px dashed var(--cobalt); outline-offset: 3px; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 12px; }
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .cell { width: 32px; height: 32px; }
+.legend .cell .plate { width: 18px; height: 18px; }
+.legend .cell .ic { width: 14px; height: 14px; }
+.hidden-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* BauBottomNav (ringkas) */
+.nav { position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: var(--card); border-top: 2px solid var(--ink); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; padding: 0 8px; z-index: 2; }
+.nav span { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 700 12px/16px var(--g); letter-spacing: .5px; padding: 4px 0; }
+.nav span.on { background: var(--yellow); border: 2px solid var(--ink); }
+.nav .fab { width: 48px; height: 48px; margin: -20px auto 0; background: var(--red); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); display: flex; align-items: center; justify-content: center; }
+.nav .dot { width: 20px; height: 20px; border: 2px solid var(--ink); }
+</style>
+</head>
+<body>
+<svg class="hidden-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <!-- Geometri sama dengan BauIconKind (mobile/lib/ui/icons/bau_icons.dart), grid 24 -->
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 13L10 19L20 6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="miter"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="3.4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3L22 21H2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/><path d="M12 9V15" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="18" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4V20M4 12H20" stroke="currentColor" stroke-width="3"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 32 32"><rect x="1" y="1" width="14" height="14" fill="#1D4ED8" stroke="#111111" stroke-width="2"/><circle cx="24" cy="8" r="7" fill="#E63946" stroke="#111111" stroke-width="2"/><polygon points="1,31 16,17 31,31" fill="#F4D356" stroke="#111111" stroke-width="2"/></symbol>
+</svg>
+
+
+<section class="doc" aria-label="Catatan desain">
+  <h1>L21 + L22 · Family Plan: form plan & slot</h1>
+  <p>Spec <code>004-family-plan</code> (FAM-001, 002, 004, 005, 006, 007, 025). Endpoint: <code>createFamilyPlan</code>, <code>updateFamilyPlan</code>, <code>deleteFamilyPlan</code>, <code>listSubscriptions</code>, <code>addFamilyPlanMember</code>, <code>renameFamilyPlanMember</code>, <code>removeFamilyPlanMember</code>. Data contoh mengikuti mockup <code>family-plan.html</code> dan <code>radar.html</code>.</p>
+  <h2>Komponen yang dipakai</h2>
+  <p><code>BauAppBar</code> (judul + kembali), <code>BauTextField</code> (text, money), <code>BauStepper</code> (2–10), <code>BauButton</code> (primary, danger, neutral, loading), <code>BauSheet</code>, <code>showBauDialog</code> (destructive), <code>BauBanner</code>, <code>showBauToast</code>, <code>SlotGrid</code>, <code>StatusToggle</code>, <code>AccentShape</code>, <code>BauAvatar</code>. Tidak ada widget baru, kecuali baris pilihan langganan (komposisi radio persegi di dalam sheet) dan penanda arsir pada <code>SlotGrid</code>.</p>
+  <h2>Pintu masuk</h2>
+  <ul>
+    <li>Tombol <b>+</b> merah di layar Family Plan membuka <b>Buat plan</b> (004 design: "Buat plan baru").</li>
+    <li>Tautan <b>UBAH</b> di header kartu plan membuka <b>Ubah plan</b>; hapus plan ada di bagian bawah form ubah.</li>
+    <li><b>+ Isi Slot</b> (baris "N slot kosong") membuka sheet Isi slot. Baris ini tidak tampil bila plan penuh.</li>
+    <li>Tautan <b>UBAH</b> di baris anggota non-host membuka sheet Ubah slot (ganti nama, kosongkan). Baris host tidak punya tautan ini.</li>
+  </ul>
+  <h2>Keputusan desain</h2>
+  <ul>
+    <li><b>D-11, penanda non-warna SlotGrid:</b> sel BELUM = merah + <b>arsir diagonal ink</b> (garis 1,5 px tiap 8 px, 45°) + ikon silang di atas pelat merah polos 26 px supaya ikon tetap terbaca. LUNAS = kobalt polos + centang. Kosong = abu netral + strip "-". Jadi status terbaca lewat warna, tekstur, dan ikon. Arsir yang sama dipakai di grid lebar penuh pada mockup L20.</li>
+    <li>Pilih langganan memakai sheet berisi daftar radio persegi. Mengetuk baris langsung memilih dan menutup sheet (tanpa tombol konfirmasi). Langganan yang sudah tertaut ke plan lain (<code>family_plan_id</code> terisi dan bukan plan ini) tampil nonaktif dengan badge <code>SUDAH TERTAUT</code>, untuk mencegah 409 sejak awal. Langganan diarsipkan tidak muncul karena <code>listSubscriptions</code> hanya memuat yang aktif.</li>
+    <li>Saat tertaut, field harga nonaktif dan menampilkan <code>monthly_equivalent</code> langganan (FAM-002). Harga diubah dari Radar (FAM-003).</li>
+    <li>Error 409/422 ditampilkan di field terkait (ikon + teks), plus banner ringkasan untuk 422. Fokus pindah ke field error pertama (pola Form, mobile-plan §4.3).</li>
+    <li>Isi slot tidak memilih nomor slot: server mengisi nomor terkecil yang kosong (FAM-004). Sheet hanya menyebut nomor itu sebagai info.</li>
+    <li>Tidak ada pratinjau iuran di form, karena tidak diminta spec. Iuran tampil di kartu plan setelah disimpan (FAM-012).</li>
+  </ul>
+  <h2>Pemetaan error</h2>
+  <table>
+    <tr><th>Kode</th><th>Tampilan</th></tr>
+    <tr><td><code>422</code> <code>fields.name / price / total_slots</code></td><td>Banner "Periksa kembali isian Anda." + pesan per field</td></tr>
+    <tr><td><code>422</code> <code>fields.subscription_id</code></td><td>Pesan server di bawah pemilih langganan (diarsipkan / ekuivalen di luar Rp 1.000–Rp 10.000.000)</td></tr>
+    <tr><td><code>404</code> saat menautkan</td><td>Di bawah pemilih: "Langganan ini tidak ditemukan. Mungkin sudah dihapus." + daftar dimuat ulang</td></tr>
+    <tr><td><code>409 SUBSCRIPTION_ALREADY_LINKED</code></td><td>Di bawah pemilih (L21-6)</td></tr>
+    <tr><td><code>409 SLOTS_IN_USE</code></td><td>Di bawah stepper (L21-9)</td></tr>
+    <tr><td><code>404</code> plan</td><td>State tidak ditemukan (L21-12, pola L25)</td></tr>
+    <tr><td><code>409 PLAN_FULL</code></td><td>Banner di sheet Isi slot (L22-3)</td></tr>
+    <tr><td><code>409 HOST_SLOT</code></td><td>Toast error (L22-6); UI tidak menyediakan aksi ini</td></tr>
+  </table>
+  <span class="q">[NEEDS CLARIFICATION: saat plan ditautkan ke langganan, apakah nama plan otomatis diisi nama langganan bila masih kosong? Spec hanya menyebut harga. Desain ini tidak mengisi nama otomatis.]</span>
+  <span class="q">[NEEDS CLARIFICATION: apakah form boleh menampilkan pratinjau "Rp x / org" sebelum disimpan? Bila ya, klien harus menghitung ulang rumus FAM-010 (duplikasi logika domain). Desain ini tidak menampilkannya.]</span>
+</section>
+
+<h2 class="section-h">L21 · Form plan</h2>
+<div class="board">
+
+  <!-- L21-0 -->
+  <div class="shot">
+    <div class="tag"><b>L21-0</b> · Konteks L20 · belum ada plan (empty)</div>
+    <div class="phone">
+      <div class="appbar"><button class="back" aria-label="Kembali">&lt;</button><h1 class="title">Family Plan</h1><span class="badge y">DES 2026</span></div>
+      <div class="content" style="align-items:center;text-align:center;padding:96px 24px 24px">
+        <div style="display:flex;gap:8px" aria-hidden="true"><span class="blue" style="width:32px;height:32px"></span><span class="red" style="width:32px;height:32px;border-radius:50%"></span><svg width="32" height="32"><polygon points="16,0 32,32 0,32" fill="#F4D356"/></svg></div>
+        <h2 class="t-head">Belum ada family plan</h2>
+        <p>Catat siapa saja yang patungan dan siapa yang sudah lunas bulan ini.</p>
+        <button class="btn primary auto" style="min-width:180px">+ Buat plan</button>
+      </div>
+      <nav class="nav"><span><i class="dot"></i>HOME</span><span><i class="dot"></i>GOALS</span><span><i class="fab"><svg class="ic"><use href="#i-plus"/></svg></i></span><span class="on"><i class="dot" style="border-radius:50%"></i>RADAR</span><span><i class="dot"></i>CO-SAVE</span></nav>
+    </div>
+    <div class="note"><b>HOME-033 pola empty, D-11.</b> <code>EmptyState</code> apa adanya (ilustrasi persegi, lingkaran, segitiga) dengan copy "Empty Family Plan" dari mobile-plan §4.3. "+ Buat plan" dan tombol + merah sama-sama membuka L21-1.</div>
+  </div>
+
+  <!-- L21-1 -->
+  <div class="shot">
+    <div class="tag"><b>L21-1</b> · Buat plan · kosong (default)</div>
+    <div class="phone">
+      <div class="appbar"><button class="back" aria-label="Kembali">&lt;</button><h1 class="title">Buat plan</h1></div>
+      <div class="content">
+        <div class="field">
+          <label class="lbl">Nama plan</label>
+          <div class="box focus"><span class="ph">Mis. Spotify Family</span></div>
+          <div class="help">1–40 karakter.</div>
+        </div>
+        <div class="field">
+          <span class="lbl">Tautkan ke langganan Radar (opsional)</span>
+          <button class="box" aria-label="Pilih langganan, saat ini tidak ditautkan"><span class="grow" style="flex:1;font-weight:500">Tidak ditautkan</span><span class="badge n">Pilih</span></button>
+          <div class="help">Bila ditautkan, harga mengikuti nominal bulanan langganan itu.</div>
+        </div>
+        <div class="field">
+          <label class="lbl">Harga / bulan</label>
+          <div class="box"><span>Rp</span><span class="ph">0</span></div>
+          <div class="help">Rp 1.000 – Rp 10.000.000. Biaya slot kosong ditanggung host.</div>
+        </div>
+        <div class="field">
+          <span class="lbl">Jumlah slot</span>
+          <div class="stepper" role="group" aria-label="Jumlah slot">
+            <span class="stbtn dis" aria-label="Kurangi" aria-disabled="true"><span class="minus"></span></span>
+            <span class="stval" aria-label="Jumlah 2">2</span>
+            <span class="stbtn" aria-label="Tambah"><svg class="ic"><use href="#i-plus"/></svg></span>
+          </div>
+          <div class="help">2–10 slot, termasuk slot 1 untuk Anda sebagai host.</div>
+        </div>
+        <button class="btn primary">Simpan plan</button>
+      </div>
+    </div>
+    <div class="note"><b>FAM-001.</b> Stepper mulai di 2 (tombol kurang nonaktif di batas). Tombol simpan selalu aktif; validasi klien saat simpan dan saat field ditinggalkan. Toast sukses: "Plan {nama} dibuat."</div>
+  </div>
+
+  <!-- L21-2 -->
+  <div class="shot">
+    <div class="tag"><b>L21-2</b> · Sheet pilih langganan</div>
+    <div class="phone">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Buat plan</h1></div>
+      <div class="content">
+        <div class="field"><span class="lbl">Nama plan</span><div class="box">Google One Keluarga</div></div>
+      </div>
+      <div class="scrim"></div>
+      <div class="sheet" role="dialog" aria-label="Pilih langganan">
+        <div class="handle"></div>
+        <h2 class="t-head">Pilih langganan</h2>
+        <p class="muted t-sm">Harga plan mengikuti nominal bulanan langganan yang dipilih.</p>
+        <div class="list" role="radiogroup">
+          <div class="opt sel" role="radio" aria-checked="true"><span class="radio on"></span><div class="grow"><div class="t-title">Tidak ditautkan</div><div class="t-sm muted">Isi harga manual</div></div></div>
+          <div class="opt" role="radio" aria-checked="false"><span class="radio"></span><span class="shape yellow"></span><div class="grow"><div class="t-title">Google One</div><div class="t-sm muted">Rp 43.000 / bln</div></div></div>
+          <div class="opt" role="radio" aria-checked="false"><span class="radio"></span><span class="shape circle black"></span><div class="grow"><div class="t-title">iCloud+ 50GB</div><div class="t-sm muted">Rp 25.000 / bln</div></div></div>
+          <div class="opt off" role="radio" aria-checked="false" aria-disabled="true"><span class="radio"></span><span class="shape circle blue"></span><div class="grow"><div class="t-title">Spotify Family</div><div class="t-sm">Rp 86.900 / bln · plan Spotify Family</div></div><span class="badge k">Sudah tertaut</span></div>
+          <div class="opt off" role="radio" aria-checked="false" aria-disabled="true"><span class="radio"></span><span class="shape red"></span><div class="grow"><div class="t-title">Netflix</div><div class="t-sm">Rp 186.000 / bln · plan Netflix Premium</div></div><span class="badge k">Sudah tertaut</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><b>FAM-002.</b> Sumber: <code>listSubscriptions</code> (cache Radar). Nominal = <code>monthly_equivalent</code>; langganan tahunan menulis "Rp 25.000 / bln · Rp 300.000 / thn". Baris nonaktif tetap dibacakan TalkBack: "Spotify Family, sudah tertaut ke plan Spotify Family, tidak bisa dipilih". Saat mengubah plan, langganan yang tertaut ke plan ini tetap bisa dipilih.</div>
+  </div>
+
+  <!-- L21-3 -->
+  <div class="shot">
+    <div class="tag"><b>L21-3</b> · Sheet pilih langganan · Radar kosong</div>
+    <div class="phone short" style="min-height:420px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Buat plan</h1></div>
+      <div class="scrim"></div>
+      <div class="sheet" role="dialog" aria-label="Pilih langganan">
+        <div class="handle"></div>
+        <h2 class="t-head">Pilih langganan</h2>
+        <div class="list" role="radiogroup">
+          <div class="opt sel" role="radio" aria-checked="true"><span class="radio on"></span><div class="grow"><div class="t-title">Tidak ditautkan</div><div class="t-sm muted">Isi harga manual</div></div></div>
+        </div>
+        <div class="banner info"><svg class="ic"><use href="#i-warn"/></svg><span class="grow">Belum ada langganan aktif di Radar. Isi harga manual, atau catat langganannya dulu di Radar.</span></div>
+      </div>
+    </div>
+    <div class="note">Tidak ada tombol pintas ke Radar dari sheet ini supaya form yang sedang diisi tidak hilang. Juga dipakai bila <code>listSubscriptions</code> gagal dimuat, dengan banner error "Daftar langganan belum bisa dimuat. Isi harga manual atau coba lagi." + tautan "Coba lagi".</div>
+  </div>
+
+  <!-- L21-4 -->
+  <div class="shot">
+    <div class="tag"><b>L21-4</b> · Buat plan · tertaut ke Radar</div>
+    <div class="phone">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Buat plan</h1></div>
+      <div class="content">
+        <div class="field"><span class="lbl">Nama plan</span><div class="box">Google One Keluarga</div><div class="help">1–40 karakter.</div></div>
+        <div class="field">
+          <span class="lbl">Tautkan ke langganan Radar (opsional)</span>
+          <button class="box" aria-label="Langganan tertaut: Google One. Ketuk untuk ubah"><span class="shape yellow"></span><span style="flex:1">Google One</span><span class="badge n">Ubah</span></button>
+          <div class="help">Bila ditautkan, harga mengikuti nominal bulanan langganan itu.</div>
+        </div>
+        <div class="field">
+          <span class="lbl">Harga / bulan</span>
+          <div class="box dis" aria-disabled="true"><span>Rp</span><span>43.000</span></div>
+          <div class="help">Mengikuti Google One di Radar. Ubah nominalnya dari Radar.</div>
+        </div>
+        <div class="field">
+          <span class="lbl">Jumlah slot</span>
+          <div class="stepper"><span class="stbtn"><span class="minus"></span></span><span class="stval">6</span><span class="stbtn"><svg class="ic"><use href="#i-plus"/></svg></span></div>
+          <div class="help">2–10 slot, termasuk slot 1 untuk Anda sebagai host.</div>
+        </div>
+        <button class="btn primary">Simpan plan</button>
+      </div>
+    </div>
+    <div class="note"><b>FAM-002, FAM-003.</b> Field harga nonaktif (<code>BauTextField enabled:false</code>), nilai dari <code>monthly_equivalent</code>. Request mengirim <code>subscription_id</code>; <code>price</code> tidak dikirim. Memilih "Tidak ditautkan" lagi mengaktifkan field harga dengan nilai terakhir.</div>
+  </div>
+
+  <!-- L21-5 -->
+  <div class="shot">
+    <div class="tag"><b>L21-5</b> · Validasi 422</div>
+    <div class="phone">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Buat plan</h1></div>
+      <div class="content">
+        <div class="banner error" role="alert"><svg class="ic"><use href="#i-warn"/></svg><span class="grow">Periksa kembali isian Anda.</span></div>
+        <div class="field">
+          <span class="lbl">Nama plan</span>
+          <div class="box err focus" style="border-color:var(--err)"><span class="ph"> </span></div>
+          <div class="help err"><svg class="ic"><use href="#i-warn"/></svg>Nama plan wajib diisi, 1–40 karakter.</div>
+        </div>
+        <div class="field">
+          <span class="lbl">Tautkan ke langganan Radar (opsional)</span>
+          <div class="box"><span style="flex:1;font-weight:500">Tidak ditautkan</span><span class="badge n">Pilih</span></div>
+        </div>
+        <div class="field">
+          <span class="lbl">Harga / bulan</span>
+          <div class="box err"><span>Rp</span><span>500</span></div>
+          <div class="help err"><svg class="ic"><use href="#i-warn"/></svg>Harga minimal Rp 1.000 dan maksimal Rp 10.000.000.</div>
+        </div>
+        <div class="field">
+          <span class="lbl">Jumlah slot</span>
+          <div class="stepper"><span class="stbtn"><span class="minus"></span></span><span class="stval">5</span><span class="stbtn"><svg class="ic"><use href="#i-plus"/></svg></span></div>
+        </div>
+        <button class="btn primary">Simpan plan</button>
+      </div>
+    </div>
+    <div class="note">Pesan per field memakai teks <code>fields</code> dari server bila ada; teks di atas adalah cadangan klien. Error = border <code>error #BB152C</code> + ikon segitiga + teks (tidak hanya warna). Fokus ke field error pertama; banner dibacakan sebagai live region.</div>
+  </div>
+
+  <!-- L21-6 -->
+  <div class="shot">
+    <div class="tag"><b>L21-6</b> · 409 SUBSCRIPTION_ALREADY_LINKED</div>
+    <div class="phone short" style="min-height:520px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Buat plan</h1></div>
+      <div class="content">
+        <div class="field"><span class="lbl">Nama plan</span><div class="box">Google One Keluarga</div></div>
+        <div class="field">
+          <span class="lbl">Tautkan ke langganan Radar (opsional)</span>
+          <button class="box err"><span class="shape yellow"></span><span style="flex:1">Google One</span><span class="badge n">Ubah</span></button>
+          <div class="help err" role="alert"><svg class="ic"><use href="#i-warn"/></svg>Langganan ini sudah tertaut ke plan lain. Pilih langganan lain, atau pilih "Tidak ditautkan" dan isi harga manual.</div>
+        </div>
+        <div class="field"><span class="lbl">Harga / bulan</span><div class="box dis"><span>Rp</span><span>43.000</span></div></div>
+        <button class="btn primary">Simpan plan</button>
+      </div>
+    </div>
+    <div class="note">Terjadi bila data Radar di cache basi (langganan baru saja ditautkan di perangkat lain). Setelah 409, <code>subscriptionsProvider</code> di-refresh sehingga baris itu menjadi <code>SUDAH TERTAUT</code> di sheet. 422 pada <code>subscription_id</code> (langganan diarsipkan atau ekuivalen di luar rentang) memakai posisi dan gaya yang sama dengan pesan server.</div>
+  </div>
+
+  <!-- L21-7 -->
+  <div class="shot">
+    <div class="tag"><b>L21-7</b> · Menyimpan</div>
+    <div class="phone short" style="min-height:420px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Buat plan</h1></div>
+      <div class="content">
+        <div class="field"><span class="lbl">Nama plan</span><div class="box">YouTube Premium</div></div>
+        <div class="field"><span class="lbl">Harga / bulan</span><div class="box"><span>Rp</span><span>149.000</span></div></div>
+        <div class="field"><span class="lbl">Jumlah slot</span><div class="stepper"><span class="stbtn"><span class="minus"></span></span><span class="stval">5</span><span class="stbtn"><svg class="ic"><use href="#i-plus"/></svg></span></div></div>
+        <button class="btn primary" aria-busy="true" aria-label="Menyimpan"><span class="dots"><i></i><i></i><i></i></span></button>
+      </div>
+    </div>
+    <div class="note"><code>BauButton loading</code>: tiga kotak, tidak bisa ditekan dua kali. Field tetap terlihat. Bila offline: toast error "Tidak ada koneksi. Perubahan belum tersimpan. Coba lagi setelah tersambung." dan isian tidak hilang.</div>
+  </div>
+
+  <!-- L21-8 -->
+  <div class="shot">
+    <div class="tag"><b>L21-8</b> · Ubah plan + bagian hapus</div>
+    <div class="phone">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Ubah plan</h1></div>
+      <div class="content">
+        <div class="field"><span class="lbl">Nama plan</span><div class="box">Spotify Family</div><div class="help">1–40 karakter.</div></div>
+        <div class="field">
+          <span class="lbl">Tautkan ke langganan Radar (opsional)</span>
+          <button class="box"><span class="shape circle blue"></span><span style="flex:1">Spotify Family</span><span class="badge n">Ubah</span></button>
+        </div>
+        <div class="field"><span class="lbl">Harga / bulan</span><div class="box dis"><span>Rp</span><span>86.900</span></div><div class="help">Mengikuti Spotify Family di Radar. Ubah nominalnya dari Radar.</div></div>
+        <div class="field">
+          <span class="lbl">Jumlah slot</span>
+          <div class="stepper"><span class="stbtn"><span class="minus"></span></span><span class="stval">6</span><span class="stbtn"><svg class="ic"><use href="#i-plus"/></svg></span></div>
+          <div class="help">5 slot terisi. Untuk mengurangi slot, kosongkan dulu slot bernomor besar.</div>
+        </div>
+        <button class="btn primary">Simpan perubahan</button>
+        <div class="card" style="margin-top:8px">
+          <h2 class="lbl-lg" style="margin-bottom:4px">Hapus plan</h2>
+          <p class="t-sm" style="margin-bottom:12px">Semua slot dan status bayar plan ini ikut terhapus. Langganan Spotify Family di Radar tetap ada.</p>
+          <button class="btn danger">Hapus plan</button>
+        </div>
+      </div>
+    </div>
+    <div class="note"><b>FAM-002, FAM-005, FAM-007.</b> Request <code>updateFamilyPlan</code> hanya mengirim field yang berubah. Melepas tautan = pilih "Tidak ditautkan" (kirim <code>subscription_id: null</code> + <code>price</code>). Toast sukses: "Perubahan plan tersimpan."</div>
+  </div>
+
+  <!-- L21-9 -->
+  <div class="shot">
+    <div class="tag"><b>L21-9</b> · 409 SLOTS_IN_USE</div>
+    <div class="phone short" style="min-height:440px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Ubah plan</h1></div>
+      <div class="content">
+        <div class="field"><span class="lbl">Nama plan</span><div class="box">Spotify Family</div></div>
+        <div class="field">
+          <span class="lbl">Jumlah slot</span>
+          <div class="stepper"><span class="stbtn"><span class="minus"></span></span><span class="stval err">4</span><span class="stbtn"><svg class="ic"><use href="#i-plus"/></svg></span></div>
+          <div class="help err" role="alert"><svg class="ic"><use href="#i-warn"/></svg>Slot 5 masih terisi (Siti). Kosongkan slot itu dulu di Family Plan, lalu kurangi jumlah slot.</div>
+        </div>
+        <button class="btn primary">Simpan perubahan</button>
+      </div>
+    </div>
+    <div class="note"><b>FAM-005.</b> Nama dan nomor slot diambil dari data plan yang sedang dibuka (anggota dengan <code>slot_no</code> &gt; jumlah baru). Bila tidak bisa ditentukan, tampilkan <code>message</code> server. Stepper tidak dikunci di sisi klien; server tetap penentu.</div>
+  </div>
+
+  <!-- L21-10 -->
+  <div class="shot">
+    <div class="tag"><b>L21-10</b> · Konfirmasi hapus plan</div>
+    <div class="phone short" style="min-height:520px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Ubah plan</h1></div>
+      <div class="content"><div class="field"><span class="lbl">Nama plan</span><div class="box">Spotify Family</div></div></div>
+      <div class="scrim"></div>
+      <div class="dialog" role="alertdialog" aria-labelledby="dlg1">
+        <h2 class="t-head" id="dlg1">Hapus plan Spotify Family?</h2>
+        <p>Semua slot anggota dan status LUNAS/BELUM plan ini ikut terhapus. Langganan Spotify Family di Radar tetap ada. Tindakan ini tidak bisa dibatalkan.</p>
+        <div class="btnrow"><button class="btn neutral">Batal</button><button class="btn danger">Hapus plan</button></div>
+      </div>
+    </div>
+    <div class="note"><code>showBauDialog(kind: destructive)</code>. Setelah sukses (<code>204</code>): kembali ke Family Plan + toast "Plan Spotify Family dihapus." (L21-11).</div>
+  </div>
+
+  <!-- L21-11 -->
+  <div class="shot">
+    <div class="tag"><b>L21-11</b> · Sukses hapus plan</div>
+    <div class="phone short" style="min-height:460px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Family Plan</h1><span class="badge y">DES 2026</span></div>
+      <div class="content">
+        <article class="card flush elev">
+          <header class="plan-h k"><div><h2 class="t-title up">Netflix Premium</h2><p class="sub" style="color:var(--yellow)">Rp 186.000 / bln → Rp 46.500 / org</p></div><span class="badge b" style="border-color:var(--on-cobalt)">4/4 SLOTS</span></header>
+          <div style="padding:8px" class="slotgrid">
+            <span class="cell paid"><svg class="ic"><use href="#i-check"/></svg></span><span class="cell paid"><svg class="ic"><use href="#i-check"/></svg></span><span class="cell unpaid"><span class="plate"><svg class="ic"><use href="#i-cross"/></svg></span></span><span class="cell paid"><svg class="ic"><use href="#i-check"/></svg></span>
+          </div>
+        </article>
+      </div>
+      <div class="toast"><div class="banner success" role="status"><svg class="ic"><use href="#i-check"/></svg><span class="grow">Plan Spotify Family dihapus.</span></div></div>
+    </div>
+    <div class="note">Bila plan terakhir dihapus, layar menampilkan empty state L20 ("Belum ada family plan…" + "+ Buat plan").</div>
+  </div>
+
+  <!-- L21-12 -->
+  <div class="shot">
+    <div class="tag"><b>L21-12</b> · 404 plan tidak ditemukan</div>
+    <div class="phone short" style="min-height:520px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Ubah plan</h1></div>
+      <div class="content" style="align-items:center;text-align:center;padding-top:48px">
+        <span style="width:64px;height:64px;border:2px solid var(--ink);background:var(--yellow);display:flex;align-items:center;justify-content:center;box-shadow:4px 4px 0 var(--ink)"><svg class="ic32" style="width:32px;height:32px"><use href="#i-warn"/></svg></span>
+        <h2 class="t-head">Tidak ditemukan</h2>
+        <p>Data ini tidak ditemukan. Mungkin sudah dihapus atau Anda bukan anggotanya.</p>
+        <button class="btn neutral auto" style="min-width:160px">Kembali</button>
+      </div>
+    </div>
+    <div class="note">Pola L25-6. Muncul bila plan dihapus dari perangkat lain saat form terbuka (GET/PATCH/DELETE → 404). "Kembali" ke Family Plan dan daftar di-refresh.</div>
+  </div>
+</div>
+
+<h2 class="section-h">L22 · Isi, ubah, kosongkan slot</h2>
+<div class="board">
+
+  <!-- L22-0 -->
+  <div class="shot">
+    <div class="tag"><b>L22-0</b> · Konteks L20 · penanda SlotGrid (D-11)</div>
+    <div class="phone">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Family Plan</h1><span class="badge y">DES 2026</span></div>
+      <div class="content">
+        <article class="card flush elev" aria-label="Spotify Family 5 dari 6 slot">
+          <header class="plan-h blue">
+            <div><h2 class="t-title up">Spotify Family</h2><p class="sub">Rp 86.900 / bln → Rp 14.500 / org</p></div>
+            <div style="display:flex;align-items:center;gap:4px"><span class="badge y">5/6 SLOTS</span><button class="edit" style="color:var(--on-cobalt)" aria-label="Ubah plan Spotify Family">UBAH</button></div>
+          </header>
+          <div class="slotgrid anno" style="padding:8px" aria-label="Slot">
+            <span class="cell paid" aria-label="Raka, LUNAS"><svg class="ic"><use href="#i-check"/></svg></span>
+            <span class="cell unpaid" aria-label="Bagas Pratama, BELUM"><span class="plate"><svg class="ic"><use href="#i-cross"/></svg></span></span>
+            <span class="cell unpaid" aria-label="Dewi, BELUM"><span class="plate"><svg class="ic"><use href="#i-cross"/></svg></span></span>
+            <span class="cell paid" aria-label="Nadia, LUNAS"><svg class="ic"><use href="#i-check"/></svg></span>
+            <span class="cell paid" aria-label="Siti, LUNAS"><svg class="ic"><use href="#i-check"/></svg></span>
+            <span class="cell empty" aria-label="Slot 6 kosong">-</span>
+          </div>
+          <div class="mrow"><span class="av c blue">R</span><div class="grow"><div class="t-title">Raka (Host)</div><div class="t-sm muted">Rp 28.900</div></div><span class="st host" aria-label="Host, selalu lunas">HOST</span></div>
+          <div class="mrow unpaid"><span class="av yellow">B</span><div class="grow"><div class="t-title">Bagas Pratama</div><div class="t-sm muted">Rp 14.500</div></div><button class="edit" aria-label="Ubah slot Bagas Pratama">UBAH</button><button class="st unpaid"><svg class="ic16"><use href="#i-cross"/></svg>BELUM</button></div>
+          <div class="mrow unpaid"><span class="av c red">D</span><div class="grow"><div class="t-title">Dewi</div><div class="t-sm muted">Rp 14.500</div></div><button class="edit anno" aria-label="Ubah slot Dewi">UBAH</button><button class="st unpaid"><svg class="ic16"><use href="#i-cross"/></svg>BELUM</button></div>
+          <div class="mrow"><span class="av red">N</span><div class="grow"><div class="t-title">Nadia</div><div class="t-sm muted">Rp 14.500</div></div><button class="edit" aria-label="Ubah slot Nadia">UBAH</button><button class="st paid"><svg class="ic16"><use href="#i-check"/></svg>LUNAS</button></div>
+          <div class="mrow"><span class="av c black">S</span><div class="grow"><div class="t-title">Siti</div><div class="t-sm muted">Rp 14.500</div></div><button class="edit" aria-label="Ubah slot Siti">UBAH</button><button class="st paid"><svg class="ic16"><use href="#i-check"/></svg>LUNAS</button></div>
+          <div class="mrow"><span class="grow muted">1 slot kosong</span><button class="chip anno">+ Isi Slot</button></div>
+        </article>
+        <div class="card">
+          <p class="lbl" style="margin-bottom:8px">Penanda slot (tanpa bergantung warna)</p>
+          <div class="legend">
+            <span><span class="cell paid"><svg class="ic"><use href="#i-check"/></svg></span>LUNAS: polos + centang</span>
+            <span><span class="cell unpaid"><span class="plate"><svg class="ic"><use href="#i-cross"/></svg></span></span>BELUM: arsir diagonal + silang</span>
+            <span><span class="cell empty" style="font-size:16px">-</span>Kosong: strip</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><b>FAM-025, D-11.</b> Garis putus biru = elemen baru dibanding mockup L20: arsir sel BELUM, tautan <b>UBAH</b> (48×48 dp) di header dan baris non-host, dan chip <b>+ Isi Slot</b> 48 dp. Host: <code>Rp 28.900</code> = <code>host_net_cost</code>. Iuran per baris = <code>share_per_slot</code>. Data mockup tetap; hanya penanda yang ditambah.</div>
+  </div>
+
+  <!-- L22-1 -->
+  <div class="shot">
+    <div class="tag"><b>L22-1</b> · Sheet isi slot</div>
+    <div class="phone">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Family Plan</h1></div>
+      <div class="scrim"></div>
+      <div class="sheet" role="dialog" aria-label="Isi slot">
+        <div class="handle"></div>
+        <h2 class="t-head">Isi slot</h2>
+        <p class="t-sm muted">Spotify Family · masuk ke slot kosong pertama (slot 6) · iuran Rp 14.500 / bln</p>
+        <div class="field">
+          <label class="lbl">Nama anggota</label>
+          <div class="box focus">Rina</div>
+          <div class="help">Cukup nama panggilan, 1–24 karakter. Anggota tidak perlu punya akun Stashly.</div>
+        </div>
+        <button class="btn primary">Simpan</button>
+      </div>
+    </div>
+    <div class="note"><b>FAM-004.</b> <code>addFamilyPlanMember {display_name}</code>. Sheet naik di atas keyboard (<code>viewInsets</code>). Sukses: sheet tertutup, toast "Rina mengisi slot 6.", status awal BELUM (FAM-020).</div>
+  </div>
+
+  <!-- L22-2 -->
+  <div class="shot">
+    <div class="tag"><b>L22-2</b> · Isi/ubah slot · 422 nama</div>
+    <div class="phone short" style="min-height:440px">
+      <div class="scrim"></div>
+      <div class="sheet" role="dialog" aria-label="Isi slot">
+        <div class="handle"></div>
+        <h2 class="t-head">Isi slot</h2>
+        <div class="field">
+          <label class="lbl">Nama anggota</label>
+          <div class="box err focus" style="border-color:var(--err)"></div>
+          <div class="help err" role="alert"><svg class="ic"><use href="#i-warn"/></svg>Nama anggota wajib diisi, 1–24 karakter.</div>
+        </div>
+        <button class="btn primary">Simpan</button>
+      </div>
+    </div>
+    <div class="note">Nama di-trim sebelum dicek. Field memakai <code>maxLength: 24</code> sehingga nama terlalu panjang tidak bisa diketik; error ini terutama untuk nama kosong atau 422 dari server.</div>
+  </div>
+
+  <!-- L22-3 -->
+  <div class="shot">
+    <div class="tag"><b>L22-3</b> · 409 PLAN_FULL</div>
+    <div class="phone short" style="min-height:500px">
+      <div class="scrim"></div>
+      <div class="sheet" role="dialog" aria-label="Isi slot">
+        <div class="handle"></div>
+        <h2 class="t-head">Isi slot</h2>
+        <div class="banner error" role="alert"><svg class="ic"><use href="#i-warn"/></svg><span class="grow">Semua slot sudah terisi. Kosongkan satu slot, atau tambah jumlah slot lewat Ubah plan.</span></div>
+        <div class="field"><label class="lbl">Nama anggota</label><div class="box">Rina</div></div>
+        <div class="btnrow"><button class="btn neutral">Tutup</button><button class="btn primary">Ubah plan</button></div>
+      </div>
+    </div>
+    <div class="note"><b>FAM-005.</b> Biasanya dicegah karena baris "+ Isi Slot" hanya muncul bila ada slot kosong; 409 terjadi bila data basi. Data plan di-refresh saat 409 diterima; nama yang diketik tetap ada.</div>
+  </div>
+
+  <!-- L22-4 -->
+  <div class="shot">
+    <div class="tag"><b>L22-4</b> · Sheet ubah slot (non-host)</div>
+    <div class="phone">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Family Plan</h1></div>
+      <div class="scrim"></div>
+      <div class="sheet" role="dialog" aria-label="Ubah slot 3">
+        <div class="handle"></div>
+        <h2 class="t-head">Ubah slot 3</h2>
+        <p class="t-sm muted">Spotify Family · status bulan ini: BELUM</p>
+        <div class="field">
+          <label class="lbl">Nama anggota</label>
+          <div class="box focus">Dewi</div>
+          <div class="help">1–24 karakter. Status LUNAS/BELUM tidak berubah.</div>
+        </div>
+        <button class="btn primary">Simpan nama</button>
+        <div class="divider"></div>
+        <p class="t-sm">Kosongkan slot bila Dewi sudah tidak ikut patungan.</p>
+        <button class="btn danger">Kosongkan slot</button>
+      </div>
+    </div>
+    <div class="note"><b>FAM-006.</b> <code>renameFamilyPlanMember</code> / <code>removeFamilyPlanMember</code>. Toast: "Nama slot 3 tersimpan." Status di sheet ditulis sebagai teks, bukan hanya warna.</div>
+  </div>
+
+  <!-- L22-5 -->
+  <div class="shot">
+    <div class="tag"><b>L22-5</b> · Konfirmasi kosongkan slot</div>
+    <div class="phone short" style="min-height:520px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Family Plan</h1></div>
+      <div class="scrim"></div>
+      <div class="dialog" role="alertdialog" aria-labelledby="dlg2">
+        <h2 class="t-head" id="dlg2">Kosongkan slot Dewi?</h2>
+        <p>Dewi dihapus dari Spotify Family, termasuk riwayat status LUNAS/BELUM-nya. Slot 3 jadi kosong dan iurannya ditanggung host sampai diisi lagi.</p>
+        <div class="btnrow"><button class="btn neutral">Batal</button><button class="btn danger">Kosongkan slot</button></div>
+      </div>
+    </div>
+    <div class="note"><code>showBauDialog(kind: destructive)</code>. Sukses (<code>204</code>): sheet tertutup, toast "Slot 3 dikosongkan.", sel 3 menjadi strip "-".</div>
+  </div>
+
+  <!-- L22-6 -->
+  <div class="shot">
+    <div class="tag"><b>L22-6</b> · Slot host · HOST_SLOT</div>
+    <div class="phone short" style="min-height:420px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Family Plan</h1></div>
+      <div class="content">
+        <article class="card flush">
+          <div class="mrow" style="border-top:0"><span class="av c blue">R</span><div class="grow"><div class="t-title">Raka (Host)</div><div class="t-sm muted">Rp 28.900 · nama mengikuti profil</div></div><span class="st host">HOST</span></div>
+          <div class="mrow unpaid"><span class="av yellow">B</span><div class="grow"><div class="t-title">Bagas Pratama</div><div class="t-sm muted">Rp 14.500</div></div><button class="edit">UBAH</button><button class="st unpaid"><svg class="ic16"><use href="#i-cross"/></svg>BELUM</button></div>
+        </article>
+      </div>
+      <div class="toast"><div class="banner error" role="alert"><svg class="ic"><use href="#i-warn"/></svg><span class="grow">Slot host tidak bisa dikosongkan.</span></div></div>
+    </div>
+    <div class="note"><b>FAM-001, FAM-006, FAM-022.</b> Baris host tidak punya tautan UBAH maupun toggle; nama host diubah dari Profil (L23) dan ikut berubah otomatis. Toast error hanya cadangan bila server membalas <code>409 HOST_SLOT</code> (pesan server dipakai bila ada).</div>
+  </div>
+
+  <!-- L22-7 -->
+  <div class="shot">
+    <div class="tag"><b>L22-7</b> · Sukses kosongkan · grid diperbarui</div>
+    <div class="phone short" style="min-height:400px">
+      <div class="appbar"><button class="back">&lt;</button><h1 class="title">Family Plan</h1></div>
+      <div class="content">
+        <article class="card flush elev">
+          <header class="plan-h blue"><div><h2 class="t-title up">Spotify Family</h2><p class="sub">Rp 86.900 / bln → Rp 14.500 / org</p></div><span class="badge y">4/6 SLOTS</span></header>
+          <div class="slotgrid" style="padding:8px">
+            <span class="cell paid"><svg class="ic"><use href="#i-check"/></svg></span>
+            <span class="cell unpaid"><span class="plate"><svg class="ic"><use href="#i-cross"/></svg></span></span>
+            <span class="cell empty">-</span>
+            <span class="cell paid"><svg class="ic"><use href="#i-check"/></svg></span>
+            <span class="cell paid"><svg class="ic"><use href="#i-check"/></svg></span>
+            <span class="cell empty">-</span>
+          </div>
+        </article>
+      </div>
+      <div class="toast"><div class="banner success" role="status"><svg class="ic"><use href="#i-check"/></svg><span class="grow">Slot 3 dikosongkan.</span></div></div>
+    </div>
+    <div class="note">Urutan sel mengikuti <code>slot_no</code>; slot kosong di tengah tetap di posisinya. Biaya host naik menjadi <code>host_net_cost</code> baru dari server (tidak dihitung klien).</div>
+  </div>
+</div>
+</body>
+</html>

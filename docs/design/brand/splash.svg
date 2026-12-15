@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img" aria-labelledby="t d">
+  <title id="t">Stashly splash</title>
+  <desc id="d">Kertas krem, logo geometris 96 dp di tengah, wordmark STASHLY geometris di bawahnya, strip tiga warna primer di dasar layar.</desc>
+  <rect width="390" height="844" fill="#F4F1EA"/>
+  <g transform="translate(147 330) scale(3)" stroke="#111111" stroke-width="2" stroke-linejoin="miter"><g transform="translate(1.5 1.5)" fill="#111111">
+    <rect x="1" y="1" width="14" height="14"/><circle cx="24" cy="8" r="7"/><polygon points="1,31 16,17 31,31"/></g>
+    <rect x="1" y="1" width="14" height="14" fill="#1D4ED8"/>
+    <circle cx="24" cy="8" r="7" fill="#E63946"/>
+    <polygon points="1,31 16,17 31,31" fill="#F4D356"/>
+  </g>
+  <path d="M73 458h28v8h-28ZM73 458h8v24h-8ZM73 474h28v8h-28ZM93 474h8v24h-8ZM73 490h28v8h-28ZM109 458h28v8h-28ZM119 458h8v40h-8ZM145 458h8v40h-8ZM165 458h8v40h-8ZM145 458h28v8h-28ZM145 478h28v8h-28ZM181 458h28v8h-28ZM181 458h8v24h-8ZM181 474h28v8h-28ZM201 474h8v24h-8ZM181 490h28v8h-28ZM217 458h8v40h-8ZM237 458h8v40h-8ZM217 474h28v8h-28ZM253 458h8v40h-8ZM253 490h28v8h-28ZM289 458h8v24h-8ZM309 458h8v24h-8ZM289 474h28v8h-28ZM299 474h8v24h-8Z" fill="#111111"/>
+  <g stroke="#111111" stroke-width="2">
+    <rect x="1" y="820" width="129.33" height="23" fill="#1D4ED8"/>
+    <rect x="130.33" y="820" width="129.33" height="23" fill="#E63946"/>
+    <rect x="259.67" y="820" width="129.33" height="23" fill="#F4D356"/>
+  </g>
+</svg>

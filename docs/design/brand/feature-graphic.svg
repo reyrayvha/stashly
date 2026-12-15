@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500" role="img" aria-labelledby="t d">
+  <title id="t">Stashly feature graphic</title>
+  <desc id="d">Komposisi poster Bauhaus: persegi kobalt, lingkaran merah, dan segitiga kuning berbingkai ink dengan bayangan keras di kiri; wordmark STASHLY geometris dan strip empat warna di kanan. Tanpa teks kecil.</desc>
+  <rect width="1024" height="500" fill="#F4F1EA"/>
+  <g stroke="#111111" stroke-width="6" stroke-linejoin="miter">
+    <rect x="72" y="62" width="170" height="170" fill="#111111" transform="translate(12 12)"/>
+    <circle cx="352" cy="148" r="86" fill="#111111" transform="translate(12 12)"/>
+    <polygon points="72,432 252,262 432,432" fill="#111111" transform="translate(12 12)"/>
+    <rect x="72" y="62" width="170" height="170" fill="#1D4ED8"/>
+    <circle cx="352" cy="148" r="86" fill="#E63946"/>
+    <polygon points="72,432 252,262 432,432" fill="#F4D356"/>
+  </g>
+  <rect x="488" y="0" width="6" height="500" fill="#111111"/>
+  <rect x="532" y="175" width="64" height="8" fill="#111111"/>
+  <path d="M532 215h49v14h-49ZM532 215h14v42h-14ZM532 243h49v14h-49ZM567 243h14v42h-14ZM532 271h49v14h-49ZM595 215h49v14h-49ZM612.5 215h14v70h-14ZM658 215h14v70h-14ZM693 215h14v70h-14ZM658 215h49v14h-49ZM658 250h49v14h-49ZM721 215h49v14h-49ZM721 215h14v42h-14ZM721 243h49v14h-49ZM756 243h14v42h-14ZM721 271h49v14h-49ZM784 215h14v70h-14ZM819 215h14v70h-14ZM784 243h49v14h-49ZM847 215h14v70h-14ZM847 271h49v14h-49ZM910 215h14v42h-14ZM945 215h14v42h-14ZM910 243h49v14h-49ZM927.5 243h14v42h-14Z" fill="#111111"/>
+  <g stroke="#111111" stroke-width="4">
+    <rect x="534" y="313" width="104" height="24" fill="#1D4ED8"/>
+    <rect x="638" y="313" width="104" height="24" fill="#E63946"/>
+    <rect x="742" y="313" width="104" height="24" fill="#F4D356"/>
+    <rect x="846" y="313" width="111" height="24" fill="#111111"/>
+  </g>
+</svg>
