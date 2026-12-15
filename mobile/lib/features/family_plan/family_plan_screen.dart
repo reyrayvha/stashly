@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../api/stashly_api.dart';
 import '../../core/failure.dart';
@@ -17,6 +18,7 @@ import '../../ui/slot_grid.dart';
 import '../../ui/status_toggle.dart';
 import '../../ui/tokens.dart';
 import 'family_plan_providers.dart';
+import 'member_sheet.dart';
 
 PayStatus _pay(PaymentStatus s) =>
     s == PaymentStatus.paid ? PayStatus.paid : PayStatus.unpaid;
@@ -55,10 +57,12 @@ class FamilyPlanScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: BauSpace.lg,
           children: switch (plans) {
-            AsyncData(:final value) when value.isEmpty => const [
+            AsyncData(:final value) when value.isEmpty => [
               EmptyState(
                 title: 'Belum ada family plan',
                 message: 'Patungan akun seperti Netflix atau Spotify yang kamu catat muncul di sini.',
+                actionLabel: '+ Buat plan',
+                onAction: () => context.push('/family-plan/new'),
               ),
             ],
             AsyncData(:final value) => [
@@ -71,6 +75,11 @@ class FamilyPlanScreen extends ConsumerWidget {
               ),
               for (var i = 0; i < value.length; i++)
                 _PlanCard(plan: value[i], index: i),
+              BauButton(
+                label: '+ Buat plan',
+                variant: BauButtonVariant.neutral,
+                onPressed: () => context.push('/family-plan/new'),
+              ),
             ],
             AsyncError(:final error) => [
               BauBanner(
@@ -119,6 +128,15 @@ class _PlanCardState extends ConsumerState<_PlanCard> {
     if (failure != null) showBauToast(context, failure.message);
   }
 
+  Future<void> _openSheet({FamilyPlanMember? member}) async {
+    final message = await showMemberSheet(
+      context,
+      plan: widget.plan,
+      member: member,
+    );
+    if (message != null && mounted) showBauToast(context, message);
+  }
+
   @override
   Widget build(BuildContext context) {
     final plan = widget.plan;
@@ -162,9 +180,21 @@ class _PlanCardState extends ConsumerState<_PlanCard> {
                       ],
                     ),
                   ),
-                  BauBadge(
-                    slotsLabel(plan),
-                    tone: full ? BauBadgeTone.cobalt : BauBadgeTone.yellow,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      BauBadge(
+                        slotsLabel(plan),
+                        tone: full ? BauBadgeTone.cobalt : BauBadgeTone.yellow,
+                      ),
+                      _TextLink(
+                        label: 'UBAH',
+                        semantic: 'Ubah plan ${plan.name}',
+                        color: headerFg,
+                        onTap: () =>
+                            context.push('/family-plan/${plan.id}/edit'),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -183,6 +213,7 @@ class _PlanCardState extends ConsumerState<_PlanCard> {
                 share: plan.sharePerSlot,
                 busy: _busy.contains(m.id),
                 onToggle: () => _toggle(m),
+                onEdit: m.isHost ? null : () => _openSheet(member: m),
               ),
               const SizedBox(
                 height: BauShape.border,
@@ -192,11 +223,25 @@ class _PlanCardState extends ConsumerState<_PlanCard> {
             if (!full)
               Padding(
                 padding: const EdgeInsets.all(BauSpace.md),
-                child: Text(
-                  '${plan.totalSlots - plan.filledSlots} slot kosong tersedia',
-                  style: BauText.bodyMd.copyWith(
-                    color: BauColors.onSurfaceVariant,
-                  ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${plan.totalSlots - plan.filledSlots} slot kosong tersedia',
+                        style: BauText.bodyMd.copyWith(
+                          color: BauColors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 128,
+                      child: BauButton(
+                        label: '+ Isi slot',
+                        variant: BauButtonVariant.neutral,
+                        onPressed: _openSheet,
+                      ),
+                    ),
+                  ],
                 ),
               ),
           ],
@@ -219,12 +264,14 @@ class _MemberRow extends StatelessWidget {
     required this.share,
     required this.busy,
     required this.onToggle,
+    required this.onEdit,
   });
 
   final FamilyPlanMember member;
   final int share;
   final bool busy;
   final VoidCallback onToggle;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -238,33 +285,57 @@ class _MemberRow extends StatelessWidget {
       child: Row(
         spacing: BauSpace.sm,
         children: [
-          BauAvatar(
-            name: member.displayName,
-            accent: member.isHost
-                ? AvatarAccent.blue
-                : _accents[(member.slotNo - 1) % 4],
-            shape: member.slotNo.isOdd
-                ? AvatarShape.circle
-                : AvatarShape.square,
-            size: 32,
-          ),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  member.isHost
-                      ? '${member.displayName} (Host)'
-                      : member.displayName,
-                  style: BauText.titleMd,
-                ),
-                Text(
-                  formatRupiah(share),
-                  style: BauText.bodySm.copyWith(
-                    color: BauColors.onSurfaceVariant,
+            child: Semantics(
+              button: onEdit != null,
+              label: onEdit == null ? null : 'Ubah ${member.displayName}',
+              onTap: onEdit,
+              excludeSemantics: onEdit != null,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onEdit,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: BauShape.minTouch,
+                  ),
+                  child: Row(
+                    spacing: BauSpace.sm,
+                    children: [
+                      BauAvatar(
+                        name: member.displayName,
+                        accent: member.isHost
+                            ? AvatarAccent.blue
+                            : _accents[(member.slotNo - 1) % 4],
+                        shape: member.slotNo.isOdd
+                            ? AvatarShape.circle
+                            : AvatarShape.square,
+                        size: 32,
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              member.isHost
+                                  ? '${member.displayName} (Host)'
+                                  : member.displayName,
+                              style: BauText.titleMd,
+                            ),
+                            Text(
+                              onEdit == null
+                                  ? formatRupiah(share)
+                                  : '${formatRupiah(share)} \u00b7 UBAH',
+                              style: BauText.bodySm.copyWith(
+                                color: BauColors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
           ),
           StatusToggle(
@@ -274,6 +345,46 @@ class _MemberRow extends StatelessWidget {
             onPressed: onToggle,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _TextLink extends StatelessWidget {
+  const _TextLink({
+    required this.label,
+    required this.semantic,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String label;
+  final String semantic;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: semantic,
+      onTap: onTap,
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: BauShape.minTouch),
+            alignment: Alignment.centerRight,
+            child: Text(
+              label,
+              style: BauText.labelSm.copyWith(
+                color: color,
+                decoration: TextDecoration.underline,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
