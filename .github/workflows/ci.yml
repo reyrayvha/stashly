@@ -12,6 +12,13 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  spec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setiap acceptance criteria punya test
+        run: python3 scripts/ac-coverage --strict
+
   backend:
     runs-on: ubuntu-latest
     defaults:
