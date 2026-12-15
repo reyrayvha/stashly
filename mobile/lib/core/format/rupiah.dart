@@ -20,3 +20,18 @@ String _group(int n) {
   }
   return out.toString();
 }
+
+/// Nominal ringkas untuk ruang sempit (VLT-024): `850rb`, `1,65jt`, `2,00jt`, `1,25M`. Dibulatkan ke bawah
+/// (tidak pernah melebihi nilai asli). Di bawah seribu ditulis apa adanya; negatif diberi tanda minus.
+String formatCompactRupiah(int amount) {
+  if (amount < 0) return '-${formatCompactRupiah(-amount)}';
+  String scaled(int divisor, String unit) {
+    final hundredths = amount * 100 ~/ divisor;
+    return '${hundredths ~/ 100},${(hundredths % 100).toString().padLeft(2, '0')}$unit';
+  }
+
+  if (amount >= 1000000000) return scaled(1000000000, 'M');
+  if (amount >= 1000000) return scaled(1000000, 'jt');
+  if (amount >= 1000) return '${amount ~/ 1000}rb';
+  return '$amount';
+}
