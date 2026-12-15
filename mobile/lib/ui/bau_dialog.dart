@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show TextCapitalization;
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart'
     show Dialog, RoundedRectangleBorder, showDialog;
@@ -90,6 +91,7 @@ class _BauDialogState extends State<_BauDialog> {
               BauTextField(
                 label: 'Ketik ${widget.typeToConfirm}',
                 controller: _c,
+                capitalization: TextCapitalization.characters,
                 onChanged: (_) => setState(() {}),
               ),
             ],

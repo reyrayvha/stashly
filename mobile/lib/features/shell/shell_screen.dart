@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' show Scaffold;
 
+import '../../core/auth/auth_providers.dart';
 import '../../ui/bau_app_bar.dart';
 import '../../ui/bau_bottom_nav.dart';
 import '../../ui/icons/bau_icons.dart';
@@ -27,7 +28,12 @@ class ShellScreen extends ConsumerWidget {
     return Scaffold(
       body: Column(
         children: [
-          const BauAppBar(),
+          BauAppBar(
+            onProfile: () => context.push('/settings'),
+            profileName:
+                ref.watch(authStateProvider).value?.displayName ??
+                ref.watch(authStateProvider).value?.email,
+          ),
           Expanded(child: shell),
         ],
       ),

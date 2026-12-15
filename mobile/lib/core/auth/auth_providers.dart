@@ -19,6 +19,8 @@ class SessionNotice extends Notifier<String?> {
 
   void expired() => state = 'Sesi berakhir. Silakan masuk lagi.';
 
+  void accountDeleted() => state = 'Akun Anda sudah dihapus.';
+
   void clear() => state = null;
 }
 
