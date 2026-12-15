@@ -25,6 +25,32 @@ ThemeData bauTheme() {
     fontFamily: BauFonts.body,
     splashFactory: NoSplash.splashFactory,
     visualDensity: VisualDensity.standard,
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: BauColors.card,
+      surfaceTintColor: const Color(0x00000000),
+      elevation: 0,
+      shape: const RoundedRectangleBorder(
+        side: BorderSide(color: BauColors.ink, width: BauShape.border),
+      ),
+      headerBackgroundColor: BauColors.cobalt,
+      headerForegroundColor: BauColors.onCobalt,
+      dayShape: const WidgetStatePropertyAll(RoundedRectangleBorder()),
+      yearShape: const WidgetStatePropertyAll(RoundedRectangleBorder()),
+      todayBorder: const BorderSide(
+        color: BauColors.ink,
+        width: BauShape.border,
+      ),
+      cancelButtonStyle: TextButton.styleFrom(
+        foregroundColor: BauColors.ink,
+        shape: const RoundedRectangleBorder(),
+        textStyle: BauText.labelLg,
+      ),
+      confirmButtonStyle: TextButton.styleFrom(
+        foregroundColor: BauColors.cobalt,
+        shape: const RoundedRectangleBorder(),
+        textStyle: BauText.labelLg,
+      ),
+    ),
     dividerTheme: const DividerThemeData(
       color: BauColors.ink,
       thickness: BauShape.border,

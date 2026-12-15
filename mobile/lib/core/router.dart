@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/auth/email_screen.dart';
 import '../features/auth/login_screen.dart';
+import '../features/goals/goal_form_screen.dart';
 import '../features/goals/goals_screen.dart';
 import '../features/shell/shell_screen.dart';
 import '../features/shell/tab_placeholder.dart';
@@ -77,6 +78,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                 EmailScreen(from: state.uri.queryParameters['from']),
           ),
         ],
+      ),
+      GoRoute(path: '/goals/new', builder: (_, _) => const GoalFormScreen()),
+      GoRoute(
+        path: '/goals/:goalId/edit',
+        builder: (_, state) =>
+            GoalFormScreen(goalId: state.pathParameters['goalId']),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => ShellScreen(shell: shell),

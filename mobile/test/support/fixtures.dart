@@ -2,6 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:stashly/api/stashly_api.dart';
+import 'package:stashly/core/http.dart';
+
+import 'fake_adapter.dart';
 
 /// Data acuan dari backend/tests/fixtures/reference.sql (angka uang sama; tanggal tetap supaya deterministik).
 List<Goal> referenceGoals() => [
@@ -22,11 +25,12 @@ Goal goalWith({
   int weekly = 0,
   String accent = 'yellow',
   String shape = 'triangle',
+  String date = '2027-01-01',
 }) => Goal.fromJson({
   'id': 'g-$name',
   'name': name,
   'target_amount': target,
-  'target_date': '2027-01-01',
+  'target_date': date,
   'accent': accent,
   'shape': shape,
   'saved': saved,
@@ -35,3 +39,26 @@ Goal goalWith({
   'days_left': daysLeft,
   'simulation': {'state': state, 'daily': daily, 'weekly': weekly},
 });
+
+/// API palsu: klien generate di atas [FakeAdapter] (urutan respons = urutan request).
+({StashlyApi api, FakeAdapter adapter}) fakeApi(List<Object> responses) {
+  final adapter = FakeAdapter(responses);
+  final dio = buildDio(
+    baseUrl: 'http://x/v1',
+    tokens: _Tokens(),
+    onSessionExpired: () {},
+    adapter: adapter,
+  );
+  return (api: StashlyApi(dio), adapter: adapter);
+}
+
+class _Tokens implements TokenSource {
+  @override
+  Future<String?> idToken({bool forceRefresh = false}) async => 't';
+}
+
+/// JSON mentah target acuan ke-[i] (untuk respons API palsu).
+Map<String, Object?> referenceGoalJson(int i) =>
+    (jsonDecode(File('test/fixtures/reference/goals.json').readAsStringSync())
+            as List<dynamic>)[i]
+        as Map<String, Object?>;
