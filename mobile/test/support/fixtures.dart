@@ -106,3 +106,17 @@ SubscriptionList subList(List<Map<String, Object?>> items, {int? gross}) =>
           items.fold<int>(0, (a, e) => a + (e['monthly_equivalent']! as int)),
       'active_count': items.length,
     });
+
+/// Data acuan Family Plan (mockup family-plan.html): Netflix 4/4 dengan 1 BELUM, Spotify 5/6 dengan 2 BELUM.
+List<FamilyPlan> referenceFamilyPlans() => [
+  for (final e in jsonDecode(
+    File('test/fixtures/reference/family_plans.json').readAsStringSync(),
+  ) as List<Object?>)
+    FamilyPlan.fromJson(e! as Map<String, Object?>),
+];
+
+Map<String, Object?> referencePlanJson(int i) =>
+    (jsonDecode(
+          File('test/fixtures/reference/family_plans.json').readAsStringSync(),
+        ) as List<Object?>)[i]!
+        as Map<String, Object?>;
