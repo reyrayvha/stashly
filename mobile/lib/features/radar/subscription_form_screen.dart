@@ -19,6 +19,7 @@ import '../../ui/bau_form_shell.dart';
 import '../../ui/bau_segmented.dart';
 import '../../ui/bau_switch.dart';
 import '../../ui/bau_text_field.dart';
+import '../../core/push/push_providers.dart';
 import '../../ui/bau_toast.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/skeleton_block.dart';
@@ -240,6 +241,9 @@ class _SubscriptionFormState extends ConsumerState<_SubscriptionForm> {
         }
       }
       if (saved) ref.invalidate(subscriptionsProvider);
+      if (saved && !_editing) {
+        ref.read(notificationPromptProvider.notifier).request();
+      }
       if (!mounted) return;
       if (saved) {
         showBauToast(

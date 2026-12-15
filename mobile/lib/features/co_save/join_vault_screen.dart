@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../api/stashly_api.dart';
 import '../../core/api_providers.dart';
 import '../../core/failure.dart';
+import '../../core/push/push_providers.dart';
 import '../../ui/bau_banner.dart';
 import '../../ui/bau_button.dart';
 import '../../ui/bau_form_shell.dart';
@@ -63,6 +64,7 @@ class _JoinVaultScreenState extends ConsumerState<JoinVaultScreen> {
           .vaults
           .joinVault(body: JoinVaultRequest(inviteCode: code));
       ref.invalidate(vaultsProvider);
+      ref.read(notificationPromptProvider.notifier).request();
       if (!mounted) return;
       showBauToast(context, 'Kamu bergabung ke brankas.');
       context.pushReplacement('/co-save/${v.id}');
