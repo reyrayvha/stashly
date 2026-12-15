@@ -7,6 +7,7 @@ import '../features/auth/login_screen.dart';
 import '../features/goals/goal_detail_screen.dart';
 import '../features/goals/goal_form_screen.dart';
 import '../features/family_plan/family_plan_screen.dart';
+import '../features/family_plan/plan_form_screen.dart';
 import '../features/goals/goals_screen.dart';
 import '../features/radar/radar_screen.dart';
 import '../features/radar/subscription_form_screen.dart';
@@ -103,6 +104,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => SubscriptionFormScreen(
           subscriptionId: state.pathParameters['subscriptionId'],
         ),
+      ),
+      GoRoute(
+        path: '/family-plan/new',
+        builder: (_, _) => const PlanFormScreen(),
+      ),
+      GoRoute(
+        path: '/family-plan/:planId/edit',
+        builder: (_, state) =>
+            PlanFormScreen(planId: state.pathParameters['planId']),
       ),
       GoRoute(
         path: '/family-plan',
