@@ -5,6 +5,7 @@ import '../../core/format/rupiah.dart';
 import '../../ui/accent_shape.dart';
 import '../../ui/bau_avatar.dart';
 import '../../ui/bau_badge.dart';
+import '../../ui/bau_button.dart';
 import '../../ui/bau_card.dart';
 import '../../ui/rupiah_text.dart';
 import '../../ui/segment_bar.dart';
@@ -62,6 +63,7 @@ class GoalCard extends StatelessWidget {
     required this.goal,
     required this.cadence,
     this.onTap,
+    this.onDeposit,
   });
 
   final Goal goal;
@@ -69,6 +71,9 @@ class GoalCard extends StatelessWidget {
 
   /// Ketuk kartu (sementara membuka form ubah; detail target menyusul di T001-13).
   final VoidCallback? onTap;
+
+  /// Tombol + Setor di kartu (GOAL-010). Tanpa tombol bila null (mis. di layar detail).
+  final VoidCallback? onDeposit;
 
   @override
   Widget build(BuildContext context) {
@@ -131,9 +136,21 @@ class GoalCard extends StatelessWidget {
                 ],
               ),
               SegmentBar(percent: percent, accent: accentColor),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: BauBadge(pill.text, tone: pill.tone),
+              Row(
+                spacing: BauSpace.md,
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: BauBadge(pill.text, tone: pill.tone),
+                    ),
+                  ),
+                  if (onDeposit != null)
+                    SizedBox(
+                      width: 112,
+                      child: BauButton(label: '+ Setor', onPressed: onDeposit),
+                    ),
+                ],
               ),
             ],
           ),

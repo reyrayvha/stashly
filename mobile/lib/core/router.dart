@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/auth/email_screen.dart';
 import '../features/auth/login_screen.dart';
+import '../features/goals/goal_detail_screen.dart';
 import '../features/goals/goal_form_screen.dart';
 import '../features/goals/goals_screen.dart';
 import '../features/shell/shell_screen.dart';
@@ -80,6 +81,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: '/goals/new', builder: (_, _) => const GoalFormScreen()),
+      GoRoute(
+        path: '/goals/:goalId',
+        builder: (_, state) =>
+            GoalDetailScreen(goalId: state.pathParameters['goalId']!),
+      ),
       GoRoute(
         path: '/goals/:goalId/edit',
         builder: (_, state) =>
