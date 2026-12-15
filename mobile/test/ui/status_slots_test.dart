@@ -80,6 +80,22 @@ void main() {
     );
   });
 
+  testWidgets('FAM-025 slot_grid_hatch_only_on_unpaid_cells', (tester) async {
+    await tester.pumpWidget(
+      host(
+        const SlotGrid(
+          slots: [
+            SlotCell.filled('Raka', PayStatus.paid),
+            SlotCell.filled('Dewi', PayStatus.unpaid),
+            SlotCell.filled('Sari', PayStatus.unpaid),
+            SlotCell.empty(),
+          ],
+        ),
+      ),
+    );
+    expect(find.byKey(const ValueKey('slot-hatch')), findsNWidgets(2));
+  });
+
   testWidgets('FAM-025 slot_grid_colors_marks_and_labels', (tester) async {
     final h = tester.ensureSemantics();
     await tester.pumpWidget(

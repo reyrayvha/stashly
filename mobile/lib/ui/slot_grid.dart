@@ -70,9 +70,40 @@ class _Cell extends StatelessWidget {
             color: bg,
             border: Border.all(color: BauColors.ink, width: BauShape.border),
           ),
-          child: mark,
+          child: slot.status == PayStatus.unpaid
+              ? CustomPaint(
+                  key: const ValueKey('slot-hatch'),
+                  painter: const _HatchPainter(),
+                  child: Center(child: mark),
+                )
+              : mark,
         ),
       ),
     );
   }
+}
+
+/// Arsir diagonal ink 45 derajat (1,5 px tiap 8 px) pada sel BELUM, penanda selain warna (D-11).
+class _HatchPainter extends CustomPainter {
+  const _HatchPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.clipRect(Offset.zero & size);
+    final paint = Paint()
+      ..color = BauColors.ink
+      ..strokeWidth = 1.5
+      ..style = PaintingStyle.stroke;
+    const gap = 8.0;
+    for (var x = -size.height; x < size.width; x += gap) {
+      canvas.drawLine(
+        Offset(x, size.height),
+        Offset(x + size.height, 0),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_HatchPainter old) => false;
 }
