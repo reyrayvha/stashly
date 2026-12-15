@@ -97,3 +97,78 @@ final simulationGoalProvider = Provider<Goal?>((ref) {
   }
   return defaultSimulationGoal(goals);
 });
+
+/// Halaman riwayat entri satu target (GOAL-013): terbaru dulu, cursor, halaman berikutnya hanya
+/// lewat jaringan. Dimuat ulang (`ref.invalidate`) setelah setor, tarik, dan batalkan.
+class GoalEntries {
+  const GoalEntries({
+    required this.items,
+    this.nextCursor,
+    this.loadingMore = false,
+    this.moreError,
+  });
+
+  final List<LedgerEntry> items;
+  final String? nextCursor;
+  final bool loadingMore;
+  final String? moreError;
+}
+
+class GoalEntriesNotifier extends AsyncNotifier<GoalEntries> {
+  GoalEntriesNotifier(this.goalId);
+
+  final String goalId;
+
+  Future<LedgerPage> _fetch(String? cursor) async {
+    try {
+      return await ref
+          .read(apiProvider)
+          .goals
+          .listGoalEntries(goalId: goalId, cursor: cursor);
+    } on Object catch (e) {
+      throw ApiFailure.from(e);
+    }
+  }
+
+  @override
+  Future<GoalEntries> build() async {
+    final page = await _fetch(null);
+    return GoalEntries(items: page.items, nextCursor: page.nextCursor);
+  }
+
+  Future<void> loadMore() async {
+    final cur = state.value;
+    if (cur == null || cur.nextCursor == null || cur.loadingMore) return;
+    state = AsyncData(
+      GoalEntries(
+        items: cur.items,
+        nextCursor: cur.nextCursor,
+        loadingMore: true,
+      ),
+    );
+    try {
+      final page = await _fetch(cur.nextCursor);
+      if (!ref.mounted) return;
+      state = AsyncData(
+        GoalEntries(
+          items: [...cur.items, ...page.items],
+          nextCursor: page.nextCursor,
+        ),
+      );
+    } on ApiFailure catch (e) {
+      if (!ref.mounted) return;
+      state = AsyncData(
+        GoalEntries(
+          items: cur.items,
+          nextCursor: cur.nextCursor,
+          moreError: e.message,
+        ),
+      );
+    }
+  }
+}
+
+final goalEntriesProvider =
+    AsyncNotifierProvider.family<GoalEntriesNotifier, GoalEntries, String>(
+      GoalEntriesNotifier.new,
+    );

@@ -17,6 +17,7 @@ class LedgerRow extends StatelessWidget {
     required this.who,
     required this.dateLabel,
     this.reversed = false,
+    this.note,
     this.onReverse,
   });
 
@@ -25,6 +26,9 @@ class LedgerRow extends StatelessWidget {
   final String who;
   final String dateLabel;
   final bool reversed;
+
+  /// Catatan opsional dari pengguna (setoran/penarikan).
+  final String? note;
 
   /// Tombol batalkan (hanya untuk baris milik sendiri yang belum dibatalkan; VLT-010/011).
   final VoidCallback? onReverse;
@@ -41,46 +45,86 @@ class LedgerRow extends StatelessWidget {
     return Semantics(
       container: true,
       label:
-          '$title ${signed.abs()} rupiah, $who, $dateLabel${reversed ? ', dibatalkan' : ''}',
-      child: ExcludeSemantics(
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: BauSpace.md),
-          decoration: const BoxDecoration(
-            border: Border(
-              bottom: BorderSide(color: BauColors.outlineVariant, width: 1),
-            ),
+          '$title ${signed.abs()} rupiah, $who, $dateLabel${note == null ? '' : ', catatan $note'}${reversed ? ', dibatalkan' : ''}',
+      child: Container(
+        decoration: const BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: BauColors.outlineVariant, width: 1),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: BauSpace.md),
+                child: Row(
                   children: [
-                    Text(
-                      who,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            who,
+                            style: BauText.titleMd.copyWith(decoration: strike),
+                          ),
+                          Text(
+                            '$title  $dateLabel',
+                            style: BauText.bodySm.copyWith(
+                              color: BauColors.onSurfaceVariant,
+                            ),
+                          ),
+                          if (note != null && note!.isNotEmpty)
+                            Text(note!, style: BauText.bodySm),
+                          if (reversed)
+                            const Padding(
+                              padding: EdgeInsets.only(top: BauSpace.xs),
+                              child: BauBadge(
+                                'DIBATALKAN',
+                                tone: BauBadgeTone.ink,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    RupiahText(
+                      signed,
+                      mode: RupiahStyle.signed,
                       style: BauText.titleMd.copyWith(decoration: strike),
                     ),
-                    Text(
-                      '$title  $dateLabel',
-                      style: BauText.bodySm.copyWith(
-                        color: BauColors.onSurfaceVariant,
-                      ),
-                    ),
-                    if (reversed)
-                      const Padding(
-                        padding: EdgeInsets.only(top: BauSpace.xs),
-                        child: BauBadge('DIBATALKAN', tone: BauBadgeTone.ink),
-                      ),
                   ],
                 ),
               ),
-              RupiahText(
-                signed,
-                mode: RupiahStyle.signed,
-                style: BauText.titleMd.copyWith(decoration: strike),
+            ),
+            if (onReverse != null && !reversed)
+              Align(
+                alignment: Alignment.centerRight,
+                child: Semantics(
+                  container: true,
+                  button: true,
+                  label:
+                      'Batalkan ${title.toLowerCase()} ${signed.abs()} rupiah',
+                  onTap: onReverse,
+                  child: ExcludeSemantics(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onReverse,
+                      child: Container(
+                        constraints: const BoxConstraints(
+                          minHeight: BauShape.minTouch,
+                          minWidth: BauShape.minTouch,
+                        ),
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: BauSpace.md,
+                        ),
+                        child: const Text('BATALKAN', style: BauText.labelSm),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            ],
-          ),
+          ],
         ),
       ),
     );

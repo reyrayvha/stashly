@@ -379,20 +379,20 @@ void main() {
   );
 
   testWidgets(
-    'goals_screen_opens_the_form_from_new_button_empty_state_and_card',
+    'goals_screen_opens_the_form_from_new_button_and_detail_from_card',
     (tester) async {
       final (app, _, _) = await _open(tester, '/goals/new');
       await tester.tap(find.bySemanticsLabel('Kembali'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('+ TARGET BARU'));
+      await tester.tap(find.text('Laptop Baru').last);
+      await tester.pumpAndSettle();
+      expect(app.location, '/goals/${referenceGoals().first.id}');
+      await tester.tap(find.bySemanticsLabel('Kembali'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('+ TARGET BARU'), 300);
       await tester.tap(find.text('+ TARGET BARU'));
       await tester.pumpAndSettle();
       expect(app.location, '/goals/new');
-      await tester.tap(find.bySemanticsLabel('Kembali'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Laptop Baru').last);
-      await tester.pumpAndSettle();
-      expect(app.location, '/goals/${referenceGoals().first.id}/edit');
     },
   );
 

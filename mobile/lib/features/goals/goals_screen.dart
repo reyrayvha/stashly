@@ -6,10 +6,12 @@ import '../../core/failure.dart';
 import '../../ui/bau_badge.dart';
 import '../../ui/bau_banner.dart';
 import '../../ui/bau_button.dart';
+import '../../ui/bau_toast.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/skeleton_block.dart';
 import '../../ui/tokens.dart';
 import 'goal_card.dart';
+import 'goal_entry_sheet.dart';
 import 'goals_providers.dart';
 import 'simulation_module.dart';
 
@@ -67,7 +69,13 @@ class GoalsScreen extends ConsumerWidget {
               GoalCard(
                 goal: g,
                 cadence: cadence,
-                onTap: () => context.push('/goals/${g.id}/edit'),
+                onTap: () => context.push('/goals/${g.id}'),
+                onDeposit: () async {
+                  final message = await showGoalEntrySheet(context, goal: g);
+                  if (message != null && context.mounted) {
+                    showBauToast(context, message);
+                  }
+                },
               ),
               const SizedBox(height: BauSpace.lg),
             ],
