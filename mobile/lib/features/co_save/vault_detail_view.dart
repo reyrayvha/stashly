@@ -9,13 +9,18 @@ import '../../core/format/rupiah.dart';
 import '../../ui/bau_avatar.dart';
 import '../../ui/bau_badge.dart';
 import '../../ui/bau_banner.dart';
+import '../../ui/bau_dialog.dart';
+import '../../ui/bau_toast.dart';
 import '../../ui/bau_button.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/ledger_row.dart';
 import '../../ui/rupiah_text.dart';
 import '../../ui/skeleton_block.dart';
 import '../../ui/tokens.dart';
+import '../../core/api_providers.dart';
 import '../goals/goal_card.dart' show avatarAccent, avatarShape;
+import 'vault_entry_sheet.dart';
+import 'vault_menu_sheet.dart';
 import 'vault_providers.dart';
 
 /// Segmen bar bersama (VLT-022): satu per anggota berwarna aksennya, lebar sebanding `kontribusi / target`;
@@ -59,9 +64,12 @@ class VaultDetailView extends ConsumerWidget {
               'Brankas ini sudah diarsipkan.',
               tone: BauBannerTone.info,
             ),
-          _ProgressCard(vault: value),
+          _ProgressCard(
+            vault: value,
+            actions: _Actions(vault: value),
+          ),
           _Members(vault: value),
-          _Ledger(vaultId: vaultId),
+          _Ledger(vaultId: vaultId, archived: value.archived),
         ],
       ),
       AsyncError(:final error) when error is NotFoundFailure =>
@@ -100,9 +108,10 @@ class VaultDetailView extends ConsumerWidget {
 }
 
 class _ProgressCard extends StatelessWidget {
-  const _ProgressCard({required this.vault});
+  const _ProgressCard({required this.vault, required this.actions});
 
   final VaultDetail vault;
+  final Widget actions;
 
   @override
   Widget build(BuildContext context) {
@@ -145,6 +154,7 @@ class _ProgressCard extends StatelessWidget {
             ],
           ),
           _ContributionBar(vault: vault, percent: p),
+          actions,
         ],
       ),
     );
@@ -288,9 +298,44 @@ class _MemberTile extends StatelessWidget {
 }
 
 class _Ledger extends ConsumerWidget {
-  const _Ledger({required this.vaultId});
+  const _Ledger({required this.vaultId, required this.archived});
 
   final String vaultId;
+  final bool archived;
+
+  Future<void> _reverse(
+    BuildContext context,
+    WidgetRef ref,
+    LedgerEntry e,
+  ) async {
+    final ok = await showBauDialog(
+      context,
+      title: 'Batalkan setoran?',
+      message: 'Total dikoreksi. Catatan aslinya tetap ada di ledger dan ditandai DIBATALKAN.',
+      confirmLabel: 'Batalkan',
+      kind: BauDialogKind.destructive,
+    );
+    if (ok != true || !context.mounted) return;
+    try {
+      await ref
+          .read(apiProvider)
+          .vaults
+          .reverseVaultEntry(vaultId: vaultId, entryId: e.id);
+      ref.invalidate(vaultProvider(vaultId));
+      ref.invalidate(vaultsProvider);
+      ref.invalidate(vaultEntriesProvider(vaultId));
+      if (context.mounted) showBauToast(context, 'Setoran dibatalkan.');
+    } on Object catch (err) {
+      final failure = ApiFailure.from(err);
+      if (failure is ConflictFailure ||
+          failure is NotFoundFailure ||
+          failure is ForbiddenFailure) {
+        ref.invalidate(vaultProvider(vaultId));
+        ref.invalidate(vaultEntriesProvider(vaultId));
+      }
+      if (context.mounted) showBauToast(context, failure.message, error: true);
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -342,6 +387,13 @@ class _Ledger extends ConsumerWidget {
                         dateLabel: formatDateTime(e.occurredAt.toLocal()),
                         note: e.note,
                         reversed: e.reversed,
+                        onReverse:
+                            e.isMine &&
+                                !e.reversed &&
+                                e.kind == LedgerEntryKind.deposit &&
+                                !archived
+                            ? () => _reverse(context, ref, e)
+                            : null,
                       ),
                     ),
                 ],
@@ -381,4 +433,60 @@ class _Ledger extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Aksi brankas di kartu progres: `Setor ke Brankas` (disembunyikan bila diarsipkan, VLT-007) dan menu.
+class _Actions extends StatelessWidget {
+  const _Actions({required this.vault});
+
+  final VaultDetail vault;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.only(top: BauSpace.md),
+      decoration: const BoxDecoration(
+        border: Border(
+          top: BorderSide(color: BauColors.ink, width: BauShape.border),
+        ),
+      ),
+      child: Row(
+        spacing: BauSpace.sm,
+        children: [
+          if (!vault.archived)
+            Expanded(
+              child: BauButton(
+                label: 'Setor ke Brankas',
+                onPressed: () async {
+                  final message = await showVaultEntrySheet(
+                    context,
+                    vault: vault,
+                  );
+                  if (message != null && context.mounted) {
+                    showBauToast(context, message);
+                  }
+                },
+              ),
+            ),
+          if (vault.archived)
+            Expanded(child: _menu(context))
+          else
+            SizedBox(width: 110, child: _menu(context)),
+        ],
+      ),
+    );
+  }
+
+  Widget _menu(BuildContext context) => BauButton(
+    label: 'Menu',
+    variant: BauButtonVariant.neutral,
+    onPressed: () async {
+      final r = await showVaultMenuSheet(context, vault: vault);
+      if (r == null || !context.mounted) return;
+      showBauToast(context, r.message);
+      if (r.left) {
+        context.go('/co-save');
+      }
+    },
+  );
 }

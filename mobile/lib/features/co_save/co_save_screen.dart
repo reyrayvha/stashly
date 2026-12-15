@@ -29,14 +29,20 @@ class CoSaveScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(BauSpace.pageMargin),
       children: switch (vaults) {
-        AsyncData(:final value) when value.isEmpty => const [
+        AsyncData(:final value) when value.isEmpty => [
           EmptyState(
             title: 'Belum ada brankas bareng',
-            message: 'Brankas bareng yang kamu buat atau ikuti muncul di sini.',
+            message: 'Buat brankas dan undang teman, atau gabung dengan kode undangan.',
+            actionLabel: 'Buat brankas',
+            onAction: () => context.push('/co-save/new'),
           ),
+          const SizedBox(height: BauSpace.md),
+          const _JoinButton(),
         ],
         AsyncData(:final value) when value.length == 1 => [
           VaultDetailView(vaultId: value.single.id),
+          const SizedBox(height: BauSpace.lg),
+          const _NewAndJoin(),
         ],
         AsyncData(:final value) => [
           Row(
@@ -52,6 +58,7 @@ class CoSaveScreen extends ConsumerWidget {
             VaultCard(vault: v),
             const SizedBox(height: BauSpace.lg),
           ],
+          const _NewAndJoin(),
         ],
         AsyncError(:final error) => [
           BauBanner(
@@ -171,6 +178,38 @@ class VaultDetailScreen extends StatelessWidget {
         padding: const EdgeInsets.all(BauSpace.pageMargin),
         child: VaultDetailView(vaultId: vaultId),
       ),
+    );
+  }
+}
+
+class _JoinButton extends StatelessWidget {
+  const _JoinButton();
+
+  @override
+  Widget build(BuildContext context) => BauButton(
+    label: 'Gabung pakai kode',
+    variant: BauButtonVariant.neutral,
+    onPressed: () => context.push('/co-save/join'),
+  );
+}
+
+/// Pintu masuk buat/gabung brankas saat sudah ada brankas (L13).
+class _NewAndJoin extends StatelessWidget {
+  const _NewAndJoin();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: BauSpace.sm,
+      children: [
+        BauButton(
+          label: '+ Brankas baru',
+          variant: BauButtonVariant.neutral,
+          onPressed: () => context.push('/co-save/new'),
+        ),
+        const _JoinButton(),
+      ],
     );
   }
 }
