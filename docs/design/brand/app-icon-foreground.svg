@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108" role="img" aria-labelledby="t d">
+  <title id="t">Stashly ikon aplikasi, lapisan depan</title>
+  <desc id="d">Adaptive icon 108 dp. Logo geometris (persegi kobalt, lingkaran merah, segitiga kuning, garis ink) 46 dp di tengah, seluruhnya di dalam zona aman 66 dp. Latar transparan.</desc>
+  <g transform="translate(31 31) scale(1.4375)" stroke="#111111" stroke-width="2" stroke-linejoin="miter">
+    <rect x="1" y="1" width="14" height="14" fill="#1D4ED8"/>
+    <circle cx="24" cy="8" r="7" fill="#E63946"/>
+    <polygon points="1,31 16,17 31,31" fill="#F4D356"/>
+  </g>
+</svg>
