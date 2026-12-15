@@ -23,6 +23,7 @@ Future<void> _shot(
   final app = await AppHarness.start(
     tester,
     FakeAuthRepository(initial: FakeAuthRepository.demo),
+    stubDashboard: false,
     overrides: <Override>[
       dashboardProvider.overrideWith((ref) async => Dashboard.fromJson(dash)),
     ],

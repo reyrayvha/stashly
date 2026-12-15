@@ -9,4 +9,4 @@
 - [x] T005-10 Layar Home sesuai mockup — HOME-002, HOME-004, HOME-012, HOME-030..032
 - [x] T005-11 Banner H-3 (terdekat, `+k lainnya`, sembunyi) — HOME-020..022
 - [x] T005-12 Empty state tiap bagian + quick action sheet tombol `+` — HOME-033
-- [ ] T005-13 Golden test Home: data acuan, pengguna baru (semua kosong)
+- [x] T005-13 Golden test Home: data acuan, pengguna baru (semua kosong)
