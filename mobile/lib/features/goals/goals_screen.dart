@@ -10,6 +10,7 @@ import '../../ui/skeleton_block.dart';
 import '../../ui/tokens.dart';
 import 'goal_card.dart';
 import 'goals_providers.dart';
+import 'simulation_module.dart';
 
 /// Tab Goals: judul + badge `N AKTIF` (GOAL-006) dan kartu target (GOAL-030/031).
 /// Modul simulasi (T001-11), form (T001-12), dan setor/tarik (T001-13) menyusul.
@@ -57,6 +58,8 @@ class GoalsScreen extends ConsumerWidget {
             ),
           ],
           AsyncData(:final value) => [
+            SimulationModule(goals: value),
+            const SizedBox(height: BauSpace.lg),
             for (final g in value) ...[
               GoalCard(goal: g, cadence: cadence),
               const SizedBox(height: BauSpace.lg),

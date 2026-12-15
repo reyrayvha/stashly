@@ -50,7 +50,11 @@ void main() {
         'Target: Rp 12.000.000 · 170 hari lagi',
         'Target: Rp 12.000.000 · 132 hari lagi',
       ]) {
-        expect(find.text(t), findsOneWidget, reason: t);
+        expect(
+          find.descendant(of: find.byType(GoalCard), matching: find.text(t)),
+          findsOneWidget,
+          reason: t,
+        );
       }
     },
   );
