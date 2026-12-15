@@ -1,0 +1,8 @@
+swagger_parser:
+  schema_path: ../api/openapi.yaml
+  output_directory: lib/api
+  generation:
+    root_api_class_name: StashlyApi
+    http_client: retrofit
+    serializer: json_serializable
+    generate_docs: false
