@@ -13,4 +13,4 @@
 - [x] T001-11 Modul auto-simulasi: toggle tersimpan lokal + pemilih target — GOAL-024, GOAL-025, GOAL-022, GOAL-023
 - [x] T001-12 Form Target Baru/Edit + validasi klien (sama dengan server) — GOAL-001, GOAL-002, GOAL-004
 - [x] T001-13 Bottom sheet Setor/Tarik + detail target dengan riwayat & batalkan — GOAL-010..013
-- [ ] T001-14 Golden test layar Goals (2 target, 0 target/empty state, target tercapai)
+- [x] T001-14 Golden test layar Goals (2 target, 0 target/empty state, target tercapai)
