@@ -15,7 +15,9 @@ void main() {
       expect(data.lengthInBytes, greaterThan(50000), reason: f);
     }
     for (final l in ['SpaceGrotesk', 'InstrumentSans', 'SpaceMono']) {
-      final lic = await rootBundle.loadString('assets/fonts/licenses/OFL-$l.txt');
+      final lic = await rootBundle.loadString(
+        'assets/fonts/licenses/OFL-$l.txt',
+      );
       expect(lic, contains('SIL Open Font License'), reason: l);
     }
   });

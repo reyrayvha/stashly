@@ -1,0 +1,5 @@
+tags:
+  golden:
+    description: >-
+      Golden test. Acuan piksel dibuat di Linux (CI); di Windows lokal jalankan
+      `flutter test --exclude-tags golden`.
