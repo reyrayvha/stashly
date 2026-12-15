@@ -1,7 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart' show Scaffold;
 
 import '../../api/stashly_api.dart';
 import '../../core/api_providers.dart';
@@ -10,15 +8,15 @@ import '../../core/format/date.dart';
 import '../../core/format/input_formatters.dart';
 import '../../core/format/rupiah.dart';
 import '../../ui/accent_shape.dart';
-import '../../ui/bau_app_bar.dart';
 import '../../ui/bau_avatar.dart' show AvatarShape;
 import '../../ui/bau_banner.dart';
 import '../../ui/bau_button.dart';
+import '../../ui/bau_choice_row.dart';
 import '../../ui/bau_date_field.dart';
+import '../../ui/bau_form_shell.dart';
 import '../../ui/bau_text_field.dart';
 import '../../ui/bau_toast.dart';
 import '../../ui/empty_state.dart';
-import '../../ui/icons/bau_icons.dart';
 import '../../ui/skeleton_block.dart';
 import '../../ui/tokens.dart';
 import 'goal_card.dart';
@@ -44,16 +42,16 @@ class GoalFormScreen extends ConsumerWidget {
                 key: ValueKey(id),
                 initial: value.firstWhere((g) => g.id == id),
               )
-            : _Shell(
+            : BauFormShell(
                 title: 'Ubah target',
                 child: EmptyState(
                   title: 'Target tidak ditemukan',
                   message: 'Target ini sudah tidak ada atau sudah diarsipkan.',
                   actionLabel: 'Kembali',
-                  onAction: () => _leave(context),
+                  onAction: () => leaveForm(context),
                 ),
               ),
-      AsyncError(:final error) => _Shell(
+      AsyncError(:final error) => BauFormShell(
         title: 'Ubah target',
         child: Padding(
           padding: const EdgeInsets.all(BauSpace.pageMargin),
@@ -73,7 +71,7 @@ class GoalFormScreen extends ConsumerWidget {
           ),
         ),
       ),
-      _ => const _Shell(
+      _ => const BauFormShell(
         title: 'Ubah target',
         child: Padding(
           padding: EdgeInsets.all(BauSpace.pageMargin),
@@ -81,33 +79,6 @@ class GoalFormScreen extends ConsumerWidget {
         ),
       ),
     };
-  }
-}
-
-void _leave(BuildContext context) {
-  if (context.canPop()) {
-    context.pop();
-  } else {
-    context.go('/goals');
-  }
-}
-
-class _Shell extends StatelessWidget {
-  const _Shell({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
-        children: [
-          BauAppBar(title: title, onBack: () => _leave(context)),
-          Expanded(child: SingleChildScrollView(child: child)),
-        ],
-      ),
-    );
   }
 }
 
@@ -232,7 +203,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
       if (saved) {
         showBauToast(context, _editing ? 'Target disimpan.' : 'Target dibuat.');
       }
-      _leave(context);
+      leaveForm(context);
     } on Object catch (e) {
       final failure = ApiFailure.from(e);
       if (!mounted) return;
@@ -269,7 +240,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
 
   @override
   Widget build(BuildContext context) {
-    return _Shell(
+    return BauFormShell(
       title: _editing ? 'Ubah target' : 'Target baru',
       child: Padding(
         padding: const EdgeInsets.all(BauSpace.pageMargin),
@@ -301,7 +272,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
               errorText: _errors.date,
               enabled: !_busy,
             ),
-            _ChoiceRow<Accent>(
+            BauChoiceRow<Accent>(
               label: 'Warna',
               value: _accent,
               enabled: !_busy,
@@ -313,7 +284,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
               ),
               onChanged: (a) => setState(() => _accent = a),
             ),
-            _ChoiceRow<Shape>(
+            BauChoiceRow<Shape>(
               label: 'Bentuk',
               value: _shape,
               enabled: !_busy,
@@ -349,88 +320,3 @@ String _shapeName(Shape s) => switch (s) {
   Shape.circle => 'Lingkaran',
   Shape.triangle => 'Segitiga',
 };
-
-/// Pilihan satu dari beberapa tile bergambar. Terpilih: bingkai tebal + tanda centang + teks nama
-/// (tidak hanya warna).
-class _ChoiceRow<T> extends StatelessWidget {
-  const _ChoiceRow({
-    required this.label,
-    required this.value,
-    required this.options,
-    required this.preview,
-    required this.onChanged,
-    required this.enabled,
-  });
-
-  final String label;
-  final T value;
-  final Map<T, String> options;
-  final Widget Function(T) preview;
-  final ValueChanged<T> onChanged;
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label.toUpperCase(), style: BauText.labelSm),
-        const SizedBox(height: BauSpace.xs),
-        Row(
-          spacing: BauSpace.sm,
-          children: [
-            for (final e in options.entries)
-              Expanded(
-                child: Semantics(
-                  button: true,
-                  selected: e.key == value,
-                  enabled: enabled,
-                  label: '$label ${e.value}',
-                  onTap: enabled ? () => onChanged(e.key) : null,
-                  child: ExcludeSemantics(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: enabled ? () => onChanged(e.key) : null,
-                      child: Container(
-                        constraints: const BoxConstraints(
-                          minHeight: BauShape.minTouch + 24,
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: BauSpace.sm,
-                        ),
-                        decoration: BoxDecoration(
-                          color: BauColors.card,
-                          border: Border.all(
-                            color: BauColors.ink,
-                            width: e.key == value ? 4 : BauShape.border,
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          spacing: BauSpace.xs,
-                          children: [
-                            preview(e.key),
-                            Text(
-                              e.value,
-                              style: BauText.labelSm,
-                              textAlign: TextAlign.center,
-                            ),
-                            SizedBox(
-                              height: 16,
-                              child: e.key == value
-                                  ? const BauIcon(BauIconKind.check, size: 16)
-                                  : null,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-}

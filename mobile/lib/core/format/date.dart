@@ -20,6 +20,28 @@ String formatDate(DateTime d) => '${d.day} ${_bulan[d.month - 1]} ${d.year}';
 String toApiDate(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
+const _bulanPenuh = [
+  'JANUARI',
+  'FEBRUARI',
+  'MARET',
+  'APRIL',
+  'MEI',
+  'JUNI',
+  'JULI',
+  'AGUSTUS',
+  'SEPTEMBER',
+  'OKTOBER',
+  'NOVEMBER',
+  'DESEMBER', //
+];
+
+/// Header bulan: `DESEMBER 2026` (SUB-031).
+String formatMonthYear(DateTime d) => '${_bulanPenuh[d.month - 1]} ${d.year}';
+
+/// Tanggal tagih tanpa tahun: `16 Des`, `02 Jan` (SUB-012).
+String formatDayMonth(DateTime d) =>
+    '${d.day.toString().padLeft(2, '0')} ${_bulan[d.month - 1]}';
+
 /// `YYYY-MM-DD` -> tanggal lokal tanpa jam; null bila bukan tanggal yang sah.
 DateTime? parseApiDate(String s) {
   final m = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(s);
