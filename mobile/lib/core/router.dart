@@ -6,6 +6,8 @@ import '../features/auth/email_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/goals/goal_detail_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/profile/delete_account_screen.dart';
+import '../features/profile/profile_screen.dart';
 import '../features/goals/goal_form_screen.dart';
 import '../features/family_plan/family_plan_screen.dart';
 import '../features/co_save/co_save_screen.dart';
@@ -121,6 +123,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/family-plan',
         builder: (_, _) => const FamilyPlanScreen(),
+      ),
+      GoRoute(path: '/settings', builder: (_, _) => const ProfileScreen()),
+      GoRoute(
+        path: '/settings/delete-account',
+        builder: (_, _) => const DeleteAccountScreen(),
       ),
       GoRoute(path: '/co-save/new', builder: (_, _) => const VaultFormScreen()),
       GoRoute(

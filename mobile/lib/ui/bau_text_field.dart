@@ -24,6 +24,7 @@ class BauTextField extends StatefulWidget {
     this.onChanged,
     this.maxMoney = 1000000000,
     this.maxLength,
+    this.capitalization,
   });
 
   final String label;
@@ -40,6 +41,9 @@ class BauTextField extends StatefulWidget {
 
   /// Batas jumlah karakter untuk `text` (mis. nama target, 40).
   final int? maxLength;
+
+  /// Menimpa kapitalisasi keyboard (mis. huruf besar untuk kolom konfirmasi HAPUS).
+  final TextCapitalization? capitalization;
 
   @override
   State<BauTextField> createState() => _BauTextFieldState();
@@ -108,9 +112,11 @@ class _BauTextFieldState extends State<BauTextField> {
                   keyboardType: money
                       ? TextInputType.number
                       : TextInputType.text,
-                  textCapitalization: widget.kind == BauFieldKind.code6
-                      ? TextCapitalization.characters
-                      : TextCapitalization.sentences,
+                  textCapitalization:
+                      widget.capitalization ??
+                      (widget.kind == BauFieldKind.code6
+                          ? TextCapitalization.characters
+                          : TextCapitalization.sentences),
                   inputFormatters: switch (widget.kind) {
                     BauFieldKind.money => [
                       RupiahInputFormatter(max: widget.maxMoney),

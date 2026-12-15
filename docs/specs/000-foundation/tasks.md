@@ -30,5 +30,5 @@ Satu baris ≈ satu PR. Centang saat merge. Sebut ID AC di nama test dan di trai
 - [x] T000-42 swagger_parser + build_runner → `lib/api/`, interceptor Dio untuk ID token
 - [ ] T000-43 Layar login (Google, email) + router guard — AUTH-001, AUTH-002, AUTH-005
 - [ ] T000-44 Firebase Messaging: daftar token, izin kontekstual — AUTH-010, AUTH-012
-- [ ] T000-45 Layar Profil & Pengaturan: ubah nama, saklar notifikasi, keluar, hapus akun — AUTH-006, AUTH-007, AUTH-011, AUTH-020
+- [x] T000-45 Layar Profil & Pengaturan: ubah nama, saklar notifikasi, keluar, hapus akun — AUTH-006, AUTH-007, AUTH-011, AUTH-020
 - [ ] T000-46 Deploy staging Fly.io `sin` + Postgres; HP asli bisa login dan `/me` tampil

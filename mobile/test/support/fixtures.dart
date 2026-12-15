@@ -274,3 +274,15 @@ Map<String, Object?> dashboardJson({
         },
       ],
 };
+
+Map<String, Object?> meJson({
+  String name = 'Raka Pratama',
+  Object? email = 'raka@example.com',
+  bool notify = true,
+}) => {
+  'id': 'u-1',
+  'display_name': name,
+  'email': email,
+  'tz': 'Asia/Jakarta',
+  'notify_enabled': notify,
+};
