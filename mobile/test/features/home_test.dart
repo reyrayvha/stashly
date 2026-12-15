@@ -313,7 +313,7 @@ void main() {
 
     testWidgets('HOME-032 family_shortcut_opens_family_plan', (tester) async {
       final (app, _) = await _open(tester);
-      await _tap(tester, find.text('FAMILY PLAN'));
+      await _tap(tester, find.text('FAMILY PLAN PATUNGAN'));
       expect(app.location, '/family-plan');
     });
 

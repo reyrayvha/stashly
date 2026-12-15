@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'tokens.dart';
 
-enum BauBadgeTone { neutral, cobalt, red, yellow, ink }
+enum BauBadgeTone { neutral, cobalt, red, yellow, ink, soft }
 
 /// Lencana kecil: `2 AKTIF`, `H-3`, `HARI INI`, persen. Warna + teks (tidak hanya warna).
 class BauBadge extends StatelessWidget {
@@ -11,11 +11,16 @@ class BauBadge extends StatelessWidget {
     super.key,
     this.tone = BauBadgeTone.neutral,
     this.mono = false,
+    this.padding = const EdgeInsets.symmetric(
+      horizontal: BauSpace.sm,
+      vertical: BauSpace.xs,
+    ),
   });
 
   final String label;
   final BauBadgeTone tone;
   final bool mono;
+  final EdgeInsets padding;
 
   (Color, Color) get _colors => switch (tone) {
     BauBadgeTone.neutral => (BauColors.card, BauColors.ink),
@@ -23,6 +28,10 @@ class BauBadge extends StatelessWidget {
     BauBadgeTone.red => (BauColors.signalRed, BauColors.onSignalRed),
     BauBadgeTone.yellow => (BauColors.cadmium, BauColors.onCadmium),
     BauBadgeTone.ink => (BauColors.ink, BauColors.onInk),
+    BauBadgeTone.soft => (
+      BauColors.primaryContainer,
+      BauColors.onPrimaryContainer,
+    ),
   };
 
   @override
@@ -35,10 +44,7 @@ class BauBadge extends StatelessWidget {
         border: Border.all(color: BauColors.ink, width: BauShape.border),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: BauSpace.sm,
-          vertical: BauSpace.xs,
-        ),
+        padding: padding,
         child: Text(label, style: base.copyWith(color: fg)),
       ),
     );

@@ -292,9 +292,7 @@ void main() {
   testWidgets('app_bar_variants_and_touch_targets', (tester) async {
     final h = tester.ensureSemantics();
     var profile = 0, back = 0;
-    await tester.pumpWidget(
-      host(BauAppBar(onProfile: () => profile++, profileName: 'Raka')),
-    );
+    await tester.pumpWidget(host(BauAppBar(onProfile: () => profile++)));
     expect(find.text('STASHLY'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Profil'));
     expect(profile, 1);

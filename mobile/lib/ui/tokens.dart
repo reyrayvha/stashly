@@ -17,6 +17,7 @@ abstract final class BauColors {
   static const card = Color(0xFFFEFCF9);
 
   static const primaryContainer = Color(0xFFDCE1FF);
+  static const onPrimaryContainer = Color(0xFF001551);
   static const secondaryContainer = Color(0xFFFFDAD8);
   static const tertiaryContainer = Color(0xFFFFF0C5);
   static const surfaceContainer = Color(0xFFE5E2DB);
@@ -51,9 +52,8 @@ abstract final class BauShape {
 abstract final class BauShadow {
   static const lg = [BoxShadow(color: BauColors.ink, offset: Offset(4, 4))];
   static const sm = [BoxShadow(color: BauColors.ink, offset: Offset(2, 2))];
-  static const quickAdd = [
-    BoxShadow(color: BauColors.ink, offset: Offset(3, 3)),
-  ];
+  static const md = [BoxShadow(color: BauColors.ink, offset: Offset(3, 3))];
+  static const quickAdd = md;
 }
 
 /// Gerak. Bila animasi sistem dimatikan, pakai [Duration.zero].
@@ -81,6 +81,7 @@ abstract final class BauText {
     fontSize: 32,
     height: 36 / 32,
     fontWeight: FontWeight.w700,
+    letterSpacing: -0.75,
     fontFeatures: _tabular,
     color: BauColors.ink,
   );
@@ -89,6 +90,7 @@ abstract final class BauText {
     fontSize: 28,
     height: 32 / 28,
     fontWeight: FontWeight.w700,
+    letterSpacing: -0.5,
     fontFeatures: _tabular,
     color: BauColors.ink,
   );
@@ -97,6 +99,7 @@ abstract final class BauText {
     fontSize: 22,
     height: 26 / 22,
     fontWeight: FontWeight.w700,
+    letterSpacing: -0.25,
     fontFeatures: _tabular,
     color: BauColors.ink,
   );
@@ -104,7 +107,7 @@ abstract final class BauText {
     fontFamily: BauFonts.grotesk,
     fontSize: 16,
     height: 22 / 16,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w700,
     fontFeatures: _tabular,
     color: BauColors.ink,
   );
@@ -113,7 +116,7 @@ abstract final class BauText {
     fontSize: 13,
     height: 16 / 13,
     fontWeight: FontWeight.w700,
-    letterSpacing: 0.5,
+    letterSpacing: 0.8,
     fontFeatures: _tabular,
     color: BauColors.ink,
   );
@@ -130,6 +133,7 @@ abstract final class BauText {
     fontFamily: BauFonts.body,
     fontSize: 14,
     height: 20 / 14,
+    fontWeight: FontWeight.w500,
     fontFeatures: _tabular,
     color: BauColors.ink,
   );
@@ -137,6 +141,7 @@ abstract final class BauText {
     fontFamily: BauFonts.body,
     fontSize: 12,
     height: 16 / 12,
+    fontWeight: FontWeight.w500,
     fontFeatures: _tabular,
     color: BauColors.ink,
   );
