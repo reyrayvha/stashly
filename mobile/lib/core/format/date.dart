@@ -45,6 +45,15 @@ String formatPeriod(String period) {
   return '${_bulan[int.parse(m.group(2)!) - 1].toUpperCase()} ${m.group(1)}';
 }
 
+/// Waktu catatan: `12 Des 2026 \u2022 19:40 WIB`. Zona memakai nama zona perangkat bila ada.
+String formatDateTime(DateTime d) {
+  final hm =
+      '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+  final zone = d.timeZoneName;
+  final label = RegExp(r'^[A-Za-z]{2,5}$').hasMatch(zone) ? ' $zone' : '';
+  return '${formatDate(d)} \u2022 $hm$label';
+}
+
 /// Tanggal tagih tanpa tahun: `16 Des`, `02 Jan` (SUB-012).
 String formatDayMonth(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')} ${_bulan[d.month - 1]}';

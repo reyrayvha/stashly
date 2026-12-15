@@ -120,3 +120,96 @@ Map<String, Object?> referencePlanJson(int i) =>
           File('test/fixtures/reference/family_plans.json').readAsStringSync(),
         ) as List<Object?>)[i]!
         as Map<String, Object?>;
+
+/// Brankas acuan (mockup co-save.html): Liburan Bareng Bali, 4 anggota, Rp 6.600.000 dari Rp 10.000.000.
+Map<String, Object?> vaultMember(
+  String name,
+  int contribution,
+  String accent,
+  String shape, {
+  String role = 'member',
+}) => {
+  'user_id': 'u-$name',
+  'display_name': name,
+  'role': role,
+  'accent': accent,
+  'shape': shape,
+  'contribution': contribution,
+};
+
+Map<String, Object?> vaultJson({
+  String id = 'v-bali',
+  String name = 'Liburan Bareng Bali',
+  int total = 6600000,
+  int target = 10000000,
+  int percent = 66,
+  String date = '2027-02-14',
+  List<Map<String, Object?>>? members,
+  int others = 0,
+  bool archived = false,
+  String role = 'owner',
+}) {
+  final m =
+      members ??
+      [
+        vaultMember('Raka', 1650000, 'blue', 'circle', role: 'owner'),
+        vaultMember('Nadia', 1800000, 'red', 'square'),
+        vaultMember('Bima', 1650000, 'yellow', 'triangle'),
+        vaultMember('Siti', 1500000, 'black', 'circle'),
+      ];
+  return {
+    'id': id,
+    'name': name,
+    'total': total,
+    'target_amount': target,
+    'target_date': date,
+    'percent': percent,
+    'member_count': m.length,
+    'my_contribution': 1650000,
+    'avatars': [
+      for (final x in m.take(4))
+        {
+          'initial': (x['display_name']! as String)[0],
+          'accent': x['accent'],
+          'shape': x['shape'],
+        },
+    ],
+    'my_role': role,
+    'invite_code': 'ABC234',
+    'members': m,
+    'others_contribution': others,
+    'archived': archived,
+  };
+}
+
+VaultDetail vaultDetail([Map<String, Object?>? json]) =>
+    VaultDetail.fromJson(json ?? vaultJson());
+
+VaultSummary vaultSummary([Map<String, Object?>? json]) =>
+    VaultSummary.fromJson(json ?? vaultJson());
+
+/// Entri ledger; [at] diberi sebagai waktu LOKAL supaya jam tampil sama di zona mana pun.
+Map<String, Object?> entryJson({
+  String id = 'e1',
+  String kind = 'deposit',
+  int amount = 300000,
+  String? author = 'Nadia',
+  DateTime? at,
+  bool reversed = false,
+  bool mine = false,
+  String? note,
+}) => {
+  'id': id,
+  'kind': kind,
+  'amount': amount,
+  'note': note,
+  'occurred_at': (at ?? DateTime(2026, 12, 12, 19, 40))
+      .toUtc()
+      .toIso8601String(),
+  'reversed': reversed,
+  'author_name': author,
+  'is_mine': mine,
+};
+
+Object ledgerPage(List<Map<String, Object?>> items, {String? next}) =>
+    FakeAdapter.json(200, {'items': items, 'next_cursor': next});

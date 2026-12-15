@@ -7,6 +7,7 @@ import '../features/auth/login_screen.dart';
 import '../features/goals/goal_detail_screen.dart';
 import '../features/goals/goal_form_screen.dart';
 import '../features/family_plan/family_plan_screen.dart';
+import '../features/co_save/co_save_screen.dart';
 import '../features/family_plan/plan_form_screen.dart';
 import '../features/goals/goals_screen.dart';
 import '../features/radar/radar_screen.dart';
@@ -118,6 +119,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/family-plan',
         builder: (_, _) => const FamilyPlanScreen(),
       ),
+      GoRoute(
+        path: '/co-save/:vaultId',
+        builder: (_, state) =>
+            VaultDetailScreen(vaultId: state.pathParameters['vaultId']!),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => ShellScreen(shell: shell),
         branches: [
@@ -143,7 +149,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/co-save',
-                builder: (_, _) => const TabPlaceholder('Co-Save'),
+                builder: (_, _) => const CoSaveScreen(),
               ),
             ],
           ),
