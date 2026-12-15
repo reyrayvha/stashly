@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/failure.dart';
 import '../../ui/bau_badge.dart';
@@ -52,18 +53,29 @@ class GoalsScreen extends ConsumerWidget {
         const SizedBox(height: BauSpace.lg),
         ...switch (goals) {
           AsyncData(:final value) when value.isEmpty => [
-            const EmptyState(
+            EmptyState(
               title: 'Belum ada target',
               message: 'Target tabungan yang kamu buat akan muncul di sini.',
+              actionLabel: 'Buat target',
+              onAction: () => context.push('/goals/new'),
             ),
           ],
           AsyncData(:final value) => [
             SimulationModule(goals: value),
             const SizedBox(height: BauSpace.lg),
             for (final g in value) ...[
-              GoalCard(goal: g, cadence: cadence),
+              GoalCard(
+                goal: g,
+                cadence: cadence,
+                onTap: () => context.push('/goals/${g.id}/edit'),
+              ),
               const SizedBox(height: BauSpace.lg),
             ],
+            BauButton(
+              label: '+ Target baru',
+              variant: BauButtonVariant.neutral,
+              onPressed: () => context.push('/goals/new'),
+            ),
           ],
           AsyncError(:final error) => [
             BauBanner(

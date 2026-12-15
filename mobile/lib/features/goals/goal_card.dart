@@ -57,10 +57,18 @@ String goalSubtitle(Goal g) {
 
 /// Kartu target di layar Goals (mockup goals.html): nama, persen, terkumpul, kurang, bar 10 segmen, pill.
 class GoalCard extends StatelessWidget {
-  const GoalCard({super.key, required this.goal, required this.cadence});
+  const GoalCard({
+    super.key,
+    required this.goal,
+    required this.cadence,
+    this.onTap,
+  });
 
   final Goal goal;
   final Cadence cadence;
+
+  /// Ketuk kartu (sementara membuka form ubah; detail target menyusul di T001-13).
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -71,58 +79,64 @@ class GoalCard extends StatelessWidget {
     final percent = g.percent.clamp(0, 100);
     return Semantics(
       container: true,
+      button: onTap != null,
+      onTap: onTap,
       label:
           '${g.name}, $percent persen, terkumpul ${g.saved} rupiah, kurang ${g.remaining} rupiah',
-      child: BauCard(
-        variant: BauCardVariant.elevated,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: BauSpace.md,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: BauSpace.md,
-              children: [
-                AccentShape(
-                  accent: accent,
-                  shape: avatarShape(g.shape),
-                  size: 24,
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(g.name, style: BauText.titleMd),
-                      Text(
-                        goalSubtitle(g),
-                        style: BauText.bodySm.copyWith(
-                          color: BauColors.onSurfaceVariant,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: BauCard(
+          variant: BauCardVariant.elevated,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: BauSpace.md,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: BauSpace.md,
+                children: [
+                  AccentShape(
+                    accent: accent,
+                    shape: avatarShape(g.shape),
+                    size: 24,
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(g.name, style: BauText.titleMd),
+                        Text(
+                          goalSubtitle(g),
+                          style: BauText.bodySm.copyWith(
+                            color: BauColors.onSurfaceVariant,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                BauBadge('$percent%'),
-              ],
-            ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                RupiahText(g.saved, style: BauText.headlineMd),
-                if (g.remaining > 0)
-                  Text(
-                    'Kurang ${formatRupiah(g.remaining)}',
-                    style: BauText.bodySm,
-                  ),
-              ],
-            ),
-            SegmentBar(percent: percent, accent: accentColor),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: BauBadge(pill.text, tone: pill.tone),
-            ),
-          ],
+                  BauBadge('$percent%'),
+                ],
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  RupiahText(g.saved, style: BauText.headlineMd),
+                  if (g.remaining > 0)
+                    Text(
+                      'Kurang ${formatRupiah(g.remaining)}',
+                      style: BauText.bodySm,
+                    ),
+                ],
+              ),
+              SegmentBar(percent: percent, accent: accentColor),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: BauBadge(pill.text, tone: pill.tone),
+              ),
+            ],
+          ),
         ),
       ),
     );

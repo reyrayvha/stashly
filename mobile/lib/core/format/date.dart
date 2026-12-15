@@ -1,0 +1,33 @@
+/// Format tanggal untuk tampilan (`16 Des 2026`) dan kontrak API (`YYYY-MM-DD`).
+/// Nama bulan Indonesia ditulis di sini, tanpa paket intl (docs/mobile-plan.md).
+const _bulan = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des', //
+];
+
+String formatDate(DateTime d) => '${d.day} ${_bulan[d.month - 1]} ${d.year}';
+
+String toApiDate(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+/// `YYYY-MM-DD` -> tanggal lokal tanpa jam; null bila bukan tanggal yang sah.
+DateTime? parseApiDate(String s) {
+  final m = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(s);
+  if (m == null) return null;
+  final y = int.parse(m[1]!), mo = int.parse(m[2]!), d = int.parse(m[3]!);
+  final date = DateTime(y, mo, d);
+  return date.year == y && date.month == mo && date.day == d ? date : null;
+}
+
+/// Hari ini tanpa jam, di zona perangkat.
+DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);

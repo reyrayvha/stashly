@@ -23,6 +23,7 @@ class BauTextField extends StatefulWidget {
     this.obscure = false,
     this.onChanged,
     this.maxMoney = 1000000000,
+    this.maxLength,
   });
 
   final String label;
@@ -36,6 +37,9 @@ class BauTextField extends StatefulWidget {
   final bool obscure;
   final ValueChanged<String>? onChanged;
   final int maxMoney;
+
+  /// Batas jumlah karakter untuk `text` (mis. nama target, 40).
+  final int? maxLength;
 
   @override
   State<BauTextField> createState() => _BauTextFieldState();
@@ -112,7 +116,10 @@ class _BauTextFieldState extends State<BauTextField> {
                       RupiahInputFormatter(max: widget.maxMoney),
                     ],
                     BauFieldKind.code6 => [InviteCodeFormatter()],
-                    BauFieldKind.text => const <TextInputFormatter>[],
+                    BauFieldKind.text => [
+                      if (widget.maxLength != null)
+                        LengthLimitingTextInputFormatter(widget.maxLength),
+                    ],
                   },
                   onChanged: widget.onChanged,
                 ),
