@@ -8,6 +8,7 @@ import '../features/goals/goal_detail_screen.dart';
 import '../features/goals/goal_form_screen.dart';
 import '../features/goals/goals_screen.dart';
 import '../features/radar/radar_screen.dart';
+import '../features/radar/subscription_form_screen.dart';
 import '../features/shell/shell_screen.dart';
 import '../features/shell/tab_placeholder.dart';
 import 'auth/auth_providers.dart';
@@ -91,6 +92,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/goals/:goalId/edit',
         builder: (_, state) =>
             GoalFormScreen(goalId: state.pathParameters['goalId']),
+      ),
+      GoRoute(
+        path: '/radar/new',
+        builder: (_, _) => const SubscriptionFormScreen(),
+      ),
+      GoRoute(
+        path: '/radar/:subscriptionId/edit',
+        builder: (_, state) => SubscriptionFormScreen(
+          subscriptionId: state.pathParameters['subscriptionId'],
+        ),
       ),
       GoRoute(
         path: '/family-plan',

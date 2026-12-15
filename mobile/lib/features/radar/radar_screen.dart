@@ -83,7 +83,15 @@ class RadarScreen extends ConsumerWidget {
               message: 'Langganan yang kamu catat akan muncul di sini dengan hitung mundur tagihannya.',
             ),
           ],
-          AsyncData(:final value) => [_Table(items: value.items)],
+          AsyncData(:final value) => [
+            _Table(items: value.items),
+            const SizedBox(height: BauSpace.lg),
+            BauButton(
+              label: '+ Langganan baru',
+              variant: BauButtonVariant.neutral,
+              onPressed: () => context.push('/radar/new'),
+            ),
+          ],
           AsyncError(:final error) => [
             BauBanner(
               error is ApiFailure
@@ -276,94 +284,102 @@ class _SubRow extends StatelessWidget {
     final yearly = sub.cycle == SubscriptionInputCycle.yearly;
     return Semantics(
       container: true,
+      button: true,
+      onTap: () => context.push('/radar/${sub.id}/edit'),
       label:
           '${sub.name}, ${subscriptionSubtitle(sub)}, ${sub.amount} rupiah${yearly ? ' per tahun' : ''}, $badgeText',
-      child: Container(
-        color: isUrgent(sub.daysUntilDue) ? BauColors.tertiaryContainer : null,
-        padding: const EdgeInsets.all(BauSpace.md),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 6,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: BauSpace.sm,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: AccentShape(
-                      accent: avatarAccent(sub.accent),
-                      shape: subscriptionShape(sub.accent),
-                      size: 14,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => context.push('/radar/${sub.id}/edit'),
+        child: Container(
+          color: isUrgent(sub.daysUntilDue)
+              ? BauColors.tertiaryContainer
+              : null,
+          padding: const EdgeInsets.all(BauSpace.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 6,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: BauSpace.sm,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: AccentShape(
+                        accent: avatarAccent(sub.accent),
+                        shape: subscriptionShape(sub.accent),
+                        size: 14,
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(sub.name, style: BauText.titleMd),
-                        Text(
-                          subscriptionSubtitle(sub),
-                          style: BauText.bodySm.copyWith(
-                            color: BauColors.onSurfaceVariant,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(sub.name, style: BauText.titleMd),
+                          Text(
+                            subscriptionSubtitle(sub),
+                            style: BauText.bodySm.copyWith(
+                              color: BauColors.onSurfaceVariant,
+                            ),
                           ),
-                        ),
-                        if (sub.familyPlanId != null)
-                          Semantics(
-                            button: true,
-                            label: 'Buka Family Plan ${sub.name}',
-                            onTap: () => context.push('/family-plan'),
-                            child: ExcludeSemantics(
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () => context.push('/family-plan'),
-                                child: Container(
-                                  constraints: const BoxConstraints(
-                                    minHeight: BauShape.minTouch - 24,
-                                  ),
-                                  alignment: Alignment.centerLeft,
-                                  child: Text(
-                                    'PATUNGAN >',
-                                    style: BauText.labelSm.copyWith(
-                                      color: BauColors.cobalt,
-                                      decoration: TextDecoration.underline,
+                          if (sub.familyPlanId != null)
+                            Semantics(
+                              button: true,
+                              label: 'Buka Family Plan ${sub.name}',
+                              onTap: () => context.push('/family-plan'),
+                              child: ExcludeSemantics(
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () => context.push('/family-plan'),
+                                  child: Container(
+                                    constraints: const BoxConstraints(
+                                      minHeight: BauShape.minTouch - 24,
+                                    ),
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      'PATUNGAN >',
+                                      style: BauText.labelSm.copyWith(
+                                        color: BauColors.cobalt,
+                                        decoration: TextDecoration.underline,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              flex: 4,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  RupiahText(sub.amount, style: BauText.titleMd),
-                  if (yearly)
-                    Text(
-                      'per tahun',
-                      style: BauText.bodySm.copyWith(
-                        color: BauColors.onSurfaceVariant,
+                        ],
                       ),
                     ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            SizedBox(
-              width: 72,
-              child: Align(
-                alignment: Alignment.topRight,
-                child: BauBadge(badgeText, tone: tone),
+              Expanded(
+                flex: 4,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    RupiahText(sub.amount, style: BauText.titleMd),
+                    if (yearly)
+                      Text(
+                        'per tahun',
+                        style: BauText.bodySm.copyWith(
+                          color: BauColors.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ],
+              SizedBox(
+                width: 72,
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: BauBadge(badgeText, tone: tone),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

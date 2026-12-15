@@ -12,6 +12,6 @@
 
 ## Mobile
 - [x] T002-10 Layar Radar sesuai mockup — SUB-010, SUB-011, SUB-012, SUB-031, SUB-032
-- [ ] T002-11 Form Tambah/Edit Langganan + arsip — SUB-001, SUB-002, SUB-004, SUB-005
+- [x] T002-11 Form Tambah/Edit Langganan + arsip — SUB-001, SUB-002, SUB-004, SUB-005
 - [ ] T002-12 Ketuk push → buka Radar (deep link `/radar`) — SUB-024
 - [ ] T002-13 Golden test Radar (4 baris, empty state)

@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -41,7 +43,9 @@ Goal goalWith({
 });
 
 /// API palsu: klien generate di atas [FakeAdapter] (urutan respons = urutan request).
-({StashlyApi api, FakeAdapter adapter}) fakeApi(List<Object> responses) {
+({StashlyApi api, FakeAdapter adapter, Dio dio}) fakeApi(
+  List<Object> responses,
+) {
   final adapter = FakeAdapter(responses);
   final dio = buildDio(
     baseUrl: 'http://x/v1',
@@ -49,7 +53,7 @@ Goal goalWith({
     onSessionExpired: () {},
     adapter: adapter,
   );
-  return (api: StashlyApi(dio), adapter: adapter);
+  return (api: StashlyApi(dio), adapter: adapter, dio: dio);
 }
 
 class _Tokens implements TokenSource {
