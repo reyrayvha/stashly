@@ -1,0 +1,121 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../features/auth/email_screen.dart';
+import '../features/auth/login_screen.dart';
+import '../features/shell/shell_screen.dart';
+import '../features/shell/tab_placeholder.dart';
+import 'auth/auth_providers.dart';
+import 'auth/auth_repository.dart';
+
+const _home = '/home';
+
+/// Tujuan balik aman: hanya path internal, bukan `//host`, bukan layar login/splash.
+String? safeFrom(String? from) {
+  if (from == null || !from.startsWith('/') || from.startsWith('//')) {
+    return null;
+  }
+  if (from.startsWith('/login') || from.startsWith('/splash')) return null;
+  return from;
+}
+
+/// Guard auth (AUTH-001/002, docs/mobile-plan.md §2.4). Fungsi murni supaya mudah diuji.
+/// 1. Status belum diketahui -> `/splash` (lokasi asal dibawa lewat `from`).
+/// 2. Tanpa sesi dan bukan `/login*` -> `/login?from=<asal>`.
+/// 3. Ada sesi dan di `/login*`, `/splash`, atau `/` -> `from` bila aman, selain itu `/home`.
+String? authRedirect(AsyncValue<AuthUser?> auth, Uri uri) {
+  final path = uri.path;
+  final isLogin = path.startsWith('/login');
+  final isSplash = path == '/splash';
+
+  if (auth.isLoading && !auth.hasValue) {
+    if (isSplash) return null;
+    final from = safeFrom(uri.toString());
+    return from == null
+        ? '/splash'
+        : '/splash?from=${Uri.encodeComponent(from)}';
+  }
+
+  final signedIn = auth.value != null;
+  if (!signedIn) {
+    if (isLogin) return null;
+    final from = isSplash
+        ? safeFrom(uri.queryParameters['from'])
+        : safeFrom(uri.toString());
+    return from == null ? '/login' : '/login?from=${Uri.encodeComponent(from)}';
+  }
+
+  if (isLogin || isSplash) {
+    return safeFrom(uri.queryParameters['from']) ?? _home;
+  }
+  if (path == '/') return _home;
+  return null;
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(authStateProvider, (_, _) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+
+  final router = GoRouter(
+    initialLocation: '/splash',
+    refreshListenable: refresh,
+    redirect: (context, state) =>
+        authRedirect(ref.read(authStateProvider), state.uri),
+    routes: [
+      GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
+      GoRoute(
+        path: '/login',
+        builder: (_, state) =>
+            LoginScreen(from: state.uri.queryParameters['from']),
+        routes: [
+          GoRoute(
+            path: 'email',
+            builder: (_, state) =>
+                EmailScreen(from: state.uri.queryParameters['from']),
+          ),
+        ],
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => ShellScreen(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: _home,
+                builder: (_, _) => const TabPlaceholder('Home'),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/goals',
+                builder: (_, _) => const TabPlaceholder('Goals'),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/radar',
+                builder: (_, _) => const TabPlaceholder('Radar'),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/co-save',
+                builder: (_, _) => const TabPlaceholder('Co-Save'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});

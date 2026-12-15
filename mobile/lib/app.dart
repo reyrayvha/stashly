@@ -1,21 +1,23 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/router.dart';
 import 'ui/theme.dart';
 
-/// Akar aplikasi. Navigasi (go_router) dan Riverpod ditambahkan di Fase 1.
-class StashlyApp extends StatelessWidget {
+/// Akar aplikasi: Riverpod + go_router + tema Bauhaus, locale Indonesia.
+class StashlyApp extends ConsumerWidget {
   const StashlyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp.router(
       title: 'Stashly',
       theme: bauTheme(),
       debugShowCheckedModeBanner: false,
       locale: const Locale('id'),
       supportedLocales: const [Locale('id')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: const Scaffold(body: Center(child: Text('STASHLY'))),
+      routerConfig: ref.watch(routerProvider),
     );
   }
 }

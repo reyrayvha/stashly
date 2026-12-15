@@ -20,6 +20,7 @@ class BauTextField extends StatefulWidget {
     this.errorText,
     this.helperText,
     this.enabled = true,
+    this.obscure = false,
     this.onChanged,
     this.maxMoney = 1000000000,
   });
@@ -30,6 +31,9 @@ class BauTextField extends StatefulWidget {
   final String? errorText;
   final String? helperText;
   final bool enabled;
+
+  /// Untuk password: teks disamarkan, tanpa saran dan koreksi otomatis.
+  final bool obscure;
   final ValueChanged<String>? onChanged;
   final int maxMoney;
 
@@ -90,6 +94,9 @@ class _BauTextFieldState extends State<BauTextField> {
                   controller: widget.controller,
                   focusNode: _focus,
                   enabled: widget.enabled,
+                  obscureText: widget.obscure,
+                  enableSuggestions: !widget.obscure,
+                  autocorrect: !widget.obscure,
                   style: style,
                   cursorColor: BauColors.ink,
                   cursorWidth: 2,
