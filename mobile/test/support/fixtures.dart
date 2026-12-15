@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dio/dio.dart' show ResponseBody;
 import 'package:stashly/api/stashly_api.dart';
 import 'package:stashly/core/http.dart';
 
@@ -63,5 +62,3 @@ Map<String, Object?> referenceGoalJson(int i) =>
     (jsonDecode(File('test/fixtures/reference/goals.json').readAsStringSync())
             as List<dynamic>)[i]
         as Map<String, Object?>;
-
-ResponseBody fakeJson(Object? body, [int status = 200]) => FakeAdapter.json(status, body);
