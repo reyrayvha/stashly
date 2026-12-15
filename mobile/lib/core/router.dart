@@ -7,6 +7,7 @@ import '../features/auth/login_screen.dart';
 import '../features/goals/goal_detail_screen.dart';
 import '../features/goals/goal_form_screen.dart';
 import '../features/goals/goals_screen.dart';
+import '../features/radar/radar_screen.dart';
 import '../features/shell/shell_screen.dart';
 import '../features/shell/tab_placeholder.dart';
 import 'auth/auth_providers.dart';
@@ -91,6 +92,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             GoalFormScreen(goalId: state.pathParameters['goalId']),
       ),
+      GoRoute(
+        path: '/family-plan',
+        builder: (_, _) => const ComingSoonScreen('Family Plan'),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => ShellScreen(shell: shell),
         branches: [
@@ -109,10 +114,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: '/radar',
-                builder: (_, _) => const TabPlaceholder('Radar'),
-              ),
+              GoRoute(path: '/radar', builder: (_, _) => const RadarScreen()),
             ],
           ),
           StatefulShellBranch(

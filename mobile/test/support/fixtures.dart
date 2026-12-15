@@ -62,3 +62,43 @@ Map<String, Object?> referenceGoalJson(int i) =>
     (jsonDecode(File('test/fixtures/reference/goals.json').readAsStringSync())
             as List<dynamic>)[i]
         as Map<String, Object?>;
+
+/// Data acuan Radar (mockup radar.html; hari ini 13 Des 2026): 4 langganan, Rp 340.900/bln.
+SubscriptionList referenceSubscriptions() => SubscriptionList.fromJson(
+  jsonDecode(
+    File('test/fixtures/reference/subscriptions.json').readAsStringSync(),
+  ) as Map<String, Object?>,
+);
+
+Map<String, Object?> subJson({
+  String name = 'Langganan',
+  int amount = 50000,
+  String cycle = 'monthly',
+  String date = '2026-12-20',
+  String? label,
+  String accent = 'blue',
+  int days = 10,
+  String? plan,
+  int? monthly,
+}) => {
+  'id': 's-$name',
+  'name': name,
+  'amount': amount,
+  'cycle': cycle,
+  'next_due_date': date,
+  'payment_label': label,
+  'accent': accent,
+  'auto_renew': true,
+  'days_until_due': days,
+  'monthly_equivalent': monthly ?? amount,
+  'family_plan_id': plan,
+};
+
+SubscriptionList subList(List<Map<String, Object?>> items, {int? gross}) =>
+    SubscriptionList.fromJson({
+      'items': items,
+      'monthly_gross':
+          gross ??
+          items.fold<int>(0, (a, e) => a + (e['monthly_equivalent']! as int)),
+      'active_count': items.length,
+    });

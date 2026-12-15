@@ -1,0 +1,10 @@
+{
+  "items": [
+    {"id": "01900000-0000-7000-8000-0000000000e1", "name": "Spotify Family", "amount": 86900, "cycle": "monthly", "next_due_date": "2026-12-16", "payment_label": "Gopay Auto", "accent": "red", "auto_renew": true, "days_until_due": 3, "monthly_equivalent": 86900, "family_plan_id": "01900000-0000-7000-8000-0000000000f1"},
+    {"id": "01900000-0000-7000-8000-0000000000e2", "name": "Netflix", "amount": 186000, "cycle": "monthly", "next_due_date": "2026-12-20", "payment_label": "BCA Debit", "accent": "blue", "auto_renew": true, "days_until_due": 7, "monthly_equivalent": 186000, "family_plan_id": "01900000-0000-7000-8000-0000000000f2"},
+    {"id": "01900000-0000-7000-8000-0000000000e3", "name": "Google One", "amount": 43000, "cycle": "monthly", "next_due_date": "2026-12-27", "payment_label": "OVO Auto", "accent": "yellow", "auto_renew": true, "days_until_due": 14, "monthly_equivalent": 43000, "family_plan_id": null},
+    {"id": "01900000-0000-7000-8000-0000000000e4", "name": "iCloud+ 50GB", "amount": 25000, "cycle": "monthly", "next_due_date": "2027-01-02", "payment_label": "Jago Card", "accent": "black", "auto_renew": true, "days_until_due": 20, "monthly_equivalent": 25000, "family_plan_id": null}
+  ],
+  "monthly_gross": 340900,
+  "active_count": 4
+}
