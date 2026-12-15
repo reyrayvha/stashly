@@ -346,29 +346,29 @@ Desain: **ADA** = mockup ada; **VARIAN** = mockup ada, varian state belum; **BEL
 | L18 | Sheet setor brankas + batalkan | VLT-010, 011, 013 | BELUM ADA | `createVaultEntry`, `reverseVaultEntry` | `VAULT_ARCHIVED`, `NOT_ENTRY_OWNER`, `ALREADY_REVERSED` | P1 |
 | L19 | Menu brankas (kode baru, arsip, keluar) | VLT-005..007 | BELUM ADA | `regenerateInviteCode`, `archiveVault`, `leaveVault` | `OWNER_CANNOT_LEAVE`, `NOT_VAULT_OWNER` | P1 |
 | L20 | Family Plan | FAM-012, 020..025 | VARIAN [family-plan.html](design/mockups/family-plan.html) | `listFamilyPlans`, `setPaymentStatus` | empty (belum ada plan), `HOST_ALWAYS_PAID`, `PERIOD_NOT_CURRENT` | P1 |
-| L21 | Form family plan + hapus | FAM-001, 002, 005, 007 | BELUM ADA | `createFamilyPlan`, `updateFamilyPlan`, `deleteFamilyPlan`, `listSubscriptions` (pilihan) | `SUBSCRIPTION_ALREADY_LINKED`, `SLOTS_IN_USE`, 404 | P1 |
-| L22 | Isi/ubah/kosongkan slot | FAM-004, 006 | BELUM ADA | `addFamilyPlanMember`, `renameFamilyPlanMember`, `removeFamilyPlanMember` | `PLAN_FULL`, `HOST_SLOT` | P1 |
-| L23 | Profil & Pengaturan | AUTH-006, 007, 011 | BELUM ADA | `getMe`, `updateMe`, `unregisterDevice` | 422 nama, izin OS ditolak | P0 |
-| L24 | Hapus akun (ketik HAPUS) | AUTH-020, 021 | BELUM ADA | `deleteMe` | menghapus, gagal, sukses → login | P0 |
-| L25 | State umum (loading, error jaringan, offline, 404) | — | BELUM ADA | — | — | P0 |
-| L26 | Ikon aplikasi, splash, feature graphic | PRD §8 | BELUM ADA | — | — | P0 (M3) |
+| L21 | Form family plan + hapus | FAM-001, 002, 005, 007 | ADA [family-plan-forms.html](design/mockups/family-plan-forms.html) | `createFamilyPlan`, `updateFamilyPlan`, `deleteFamilyPlan`, `listSubscriptions` (pilihan) | `SUBSCRIPTION_ALREADY_LINKED`, `SLOTS_IN_USE`, 404 | P1 |
+| L22 | Isi/ubah/kosongkan slot | FAM-004, 006 | ADA [family-plan-forms.html](design/mockups/family-plan-forms.html) | `addFamilyPlanMember`, `renameFamilyPlanMember`, `removeFamilyPlanMember` | `PLAN_FULL`, `HOST_SLOT` | P1 |
+| L23 | Profil & Pengaturan | AUTH-006, 007, 011 | ADA [profile.html](design/mockups/profile.html) | `getMe`, `updateMe`, `unregisterDevice` | 422 nama, izin OS ditolak | P0 |
+| L24 | Hapus akun (ketik HAPUS) | AUTH-020, 021 | ADA [profile.html](design/mockups/profile.html) | `deleteMe` | menghapus, gagal, sukses → login | P0 |
+| L25 | State umum (loading, error jaringan, offline, 404) | — | ADA [states.html](design/mockups/states.html) | — | — | P0 |
+| L26 | Ikon aplikasi, splash, feature graphic | PRD §8 | ADA [brand.html](design/mockups/brand.html), [brand/](design/brand/) | — | — | P0 (M3) |
 
 ### 4.2 Blocker desain (harus siap sebelum layar dikerjakan)
 | ID | Kebutuhan dari desainer | Memblokir | Fase |
 |---|---|---|---|
 | D-01 | Komponen dasar yang belum ada di mockup: input teks (default/fokus/error/disabled), tombol disabled & loading, dialog, bottom sheet, toast, skeleton, empty state | widget `lib/ui/` | 0 |
-| D-02 | State umum: loading, error jaringan, offline + cache, 404 | L25, semua layar | 0 |
+| D-02 | **Terpenuhi:** [states.html](design/mockups/states.html). State umum: loading, error jaringan, offline + cache, 404 | L25, semua layar | 0 |
 | D-03 | Splash + Login + form email (masuk/daftar/lupa password) | L1–L3 | 1 |
-| D-04 | Profil & Pengaturan + Hapus akun (dampak ke brankas bersama, ketik `HAPUS`) | L23–L24 | 1 |
+| D-04 | **Terpenuhi:** [profile.html](design/mockups/profile.html). Profil & Pengaturan + Hapus akun (dampak ke brankas bersama, ketik `HAPUS`) | L23–L24 | 1 |
 | D-05 | Pra-izin notifikasi | L12 | 1 (dipakai Fase 3) |
 | D-06 | Form target (keypad, Rp live, tanggal, aksen + bentuk, pratinjau simulasi) + sheet Setor/Tarik + detail target & riwayat (aksi Batalkan, arsip) | L7–L9 | 2 |
 | D-07 | Varian Goals: 0 target, tercapai, lewat tanggal | L6 | 2 |
 | D-08 | Form langganan (siklus, auto-renew, hint metode bayar) + varian Radar 0 langganan & `HARI INI` | L10–L11 | 3 |
 | D-09 | Varian Home: pengguna baru (empty per bagian), tanpa banner, `BARU` + quick action sheet | L4–L5 | 4 / 7 |
 | D-10 | Co-Save: empty/daftar, buat, gabung (6 kotak), bagikan, menu owner/anggota, sheet setor, varian 1 anggota / arsip / 100% | L13–L19 | 5 |
-| D-11 | Family Plan: empty, form plan (pilih langganan, stepper), isi/ubah slot, konfirmasi hapus plan/kosongkan slot; **penanda non-warna pada sel `SlotGrid`** (mis. sel BELUM bergaris diagonal) | L20–L22 | 6 |
+| D-11 | **Terpenuhi:** [family-plan-forms.html](design/mockups/family-plan-forms.html). Family Plan: empty, form plan (pilih langganan, stepper), isi/ubah slot, konfirmasi hapus plan/kosongkan slot; **penanda non-warna pada sel `SlotGrid`** (mis. sel BELUM bergaris diagonal) | L20–L22 | 6 |
 | D-12 | Target sentuh: konfirmasi bahwa area sentuh 48 dp untuk tombol LUNAS/BELUM, avatar, dan "Batalkan" tidak mengubah tata letak mockup | L14, L20 | 0 |
-| D-13 | Ikon aplikasi dan feature graphic | L26 | 7 |
+| D-13 | **Terpenuhi:** [brand.html](design/mockups/brand.html) + SVG di [design/brand/](design/brand/). Ikon aplikasi dan feature graphic | L26 | 7 |
 
 Layar boleh mulai dibangun **logikanya** (provider, test unit) sebelum desain siap, tetapi tidak di-merge sebagai layar final tanpa desain. Golden test baru dibuat setelah desain disetujui.
 
