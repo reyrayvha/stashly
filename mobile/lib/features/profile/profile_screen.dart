@@ -15,6 +15,7 @@ import '../../ui/bau_text_field.dart';
 import '../../ui/bau_toast.dart';
 import '../../ui/skeleton_block.dart';
 import '../../ui/tokens.dart';
+import '../../core/push/push_providers.dart';
 import 'profile_providers.dart';
 
 const displayNameMax = 24;
@@ -159,6 +160,10 @@ class _BodyState extends ConsumerState<_Body> {
   Future<void> _signOut() async {
     setState(() => _signingOut = true);
     try {
+      await unregisterPushToken(
+        client: ref.read(pushClientProvider),
+        api: ref.read(apiProvider),
+      );
       await ref.read(authRepositoryProvider).signOut();
       clearUserData(ref);
     } on Object {

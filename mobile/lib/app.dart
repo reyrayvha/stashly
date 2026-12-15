@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/push/push_providers.dart';
 import 'core/router.dart';
 import 'ui/theme.dart';
 
@@ -10,6 +11,7 @@ class StashlyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(pushRegistrarProvider);
     return MaterialApp.router(
       title: 'Stashly',
       theme: bauTheme(),

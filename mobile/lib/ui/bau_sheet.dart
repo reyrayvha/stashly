@@ -9,9 +9,11 @@ Future<T?> showBauSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
   String? title,
+  bool useRootNavigator = false,
 }) {
   return showModalBottomSheet<T>(
     context: context,
+    useRootNavigator: useRootNavigator,
     isScrollControlled: true,
     backgroundColor: BauColors.card,
     shape: const RoundedRectangleBorder(

@@ -8,6 +8,8 @@ import 'core/api_providers.dart';
 import 'core/auth/auth_providers.dart';
 import 'core/auth/firebase_auth_repository.dart';
 import 'core/env.dart';
+import 'core/push/push_client.dart';
+import 'core/push/push_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +35,7 @@ Future<void> main() async {
         if (auth != null) ...[
           authRepositoryProvider.overrideWithValue(auth),
           tokenSourceProvider.overrideWithValue(auth),
+          pushClientProvider.overrideWithValue(FirebasePushClient()),
         ],
       ],
       child: const StashlyApp(),
