@@ -1,0 +1,91 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/failure.dart';
+import '../../ui/bau_badge.dart';
+import '../../ui/bau_banner.dart';
+import '../../ui/bau_button.dart';
+import '../../ui/empty_state.dart';
+import '../../ui/skeleton_block.dart';
+import '../../ui/tokens.dart';
+import 'goal_card.dart';
+import 'goals_providers.dart';
+
+/// Tab Goals: judul + badge `N AKTIF` (GOAL-006) dan kartu target (GOAL-030/031).
+/// Modul simulasi (T001-11), form (T001-12), dan setor/tarik (T001-13) menyusul.
+class GoalsScreen extends ConsumerWidget {
+  const GoalsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final goals = ref.watch(goalsProvider);
+    final cadence = ref.watch(cadenceProvider);
+    return ListView(
+      padding: const EdgeInsets.all(BauSpace.pageMargin),
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('TABUNGAN PRIBADI', style: BauText.labelSm),
+                  Semantics(
+                    header: true,
+                    child: const Text(
+                      'TARGET & SIMULASI',
+                      style: BauText.headlineLg,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (goals.hasValue)
+              BauBadge(
+                '${goals.requireValue.length} AKTIF',
+                tone: BauBadgeTone.cobalt,
+              ),
+          ],
+        ),
+        const SizedBox(height: BauSpace.lg),
+        ...switch (goals) {
+          AsyncData(:final value) when value.isEmpty => [
+            const EmptyState(
+              title: 'Belum ada target',
+              message: 'Target tabungan yang kamu buat akan muncul di sini.',
+            ),
+          ],
+          AsyncData(:final value) => [
+            for (final g in value) ...[
+              GoalCard(goal: g, cadence: cadence),
+              const SizedBox(height: BauSpace.lg),
+            ],
+          ],
+          AsyncError(:final error) => [
+            BauBanner(
+              error is ApiFailure
+                  ? error.message
+                  : 'Terjadi kesalahan. Coba lagi.',
+              tone: error is UnavailableFailure
+                  ? BauBannerTone.info
+                  : BauBannerTone.error,
+            ),
+            const SizedBox(height: BauSpace.md),
+            BauButton(
+              label: 'Coba lagi',
+              variant: BauButtonVariant.neutral,
+              onPressed: () => ref.invalidate(goalsProvider),
+            ),
+          ],
+          _ => [
+            for (var i = 0; i < 2; i++) ...const [
+              SkeletonBlock(height: 180),
+              SizedBox(height: BauSpace.lg),
+            ],
+          ],
+        },
+      ],
+    );
+  }
+}

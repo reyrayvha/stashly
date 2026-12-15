@@ -4,5 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
 
 void main() {
-  runApp(const ProviderScope(child: StashlyApp()));
+  // Tanpa percobaan ulang otomatis: kegagalan API ditampilkan dengan tombol Coba lagi.
+  runApp(ProviderScope(retry: (_, _) => null, child: const StashlyApp()));
 }

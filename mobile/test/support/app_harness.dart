@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:stashly/app.dart';
@@ -21,14 +22,19 @@ class AppHarness {
 
   static Future<AppHarness> start(
     WidgetTester tester,
-    FakeAuthRepository auth,
-  ) async {
+    FakeAuthRepository auth, {
+    List<Override> overrides = const [],
+  }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [authRepositoryProvider.overrideWithValue(auth)],
+        retry: (_, _) => null,
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          ...overrides,
+        ],
         child: const StashlyApp(),
       ),
     );

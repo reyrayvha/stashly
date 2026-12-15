@@ -9,7 +9,7 @@
 - [x] T001-06 Test otorisasi: goal milik user lain → 404 di semua endpoint — AUTH-031
 
 ## Mobile
-- [ ] T001-10 Layar Goals sesuai mockup + provider `goalsProvider` — GOAL-006, GOAL-030, GOAL-031
+- [x] T001-10 Layar Goals sesuai mockup + provider `goalsProvider` — GOAL-006, GOAL-030, GOAL-031
 - [ ] T001-11 Modul auto-simulasi: toggle tersimpan lokal + pemilih target — GOAL-024, GOAL-025, GOAL-022, GOAL-023
 - [ ] T001-12 Form Target Baru/Edit + validasi klien (sama dengan server) — GOAL-001, GOAL-002, GOAL-004
 - [ ] T001-13 Bottom sheet Setor/Tarik + detail target dengan riwayat & batalkan — GOAL-010..013
