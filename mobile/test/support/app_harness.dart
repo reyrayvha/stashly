@@ -4,13 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:stashly/api/stashly_api.dart';
 import 'package:stashly/app.dart';
 import 'package:stashly/core/auth/auth_providers.dart';
 import 'package:stashly/core/cache/app_database.dart';
 import 'package:stashly/core/cache/db_providers.dart';
 import 'package:stashly/core/router.dart';
+import 'package:stashly/features/home/home_providers.dart';
 
 import 'fake_auth.dart';
+import 'fixtures.dart';
 
 class AppHarness {
   AppHarness(this.tester, this.auth);
@@ -28,6 +31,7 @@ class AppHarness {
     FakeAuthRepository auth, {
     List<Override> overrides = const [],
     AppDatabase? db,
+    bool stubDashboard = true,
   }) async {
     final database = db ?? AppDatabase(NativeDatabase.memory());
     tester.view.physicalSize = const Size(390, 844);
@@ -39,6 +43,11 @@ class AppHarness {
         overrides: [
           authRepositoryProvider.overrideWithValue(auth),
           appDatabaseProvider.overrideWithValue(database),
+          // Home dibuka lebih dulu setelah login; tanpa stub ia memakan respons palsu milik layar yang diuji.
+          if (stubDashboard)
+            dashboardProvider.overrideWith(
+              (ref) async => Dashboard.fromJson(dashboardJson()),
+            ),
           ...overrides,
         ],
         child: const StashlyApp(),

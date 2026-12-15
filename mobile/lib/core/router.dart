@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../features/auth/email_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/goals/goal_detail_screen.dart';
+import '../features/home/home_screen.dart';
 import '../features/goals/goal_form_screen.dart';
 import '../features/family_plan/family_plan_screen.dart';
 import '../features/co_save/co_save_screen.dart';
@@ -143,10 +144,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: _home,
-                builder: (_, _) => const TabPlaceholder('Home'),
-              ),
+              GoRoute(path: _home, builder: (_, _) => const HomeScreen()),
             ],
           ),
           StatefulShellBranch(

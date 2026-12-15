@@ -213,3 +213,64 @@ Map<String, Object?> entryJson({
 
 Object ledgerPage(List<Map<String, Object?>> items, {String? next}) =>
     FakeAdapter.json(200, {'items': items, 'next_cursor': next});
+
+/// Data acuan Home (mockup home.html): Rp 14.850.000, +12%, burn Rp 143.400, harian Rp 75.000,
+/// satu langganan H-3 (Spotify), dua target, satu brankas, dua family plan.
+Map<String, Object?> dashboardJson({
+  int total = 14850000,
+  Object? growth = 12,
+  int goalCount = 2,
+  int vaultCount = 1,
+  int burn = 143400,
+  int daily = 75000,
+  List<Map<String, Object?>>? dueSoon,
+  List<Object?>? goals,
+  List<Map<String, Object?>>? vaults,
+  List<Map<String, Object?>>? plans,
+}) => {
+  'total_savings': total,
+  'growth_percent_this_month': growth,
+  'goal_count': goalCount,
+  'vault_count': vaultCount,
+  'monthly_net_burn': burn,
+  'monthly_gross': 340900,
+  'daily_target': daily,
+  'due_soon':
+      dueSoon ??
+      [
+        {
+          ...subJson(
+            name: 'Spotify Family',
+            amount: 86900,
+            date: '2026-12-16',
+            label: 'Gopay Auto',
+            accent: 'red',
+            days: 3,
+          ),
+        },
+      ],
+  'goals':
+      goals ??
+      (jsonDecode(
+        File('test/fixtures/reference/goals.json').readAsStringSync(),
+      ) as List<Object?>).take(2).toList(),
+  'vaults': vaults ?? [vaultJson()],
+  'family_plans':
+      plans ??
+      [
+        {
+          'id': 'p1',
+          'name': 'Netflix',
+          'filled_slots': 4,
+          'total_slots': 4,
+          'unpaid_count': 1,
+        },
+        {
+          'id': 'p2',
+          'name': 'Spotify',
+          'filled_slots': 5,
+          'total_slots': 6,
+          'unpaid_count': 2,
+        },
+      ],
+};
