@@ -6,6 +6,7 @@ import '../features/auth/email_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/goals/goal_detail_screen.dart';
 import '../features/goals/goal_form_screen.dart';
+import '../features/family_plan/family_plan_screen.dart';
 import '../features/goals/goals_screen.dart';
 import '../features/radar/radar_screen.dart';
 import '../features/radar/subscription_form_screen.dart';
@@ -105,7 +106,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/family-plan',
-        builder: (_, _) => const ComingSoonScreen('Family Plan'),
+        builder: (_, _) => const FamilyPlanScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => ShellScreen(shell: shell),

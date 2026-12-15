@@ -8,7 +8,7 @@
 - [x] T004-05 Test otorisasi: plan milik host lain → 404
 
 ## Mobile
-- [ ] T004-10 Layar Family Plan sesuai mockup + warna status konsisten — FAM-012, FAM-020..022, FAM-025
+- [x] T004-10 Layar Family Plan sesuai mockup + warna status konsisten — FAM-012, FAM-020..022, FAM-025
 - [ ] T004-11 Form buat/edit plan (pilih langganan opsional) — FAM-001, FAM-002, FAM-005
 - [ ] T004-12 Isi/ubah/kosongkan slot — FAM-004, FAM-006
 - [ ] T004-13 Golden test: Netflix 4/4 dengan 1 BELUM, Spotify 5/6 dengan 2 BELUM

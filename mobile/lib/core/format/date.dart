@@ -38,6 +38,13 @@ const _bulanPenuh = [
 /// Header bulan: `DESEMBER 2026` (SUB-031).
 String formatMonthYear(DateTime d) => '${_bulanPenuh[d.month - 1]} ${d.year}';
 
+/// Periode `2026-12` menjadi `DES 2026` (FAM-020). Format tak dikenal dikembalikan apa adanya.
+String formatPeriod(String period) {
+  final m = RegExp(r'^(\d{4})-(0[1-9]|1[0-2])$').firstMatch(period);
+  if (m == null) return period;
+  return '${_bulan[int.parse(m.group(2)!) - 1].toUpperCase()} ${m.group(1)}';
+}
+
 /// Tanggal tagih tanpa tahun: `16 Des`, `02 Jan` (SUB-012).
 String formatDayMonth(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')} ${_bulan[d.month - 1]}';

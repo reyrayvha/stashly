@@ -1,0 +1,93 @@
+[
+  {
+    "id": "fp-netflix",
+    "name": "Netflix Premium",
+    "price": 186000,
+    "total_slots": 4,
+    "filled_slots": 4,
+    "share_per_slot": 46500,
+    "host_net_cost": 46500,
+    "period": "2026-12",
+    "unpaid_count": 1,
+    "subscription_id": "01900000-0000-7000-8000-0000000000e2",
+    "members": [
+      {
+        "id": "m-n1",
+        "slot_no": 1,
+        "display_name": "Raka",
+        "is_host": true,
+        "status": "paid"
+      },
+      {
+        "id": "m-n2",
+        "slot_no": 2,
+        "display_name": "Nadia",
+        "is_host": false,
+        "status": "paid"
+      },
+      {
+        "id": "m-n3",
+        "slot_no": 3,
+        "display_name": "Bima",
+        "is_host": false,
+        "status": "unpaid"
+      },
+      {
+        "id": "m-n4",
+        "slot_no": 4,
+        "display_name": "Siti",
+        "is_host": false,
+        "status": "paid"
+      }
+    ]
+  },
+  {
+    "id": "fp-spotify",
+    "name": "Spotify Family",
+    "price": 86900,
+    "total_slots": 6,
+    "filled_slots": 5,
+    "share_per_slot": 14500,
+    "host_net_cost": 28900,
+    "period": "2026-12",
+    "unpaid_count": 2,
+    "subscription_id": "01900000-0000-7000-8000-0000000000e1",
+    "members": [
+      {
+        "id": "m-s1",
+        "slot_no": 1,
+        "display_name": "Raka",
+        "is_host": true,
+        "status": "paid"
+      },
+      {
+        "id": "m-s2",
+        "slot_no": 2,
+        "display_name": "Bagas Pratama",
+        "is_host": false,
+        "status": "unpaid"
+      },
+      {
+        "id": "m-s3",
+        "slot_no": 3,
+        "display_name": "Dewi",
+        "is_host": false,
+        "status": "unpaid"
+      },
+      {
+        "id": "m-s4",
+        "slot_no": 4,
+        "display_name": "Nadia",
+        "is_host": false,
+        "status": "paid"
+      },
+      {
+        "id": "m-s5",
+        "slot_no": 5,
+        "display_name": "Siti",
+        "is_host": false,
+        "status": "paid"
+      }
+    ]
+  }
+]
