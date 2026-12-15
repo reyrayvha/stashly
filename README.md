@@ -2,7 +2,7 @@
 
 Pencatat target tabungan, radar langganan digital (pengingat H-3), tabungan bareng (co-saving), dan pengelola family plan. Dibuat untuk mahasiswa dan pekerja muda Indonesia.
 
-> Status: **fase spesifikasi**. Kode belum dibuat. Mulai dari [`docs/specs/000-foundation/tasks.md`](docs/specs/000-foundation/tasks.md).
+> Status: backend dan aplikasi Android untuk fitur 000–005 sudah dibuat. Sisa: [deploy staging](docs/deploy-staging.md) dan uji di HP asli.
 
 ## Peta dokumen
 | Dokumen | Isi |
@@ -23,8 +23,8 @@ Pencatat target tabungan, radar langganan digital (pengingat H-3), tabungan bare
 
 ## Struktur repo
 ```
-backend/   Rust (Axum + SQLx)        — belum di-scaffold
-mobile/    Flutter                   — belum di-scaffold
+backend/   Rust (Axum + SQLx)
+mobile/    Flutter (Android)
 api/       openapi.yaml (kontrak)
 docs/      PRD, spec, ADR, desain
 ```
@@ -39,5 +39,5 @@ Bug kecil tidak perlu spec baru. Cukup test + perbaikan.
 
 ## Prasyarat development
 - Rust stable (sudah terpasang), PostgreSQL 16+ (lokal atau Docker), sqlx-cli.
-- Flutter 3.50+ (**belum terpasang** di mesin ini), Android Studio / SDK 36.
+- Flutter 3.50+, Android Studio / SDK 36.
 - Proyek Firebase (Auth + Cloud Messaging) dan file service account untuk backend.

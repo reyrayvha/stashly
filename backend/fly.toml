@@ -1,0 +1,36 @@
+# Staging (T000-46). Langkah deploy: docs/deploy-staging.md
+app = "stashly-staging"
+primary_region = "sin"
+
+[build]
+
+[env]
+PORT = "8080"
+RUST_LOG = "info"
+JOB_INTERVAL_SECS = "60"
+FIREBASE_PROJECT_ID = "stashly-dev-b3bec"
+GOOGLE_APPLICATION_CREDENTIALS = "/secrets/firebase.json"
+
+# Secret FIREBASE_SA_B64 (base64) ditulis Fly sebagai file saat mesin menyala.
+[[files]]
+guest_path = "/secrets/firebase.json"
+secret_name = "FIREBASE_SA_B64"
+
+# Mesin tidak boleh tidur: loop pengingat berjalan di proses yang sama (PRD, risiko host "tidur").
+[http_service]
+internal_port = 8080
+force_https = true
+auto_stop_machines = "off"
+auto_start_machines = true
+min_machines_running = 1
+
+[[http_service.checks]]
+method = "GET"
+path = "/v1/healthz"
+interval = "30s"
+timeout = "5s"
+grace_period = "20s"
+
+[[vm]]
+size = "shared-cpu-1x"
+memory = "256mb"
