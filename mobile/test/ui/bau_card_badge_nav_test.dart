@@ -149,7 +149,9 @@ void main() {
     );
     final yellow = tester
         .widgetList<Container>(find.byType(Container))
-        .where((c) => c.color == BauColors.cadmium);
+        .where(
+          (c) => (c.decoration as BoxDecoration?)?.color == BauColors.cadmium,
+        );
     expect(yellow.length, 1);
   });
 }
