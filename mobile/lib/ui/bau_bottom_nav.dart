@@ -45,41 +45,47 @@ class BauBottomNav extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 72,
-          child: Row(
-            children: [
-              for (var i = 0; i < half; i++) tab(i),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: BauSpace.sm),
-                child: Semantics(
-                  button: true,
-                  label: 'Tambah',
-                  onTap: onQuickAdd,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: onQuickAdd,
-                    child: Container(
-                      width: BauShape.minTouch,
-                      height: BauShape.minTouch,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: BauColors.signalRed,
-                        border: Border.all(
-                          color: BauColors.ink,
-                          width: BauShape.border,
+          height: 70,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: BauSpace.sm),
+            child: Row(
+              children: [
+                for (var i = 0; i < half; i++) tab(i),
+                // Naik 10 px dari tengah, seperti mockup (-mt-5).
+                Expanded(
+                  child: Align(
+                    alignment: const Alignment(0, -10 / 11),
+                    child: Semantics(
+                      button: true,
+                      label: 'Tambah',
+                      onTap: onQuickAdd,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onQuickAdd,
+                        child: Container(
+                          width: BauShape.minTouch,
+                          height: BauShape.minTouch,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: BauColors.signalRed,
+                            border: Border.all(
+                              color: BauColors.ink,
+                              width: BauShape.border,
+                            ),
+                            boxShadow: BauShadow.quickAdd,
+                          ),
+                          child: const BauIcon(
+                            BauIconKind.plus,
+                            color: BauColors.ink,
+                          ),
                         ),
-                        boxShadow: BauShadow.quickAdd,
-                      ),
-                      child: const BauIcon(
-                        BauIconKind.plus,
-                        color: BauColors.ink,
                       ),
                     ),
                   ),
                 ),
-              ),
-              for (var i = half; i < items.length; i++) tab(i),
-            ],
+                for (var i = half; i < items.length; i++) tab(i),
+              ],
+            ),
           ),
         ),
       ),
@@ -109,19 +115,34 @@ class _NavTab extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
-          child: Container(
-            margin: const EdgeInsets.all(BauSpace.xs),
-            color: selected ? BauColors.cadmium : null,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                BauIcon(item.icon, size: 24),
-                const SizedBox(height: 2),
-                Text(
-                  item.label.toUpperCase(),
-                  style: BauText.labelSm.copyWith(fontSize: 10),
+          child: Center(
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: BauSpace.xs),
+              decoration: BoxDecoration(
+                color: selected ? BauColors.cadmium : null,
+                border: Border.all(
+                  color: selected ? BauColors.ink : BauColors.card,
+                  width: BauShape.border,
                 ),
-              ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: BauSpace.xs,
+                children: [
+                  BauIcon(item.icon, size: 20, filled: selected),
+                  SizedBox(
+                    height: 16,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        item.label.toUpperCase(),
+                        style: BauText.labelSm,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

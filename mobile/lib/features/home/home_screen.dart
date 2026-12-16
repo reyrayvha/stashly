@@ -12,11 +12,11 @@ import '../../ui/bau_badge.dart';
 import '../../ui/bau_banner.dart';
 import '../../ui/bau_button.dart';
 import '../../ui/empty_state.dart';
+import '../../ui/icons/bau_icons.dart';
 import '../../ui/rupiah_text.dart';
-import '../../ui/segment_bar.dart';
 import '../../ui/skeleton_block.dart';
 import '../../ui/tokens.dart';
-import '../goals/goal_card.dart' show avatarAccent, avatarShape;
+import '../goals/goal_card.dart' show accentTone, avatarAccent, avatarShape;
 import 'home_providers.dart';
 
 /// Badge pertumbuhan (HOME-003/004): `BARU` bila tidak ada pembanding, `+x% BLN INI`, atau `-x% BLN INI` (merah).
@@ -82,10 +82,12 @@ class _Body extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: BauSpace.lg,
       children: [
         _Hero(d: d),
-        if (d.dueSoon.isNotEmpty) _DueBanner(items: d.dueSoon),
+        if (d.dueSoon.isNotEmpty) ...[
+          const SizedBox(height: BauSpace.lg),
+          _DueBanner(items: d.dueSoon),
+        ],
         _Section(
           title: 'TARGET PRIBADI',
           link: d.goals.isEmpty ? null : 'LIHAT SEMUA',
@@ -126,6 +128,7 @@ class _Body extends StatelessWidget {
                   children: [for (final v in d.vaults) _VaultTile(vault: v)],
                 ),
         ),
+        const SizedBox(height: BauSpace.md),
         _FamilyShortcut(plans: d.familyPlans),
       ],
     );
@@ -157,8 +160,13 @@ class _Hero extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Expanded(
-                      child: Text('TOTAL TABUNGAN', style: BauText.labelSm),
+                    Expanded(
+                      child: Text(
+                        'TOTAL TABUNGAN',
+                        style: BauText.labelSm.copyWith(
+                          color: BauColors.onSurfaceVariant,
+                        ),
+                      ),
                     ),
                     BauBadge(badge.text, tone: badge.tone),
                   ],
@@ -185,7 +193,6 @@ class _Hero extends StatelessWidget {
                       amount: d.monthlyNetBurn,
                     ),
                   ),
-                  Container(width: BauShape.border, color: BauColors.card),
                   Expanded(
                     child: _Burn(label: 'TARGET HARIAN', amount: d.dailyTarget),
                   ),
@@ -286,17 +293,33 @@ class _DueBanner extends StatelessWidget {
                     BauBadge(days, tone: BauBadgeTone.red),
                   ],
                 ),
-                Text(
-                  s.autoRenew
-                      ? '${s.name} \u2014 Auto-Debit'.toUpperCase()
-                      : s.name.toUpperCase(),
-                  style: BauText.titleMd,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: BauSpace.md,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: BauSpace.xs,
+                        children: [
+                          Text(
+                            s.autoRenew
+                                ? '${s.name} \u2014 Auto-Debit'.toUpperCase()
+                                : s.name.toUpperCase(),
+                            style: BauText.titleMd,
+                          ),
+                          Text(
+                            '$verb$when$from \u2022 ${formatRupiah(s.amount)}',
+                            style: BauText.bodySm,
+                          ),
+                          if (more > 0)
+                            Text('+$more lainnya', style: BauText.labelSm),
+                        ],
+                      ),
+                    ),
+                    const BauIcon(BauIconKind.arrow),
+                  ],
                 ),
-                Text(
-                  '$verb$when$from \u2022 ${formatRupiah(s.amount)}',
-                  style: BauText.bodySm,
-                ),
-                if (more > 0) Text('+$more lainnya', style: BauText.labelSm),
               ],
             ),
           ),
@@ -323,42 +346,53 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: BauSpace.md,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(title, style: BauText.labelLg),
+        // Tinggi 48 = jarak atas 16 + teks + jarak bawah 12 pada mockup, sekaligus area sentuh tautan.
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: BauShape.minTouch),
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(title, style: BauText.labelLg),
+                ),
               ),
-            ),
-            if (link != null)
-              Semantics(
-                link: true,
-                onTap: onLink,
-                child: ExcludeSemantics(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: onLink,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minHeight: BauShape.minTouch,
-                      ),
-                      child: Center(
-                        child: Text(
-                          link!,
-                          style: BauText.labelSm.copyWith(
-                            color: BauColors.cobalt,
-                            decoration: TextDecoration.underline,
+              if (link != null)
+                Semantics(
+                  link: true,
+                  onTap: onLink,
+                  child: ExcludeSemantics(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onLink,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minHeight: BauShape.minTouch,
+                          minWidth: BauShape.minTouch,
+                        ),
+                        child: Center(
+                          widthFactor: 1,
+                          child: DecoratedBox(
+                            decoration: const BoxDecoration(
+                              border: Border(
+                                bottom: BorderSide(color: BauColors.cobalt),
+                              ),
+                            ),
+                            child: Text(
+                              link!,
+                              style: BauText.labelSm.copyWith(
+                                color: BauColors.cobalt,
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
         child,
       ],
@@ -391,10 +425,11 @@ class _GoalTile extends StatelessWidget {
             decoration: BoxDecoration(
               color: BauColors.card,
               border: Border.all(color: BauColors.ink, width: BauShape.border),
-              boxShadow: BauShadow.sm,
+              boxShadow: BauShadow.md,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               spacing: BauSpace.md,
               children: [
                 Row(
@@ -405,22 +440,71 @@ class _GoalTile extends StatelessWidget {
                       shape: avatarShape(g.shape),
                       size: 20,
                     ),
-                    BauBadge('$percent%'),
+                    BauBadge(
+                      '$percent%',
+                      tone: accentTone(accent),
+                      padding: const EdgeInsets.all(BauSpace.xs),
+                    ),
                   ],
                 ),
-                Text(g.name.toUpperCase(), style: BauText.titleMd),
-                RupiahText(
-                  g.saved,
-                  style: BauText.bodySm.copyWith(
-                    color: BauColors.onSurfaceVariant,
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: BauSpace.xs,
+                  children: [
+                    Text(g.name.toUpperCase(), style: BauText.titleMd),
+                    RupiahText(
+                      g.saved,
+                      style: BauText.bodySm.copyWith(
+                        color: BauColors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
-                SegmentBar(percent: percent, accent: color, segments: 5),
+                _TileBar(percent: percent, color: color),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Bar progres tipis 12 px pada kartu target: isi penuh warna aksen dengan garis ink di ujungnya.
+class _TileBar extends StatelessWidget {
+  const _TileBar({required this.percent, required this.color});
+
+  final int percent;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 12,
+      alignment: Alignment.centerLeft,
+      decoration: BoxDecoration(
+        color: BauColors.paper,
+        border: Border.all(color: BauColors.ink, width: BauShape.border),
+      ),
+      child: percent == 0
+          ? null
+          : FractionallySizedBox(
+              widthFactor: percent / 100,
+              heightFactor: 1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: color,
+                  border: percent == 100
+                      ? null
+                      : const Border(
+                          right: BorderSide(
+                            color: BauColors.ink,
+                            width: BauShape.border,
+                          ),
+                        ),
+                ),
+              ),
+            ),
     );
   }
 }
@@ -452,7 +536,7 @@ class _VaultTile extends StatelessWidget {
             decoration: BoxDecoration(
               color: BauColors.card,
               border: Border.all(color: BauColors.ink, width: BauShape.border),
-              boxShadow: BauShadow.sm,
+              boxShadow: BauShadow.md,
             ),
             child: Row(
               spacing: BauSpace.md,
@@ -467,9 +551,17 @@ class _VaultTile extends StatelessWidget {
                         children: [
                           BauBadge(
                             '${v.memberCount} ANGGOTA',
-                            tone: BauBadgeTone.cobalt,
+                            tone: BauBadgeTone.soft,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: BauSpace.xs,
+                            ),
                           ),
-                          Text('$percent%', style: BauText.labelSm),
+                          Text(
+                            '$percent%',
+                            style: BauText.labelSm.copyWith(
+                              color: BauColors.onSurfaceVariant,
+                            ),
+                          ),
                         ],
                       ),
                       Text(v.name.toUpperCase(), style: BauText.titleMd),
@@ -488,7 +580,7 @@ class _VaultTile extends StatelessWidget {
                   children: [
                     for (final (i, a) in avatars.indexed)
                       Align(
-                        widthFactor: i == avatars.length - 1 ? 1 : 0.72,
+                        widthFactor: i == avatars.length - 1 ? 1 : 0.75,
                         child: BauAvatar(
                           name: a.initial ?? '?',
                           accent: avatarAccent(a.accent ?? Accent.blue),
@@ -543,19 +635,38 @@ class _FamilyShortcut extends StatelessWidget {
             decoration: BoxDecoration(
               color: BauColors.cobalt,
               border: Border.all(color: BauColors.ink, width: BauShape.border),
-              boxShadow: BauShadow.sm,
+              boxShadow: BauShadow.md,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: BauSpace.xs,
+            child: Row(
+              spacing: BauSpace.md,
               children: [
-                Text(
-                  'FAMILY PLAN',
-                  style: BauText.labelLg.copyWith(color: BauColors.onCobalt),
+                const BauIcon(
+                  BauIconKind.familyPlan,
+                  color: BauColors.onCobalt,
                 ),
-                Text(
-                  summary,
-                  style: BauText.bodySm.copyWith(color: BauColors.onCobalt),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'FAMILY PLAN PATUNGAN',
+                        style: BauText.titleMd.copyWith(
+                          color: BauColors.onCobalt,
+                        ),
+                      ),
+                      Text(
+                        summary,
+                        style: BauText.bodySm.copyWith(
+                          color: BauColors.onCobalt,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const BauIcon(
+                  BauIconKind.chevron,
+                  size: 20,
+                  color: BauColors.onCobalt,
                 ),
               ],
             ),

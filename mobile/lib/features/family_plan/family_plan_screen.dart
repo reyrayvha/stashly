@@ -51,6 +51,13 @@ class FamilyPlanScreen extends ConsumerWidget {
     return BauFormShell(
       title: 'Family Plan',
       fallback: '/radar',
+      trailing: switch (plans.value) {
+        final v? when v.isNotEmpty => BauBadge(
+          formatPeriod(v.first.period),
+          tone: BauBadgeTone.yellow,
+        ),
+        _ => null,
+      },
       child: Padding(
         padding: const EdgeInsets.all(BauSpace.pageMargin),
         child: Column(
@@ -66,13 +73,6 @@ class FamilyPlanScreen extends ConsumerWidget {
               ),
             ],
             AsyncData(:final value) => [
-              Align(
-                alignment: Alignment.centerRight,
-                child: BauBadge(
-                  formatPeriod(value.first.period),
-                  tone: BauBadgeTone.yellow,
-                ),
-              ),
               for (var i = 0; i < value.length; i++)
                 _PlanCard(plan: value[i], index: i),
               BauButton(
@@ -158,56 +158,79 @@ class _PlanCardState extends ConsumerState<_PlanCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              color: headerBg,
-              padding: const EdgeInsets.all(BauSpace.lg),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          plan.name.toUpperCase(),
-                          style: BauText.titleMd.copyWith(color: headerFg),
-                        ),
-                        Text(
-                          priceLine(plan),
-                          style: BauText.bodySm.copyWith(
-                            color: dark ? BauColors.cadmium : headerFg,
-                          ),
-                        ),
-                      ],
+            // Seluruh kepala kartu membuka form ubah; `UBAH` hanya penandanya.
+            Semantics(
+              button: true,
+              label: 'Ubah plan ${plan.name}',
+              onTap: () => context.push('/family-plan/${plan.id}/edit'),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => context.push('/family-plan/${plan.id}/edit'),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: headerBg,
+                    border: const Border(
+                      bottom: BorderSide(
+                        color: BauColors.ink,
+                        width: BauShape.border,
+                      ),
                     ),
                   ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                  padding: const EdgeInsets.all(BauSpace.lg),
+                  child: Row(
+                    spacing: BauSpace.sm,
                     children: [
-                      BauBadge(
-                        slotsLabel(plan),
-                        tone: full ? BauBadgeTone.cobalt : BauBadgeTone.yellow,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              plan.name.toUpperCase(),
+                              style: BauText.titleMd.copyWith(color: headerFg),
+                            ),
+                            Text(
+                              priceLine(plan),
+                              style: BauText.bodySm.copyWith(
+                                color: dark ? BauColors.cadmium : headerFg,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      _TextLink(
-                        label: 'UBAH',
-                        semantic: 'Ubah plan ${plan.name}',
-                        color: headerFg,
-                        onTap: () =>
-                            context.push('/family-plan/${plan.id}/edit'),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        spacing: BauSpace.xs,
+                        children: [
+                          BauBadge(
+                            slotsLabel(plan),
+                            tone: full
+                                ? BauBadgeTone.cobalt
+                                : BauBadgeTone.yellow,
+                            borderColor: full ? BauColors.onCobalt : null,
+                          ),
+                          ExcludeSemantics(
+                            child: Text(
+                              'UBAH',
+                              style: BauText.labelSm.copyWith(
+                                color: headerFg,
+                                decoration: TextDecoration.underline,
+                                decorationColor: headerFg,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(BauSpace.md),
-              child: SlotGrid(slots: slotCells(plan)),
-            ),
+            SlotGrid(slots: slotCells(plan)),
             const SizedBox(
               height: BauShape.border,
               child: ColoredBox(color: BauColors.ink),
             ),
-            for (final m in members) ...[
+            for (final (i, m) in members.indexed) ...[
               _MemberRow(
                 member: m,
                 share: plan.sharePerSlot,
@@ -215,14 +238,15 @@ class _PlanCardState extends ConsumerState<_PlanCard> {
                 onToggle: () => _toggle(m),
                 onEdit: m.isHost ? null : () => _openSheet(member: m),
               ),
-              const SizedBox(
-                height: BauShape.border,
-                child: ColoredBox(color: BauColors.ink),
-              ),
+              if (i < members.length - 1 || !full)
+                const SizedBox(
+                  height: BauShape.border,
+                  child: ColoredBox(color: BauColors.ink),
+                ),
             ],
             if (!full)
               Padding(
-                padding: const EdgeInsets.all(BauSpace.md),
+                padding: const EdgeInsets.symmetric(horizontal: BauSpace.lg),
                 child: Row(
                   children: [
                     Expanded(
@@ -233,13 +257,11 @@ class _PlanCardState extends ConsumerState<_PlanCard> {
                         ),
                       ),
                     ),
-                    SizedBox(
-                      width: 128,
-                      child: BauButton(
-                        label: '+ Isi slot',
-                        variant: BauButtonVariant.neutral,
-                        onPressed: _openSheet,
-                      ),
+                    BauButton(
+                      label: '+ Isi slot',
+                      variant: BauButtonVariant.neutral,
+                      size: BauButtonSize.small,
+                      onPressed: _openSheet,
                     ),
                   ],
                 ),
@@ -306,10 +328,10 @@ class _MemberRow extends StatelessWidget {
                         accent: member.isHost
                             ? AvatarAccent.blue
                             : _accents[(member.slotNo - 1) % 4],
-                        shape: member.slotNo.isOdd
-                            ? AvatarShape.circle
-                            : AvatarShape.square,
-                        size: 32,
+                        shape: (member.slotNo - 1) % 4 == 1
+                            ? AvatarShape.square
+                            : AvatarShape.circle,
+                        size: 24,
                       ),
                       Expanded(
                         child: Column(
@@ -345,46 +367,6 @@ class _MemberRow extends StatelessWidget {
             onPressed: onToggle,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _TextLink extends StatelessWidget {
-  const _TextLink({
-    required this.label,
-    required this.semantic,
-    required this.color,
-    required this.onTap,
-  });
-
-  final String label;
-  final String semantic;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: semantic,
-      onTap: onTap,
-      child: ExcludeSemantics(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: BauShape.minTouch),
-            alignment: Alignment.centerRight,
-            child: Text(
-              label,
-              style: BauText.labelSm.copyWith(
-                color: color,
-                decoration: TextDecoration.underline,
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

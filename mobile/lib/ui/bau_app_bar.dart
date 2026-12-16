@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 
-import 'bau_avatar.dart';
+import 'icons/bau_icons.dart';
 import 'tokens.dart';
 
-/// Bilah atas. Tanpa [title]: wordmark STASHLY + avatar profil (layar tab).
+/// Bilah atas. Tanpa [title]: logo + wordmark STASHLY + tombol profil (layar tab).
 /// Dengan [title] dan [onBack]: judul + tombol kembali (layar detail).
 class BauAppBar extends StatelessWidget {
   const BauAppBar({
@@ -11,13 +11,15 @@ class BauAppBar extends StatelessWidget {
     this.title,
     this.onBack,
     this.onProfile,
-    this.profileName,
+    this.trailing,
   });
 
   final String? title;
   final VoidCallback? onBack;
   final VoidCallback? onProfile;
-  final String? profileName;
+
+  /// Isi di kanan judul (mis. lencana periode di Family Plan).
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +33,7 @@ class BauAppBar extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: SizedBox(
-          height: 56,
+          height: 64,
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: BauSpace.pageMargin,
@@ -47,26 +49,44 @@ class BauAppBar extends StatelessWidget {
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: onBack,
-                        child: const SizedBox.square(
+                        child: SizedBox.square(
                           dimension: BauShape.minTouch,
-                          child: Center(
-                            child: Text('<', style: BauText.headlineMd),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: BauColors.paper,
+                                border: Border.all(
+                                  color: BauColors.ink,
+                                  width: BauShape.border,
+                                ),
+                              ),
+                              child: const BauIcon(BauIconKind.back, size: 20),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
+                if (title == null) ...[
+                  const BauLogo(),
+                  const SizedBox(width: BauSpace.sm),
+                ],
                 Expanded(
                   child: Semantics(
                     header: true,
                     child: Text(
                       title?.toUpperCase() ?? 'STASHLY',
-                      style: title == null
-                          ? BauText.headlineMd.copyWith(letterSpacing: 2)
-                          : BauText.titleMd,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: BauText.headlineMd.copyWith(letterSpacing: -0.55),
                     ),
                   ),
                 ),
+                ?trailing,
                 if (title == null && onProfile != null)
                   Semantics(
                     button: true,
@@ -77,12 +97,22 @@ class BauAppBar extends StatelessWidget {
                       onTap: onProfile,
                       child: SizedBox.square(
                         dimension: BauShape.minTouch,
-                        child: Center(
-                          child: BauAvatar(
-                            name: profileName ?? '?',
-                            accent: AvatarAccent.yellow,
-                            shape: AvatarShape.circle,
-                            size: 32,
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: BauColors.cadmium,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: BauColors.ink,
+                                width: BauShape.border,
+                              ),
+                              boxShadow: BauShadow.sm,
+                            ),
+                            child: const BauIcon(BauIconKind.profile, size: 20),
                           ),
                         ),
                       ),

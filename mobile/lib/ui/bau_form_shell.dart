@@ -20,11 +20,13 @@ class BauFormShell extends StatelessWidget {
     required this.title,
     required this.child,
     this.fallback = '/goals',
+    this.trailing,
   });
 
   final String title;
   final Widget child;
   final String fallback;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +35,7 @@ class BauFormShell extends StatelessWidget {
         children: [
           BauAppBar(
             title: title,
+            trailing: trailing,
             onBack: () => leaveForm(context, fallback: fallback),
           ),
           Expanded(child: SingleChildScrollView(child: child)),

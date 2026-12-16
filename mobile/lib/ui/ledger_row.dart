@@ -19,6 +19,8 @@ class LedgerRow extends StatelessWidget {
     this.reversed = false,
     this.note,
     this.onReverse,
+    this.leading,
+    this.divider = true,
   });
 
   final LedgerKind kind;
@@ -32,6 +34,12 @@ class LedgerRow extends StatelessWidget {
 
   /// Tombol batalkan (hanya untuk baris milik sendiri yang belum dibatalkan; VLT-010/011).
   final VoidCallback? onReverse;
+
+  /// Penanda penyetor di kiri (ledger brankas). Dengan penanda, setoran biasa hanya menampilkan waktu.
+  final Widget? leading;
+
+  /// Garis tipis di bawah baris; dimatikan bila pemanggil memberi pemisah sendiri.
+  final bool divider;
 
   @override
   Widget build(BuildContext context) {
@@ -47,10 +55,12 @@ class LedgerRow extends StatelessWidget {
       label:
           '$title ${signed.abs()} rupiah, $who, $dateLabel${note == null ? '' : ', catatan $note'}${reversed ? ', dibatalkan' : ''}',
       child: Container(
-        decoration: const BoxDecoration(
-          border: Border(
-            bottom: BorderSide(color: BauColors.outlineVariant, width: 1),
-          ),
+        decoration: BoxDecoration(
+          border: divider
+              ? const Border(
+                  bottom: BorderSide(color: BauColors.outlineVariant, width: 1),
+                )
+              : null,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -59,7 +69,9 @@ class LedgerRow extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: BauSpace.md),
                 child: Row(
+                  spacing: BauSpace.sm,
                   children: [
+                    ?leading,
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,7 +81,9 @@ class LedgerRow extends StatelessWidget {
                             style: BauText.titleMd.copyWith(decoration: strike),
                           ),
                           Text(
-                            '$title  $dateLabel',
+                            leading != null && kind == LedgerKind.deposit
+                                ? dateLabel
+                                : '$title \u2022 $dateLabel',
                             style: BauText.bodySm.copyWith(
                               color: BauColors.onSurfaceVariant,
                             ),
@@ -90,7 +104,12 @@ class LedgerRow extends StatelessWidget {
                     RupiahText(
                       signed,
                       mode: RupiahStyle.signed,
-                      style: BauText.titleMd.copyWith(decoration: strike),
+                      style: BauText.titleMd.copyWith(
+                        decoration: strike,
+                        color: kind == LedgerKind.deposit
+                            ? BauColors.cobalt
+                            : null,
+                      ),
                     ),
                   ],
                 ),

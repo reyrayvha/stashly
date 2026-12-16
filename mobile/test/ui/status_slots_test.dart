@@ -7,8 +7,7 @@ import 'package:stashly/ui/tokens.dart';
 
 import '../support/host.dart';
 
-Color? _bg(WidgetTester t, Finder f) =>
-    (t.widget<Container>(f).decoration! as BoxDecoration).color;
+Color? _bg(WidgetTester t, Finder f) => t.widget<Container>(f).color;
 
 void main() {
   test('FAM-025 status_style_paid_cobalt_unpaid_signal_red', () {
@@ -80,6 +79,22 @@ void main() {
     );
   });
 
+  testWidgets('FAM-025 slot_grid_hatch_only_on_unpaid_cells', (tester) async {
+    await tester.pumpWidget(
+      host(
+        const SlotGrid(
+          slots: [
+            SlotCell.filled('Raka', PayStatus.paid),
+            SlotCell.filled('Dewi', PayStatus.unpaid),
+            SlotCell.filled('Sari', PayStatus.unpaid),
+            SlotCell.empty(),
+          ],
+        ),
+      ),
+    );
+    expect(find.byKey(const ValueKey('slot-hatch')), findsNWidgets(2));
+  });
+
   testWidgets('FAM-025 slot_grid_colors_marks_and_labels', (tester) async {
     final h = tester.ensureSemantics();
     await tester.pumpWidget(
@@ -99,7 +114,7 @@ void main() {
     );
     expect(_bg(tester, cells.at(0)), BauColors.cobalt);
     expect(_bg(tester, cells.at(1)), BauColors.signalRed);
-    expect(_bg(tester, cells.at(2)), BauColors.surfaceContainer);
+    expect(_bg(tester, cells.at(2)), BauColors.paper);
     expect(find.text('-'), findsOneWidget);
     expect(
       tester.widgetList<BauIcon>(find.byType(BauIcon)).map((i) => i.kind),

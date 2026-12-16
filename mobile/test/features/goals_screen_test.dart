@@ -39,16 +39,16 @@ void main() {
     (tester) async {
       await _open(tester, () async => referenceGoals());
       for (final t in [
-        'Laptop Baru',
-        'Dana Darurat',
+        'LAPTOP BARU',
+        'DANA DARURAT',
         '65%',
         '45%',
         'Rp 7.800.000',
         'Rp 5.400.000',
         'Kurang Rp 4.200.000',
         'Kurang Rp 6.600.000',
-        'Target: Rp 12.000.000 · 170 hari lagi',
-        'Target: Rp 12.000.000 · 132 hari lagi',
+        'Target: Rp 12.000.000 • 170 hari lagi',
+        'Target: Rp 12.000.000 • 132 hari lagi',
       ]) {
         expect(
           find.descendant(of: find.byType(GoalCard), matching: find.text(t)),
@@ -170,7 +170,7 @@ void main() {
     await tester.tap(find.text('COBA LAGI'));
     await tester.pumpAndSettle();
     expect(attempts, 2);
-    expect(find.text('Laptop Baru'), findsOneWidget);
+    expect(find.text('LAPTOP BARU'), findsOneWidget);
     expect(find.text('2 AKTIF'), findsOneWidget);
   });
 
@@ -198,9 +198,9 @@ void main() {
       reason: 'dua skeleton kartu',
     );
     expect(find.text('BELUM ADA TARGET'), findsNothing);
-    expect(find.text('Laptop Baru'), findsNothing);
+    expect(find.text('LAPTOP BARU'), findsNothing);
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
-    expect(find.text('Laptop Baru'), findsOneWidget);
+    expect(find.text('LAPTOP BARU'), findsOneWidget);
   });
 }

@@ -171,7 +171,10 @@ void main() {
       final r = adapter.requests.last;
       expect(
         (r.method, r.path),
-        ('PUT', '/family-plans/fp-netflix/members/m-n3/payments/2026-12'),
+        (
+          'PUT',
+          '/family-plans/01900000-0000-7000-8000-0000000000f2/members/m-n3/payments/2026-12',
+        ),
       );
       expect(r.data, {'status': 'paid'});
       expect(find.text('BELUM'), findsNothing);

@@ -10,6 +10,7 @@ import 'package:stashly/core/auth/auth_providers.dart';
 import 'package:stashly/core/cache/app_database.dart';
 import 'package:stashly/core/cache/db_providers.dart';
 import 'package:stashly/core/router.dart';
+import 'package:stashly/features/family_plan/family_plan_providers.dart';
 import 'package:stashly/features/home/home_providers.dart';
 
 import 'fake_auth.dart';
@@ -32,6 +33,7 @@ class AppHarness {
     List<Override> overrides = const [],
     AppDatabase? db,
     bool stubDashboard = true,
+    bool stubFamilySlots = true,
   }) async {
     final database = db ?? AppDatabase(NativeDatabase.memory());
     tester.view.physicalSize = const Size(390, 844);
@@ -47,6 +49,11 @@ class AppHarness {
           if (stubDashboard)
             dashboardProvider.overrideWith(
               (ref) async => Dashboard.fromJson(dashboardJson()),
+            ),
+          // Radar meminta jumlah slot plan; stub supaya tidak ikut memakan respons palsu.
+          if (stubFamilySlots)
+            familySlotsProvider.overrideWith(
+              (ref) async => referenceFamilySlots,
             ),
           ...overrides,
         ],

@@ -54,3 +54,13 @@ final familyPlansProvider =
     AsyncNotifierProvider<FamilyPlansNotifier, List<FamilyPlan>>(
       FamilyPlansNotifier.new,
     );
+
+/// `5/6` per id plan untuk tautan PATUNGAN di Radar (SUB-032). Kosong bila daftar plan gagal dimuat.
+final familySlotsProvider = FutureProvider<Map<String, String>>((ref) async {
+  try {
+    final plans = await ref.watch(familyPlansProvider.future);
+    return {for (final p in plans) p.id: '${p.filledSlots}/${p.totalSlots}'};
+  } on Object {
+    return const {};
+  }
+});

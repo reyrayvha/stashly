@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stashly/api/stashly_api.dart';
@@ -7,7 +8,10 @@ import 'package:stashly/core/format/date.dart';
 import 'package:stashly/core/format/rupiah.dart';
 import 'package:stashly/features/co_save/vault_detail_view.dart';
 import 'package:stashly/features/co_save/vault_providers.dart';
+import 'package:stashly/ui/accent_shape.dart';
+import 'package:stashly/ui/bau_avatar.dart';
 import 'package:stashly/ui/bau_banner.dart';
+import 'package:stashly/ui/ledger_row.dart';
 import 'package:stashly/ui/tokens.dart';
 
 import '../support/app_harness.dart';
@@ -78,7 +82,7 @@ void main() {
       1500000,
       3400000,
     ]);
-    expect(segs.last.$1, BauColors.card, reason: 'sisa bar kosong');
+    expect(segs.last.$1, BauColors.paper, reason: 'sisa bar kosong');
     expect(segs.first.$1, BauColors.cobalt);
     expect(segs[1].$1, BauColors.signalRed);
     expect(segs[2].$1, BauColors.cadmium);
@@ -310,7 +314,8 @@ void main() {
 
   testWidgets('VLT-020 patungan_button_opens_family_plan', (tester) async {
     final (app, _) = await _open(tester, '/co-save', entries: [ledgerPage([])]);
-    await tester.scrollUntilVisible(find.text('PATUNGAN'), 300);
+    await tester.ensureVisible(find.text('PATUNGAN'));
+    await tester.pump();
     await tester.tap(find.text('PATUNGAN'));
     await tester.pump();
     expect(app.location, '/family-plan');
@@ -322,5 +327,55 @@ void main() {
       formatDateTime(DateTime(2026, 12, 1, 7, 5)),
       startsWith('1 Des 2026 • 07:05'),
     );
+  });
+
+  testWidgets(
+    'VLT-012 ledger_marker_uses_member_accent_and_is_neutral_when_unknown',
+    (tester) async {
+      await _open(
+        tester,
+        '/co-save',
+        entries: [
+          ledgerPage([
+            entryJson(id: 'e1', author: 'Nadia'),
+            entryJson(id: 'e2', author: 'Orang Lain'),
+          ]),
+        ],
+      );
+      final rows = find.byType(LedgerRow);
+      expect(rows, findsNWidgets(2));
+      AccentShape? marker(int i) {
+        final w = tester.widget<LedgerRow>(rows.at(i)).leading;
+        return w is AccentShape ? w : null;
+      }
+
+      expect(marker(0)?.accent, AvatarAccent.red);
+      expect(marker(0)?.shape, AvatarShape.square);
+      expect(
+        marker(1),
+        isNull,
+        reason: 'penyetor tak dikenal = penanda netral',
+      );
+    },
+  );
+
+  testWidgets('VLT-020 menu_link_opens_vault_menu', (tester) async {
+    await _open(tester, '/co-save', entries: [ledgerPage([])]);
+    final link = find.text('MENU');
+    await tester.ensureVisible(link);
+    await tester.pump();
+    expect(
+      tester
+          .getSize(
+            find
+                .ancestor(of: link, matching: find.byType(GestureDetector))
+                .first,
+          )
+          .height,
+      greaterThanOrEqualTo(48),
+    );
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(find.text('BRANKAS'), findsOneWidget);
   });
 }

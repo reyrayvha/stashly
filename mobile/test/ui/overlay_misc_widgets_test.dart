@@ -83,6 +83,20 @@ void main() {
     },
   );
 
+  testWidgets('toast_text_has_no_fallback_underline', (tester) async {
+    await tester.pumpWidget(host(_opener((c) => showBauToast(c, 'Tersimpan'))));
+    await tester.tap(find.text('BUKA'));
+    await tester.pump();
+    final text = tester.widget<RichText>(
+      find.descendant(
+        of: find.text('Tersimpan'),
+        matching: find.byType(RichText),
+      ),
+    );
+    expect(text.text.style!.decoration, TextDecoration.none);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
   testWidgets('sheet_opens_with_title_and_content_and_closes', (tester) async {
     await tester.pumpWidget(
       host(
@@ -292,9 +306,7 @@ void main() {
   testWidgets('app_bar_variants_and_touch_targets', (tester) async {
     final h = tester.ensureSemantics();
     var profile = 0, back = 0;
-    await tester.pumpWidget(
-      host(BauAppBar(onProfile: () => profile++, profileName: 'Raka')),
-    );
+    await tester.pumpWidget(host(BauAppBar(onProfile: () => profile++)));
     expect(find.text('STASHLY'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Profil'));
     expect(profile, 1);

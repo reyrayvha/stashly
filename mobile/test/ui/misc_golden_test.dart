@@ -24,7 +24,7 @@ void main() {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BauAppBar(onProfile: () {}, profileName: 'Raka'),
+            BauAppBar(onProfile: () {}),
             Padding(
               padding: const EdgeInsets.all(BauSpace.lg),
               child: Column(
