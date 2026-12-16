@@ -83,6 +83,20 @@ void main() {
     },
   );
 
+  testWidgets('toast_text_has_no_fallback_underline', (tester) async {
+    await tester.pumpWidget(host(_opener((c) => showBauToast(c, 'Tersimpan'))));
+    await tester.tap(find.text('BUKA'));
+    await tester.pump();
+    final text = tester.widget<RichText>(
+      find.descendant(
+        of: find.text('Tersimpan'),
+        matching: find.byType(RichText),
+      ),
+    );
+    expect(text.text.style!.decoration, TextDecoration.none);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
   testWidgets('sheet_opens_with_title_and_content_and_closes', (tester) async {
     await tester.pumpWidget(
       host(

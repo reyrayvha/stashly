@@ -24,9 +24,13 @@ void showBauToast(
       left: BauSpace.pageMargin,
       right: BauSpace.pageMargin,
       bottom: 96,
-      child: BauBanner(
-        message,
-        tone: error ? BauBannerTone.error : BauBannerTone.success,
+      // Overlay berada di luar Scaffold; tanpa ini teks memakai gaya cadangan bergaris bawah ganda.
+      child: DefaultTextStyle(
+        style: const TextStyle(decoration: TextDecoration.none),
+        child: BauBanner(
+          message,
+          tone: error ? BauBannerTone.error : BauBannerTone.success,
+        ),
       ),
     ),
   );
