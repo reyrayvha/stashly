@@ -11,6 +11,7 @@ class BauBadge extends StatelessWidget {
     super.key,
     this.tone = BauBadgeTone.neutral,
     this.mono = false,
+    this.borderColor,
     this.padding = const EdgeInsets.symmetric(
       horizontal: BauSpace.sm,
       vertical: BauSpace.xs,
@@ -20,10 +21,13 @@ class BauBadge extends StatelessWidget {
   final String label;
   final BauBadgeTone tone;
   final bool mono;
+
+  /// Garis tepi selain ink, untuk lencana di atas latar hitam.
+  final Color? borderColor;
   final EdgeInsets padding;
 
   (Color, Color) get _colors => switch (tone) {
-    BauBadgeTone.neutral => (BauColors.card, BauColors.ink),
+    BauBadgeTone.neutral => (BauColors.paper, BauColors.ink),
     BauBadgeTone.cobalt => (BauColors.cobalt, BauColors.onCobalt),
     BauBadgeTone.red => (BauColors.signalRed, BauColors.onSignalRed),
     BauBadgeTone.yellow => (BauColors.cadmium, BauColors.onCadmium),
@@ -41,7 +45,10 @@ class BauBadge extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: bg,
-        border: Border.all(color: BauColors.ink, width: BauShape.border),
+        border: Border.all(
+          color: borderColor ?? BauColors.ink,
+          width: BauShape.border,
+        ),
       ),
       child: Padding(
         padding: padding,

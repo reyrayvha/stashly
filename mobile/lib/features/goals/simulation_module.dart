@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -39,38 +41,125 @@ class SimulationModule extends ConsumerWidget {
     if (goal == null) return const SizedBox.shrink();
     return BauCard(
       variant: BauCardVariant.elevated,
-      color: BauColors.primaryContainer,
+      color: BauColors.cadmium,
+      padding: const EdgeInsets.fromLTRB(
+        BauSpace.lg,
+        6,
+        BauSpace.lg,
+        BauSpace.lg,
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: BauSpace.md,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 2,
         children: [
-          const Text('AUTO-SIMULASI TARGET', style: BauText.labelLg),
-          BauSegmented<Cadence>(
-            options: const {
-              Cadence.daily: 'Harian',
-              Cadence.weekly: 'Mingguan',
-            },
-            value: cadence,
-            onChanged: ref.read(cadenceProvider.notifier).set,
+          Row(
+            spacing: BauSpace.sm,
+            children: [
+              const Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text('AUTO-SIMULASI TARGET', style: BauText.labelLg),
+                ),
+              ),
+              BauSegmented<Cadence>(
+                compact: true,
+                options: const {
+                  Cadence.daily: 'Harian',
+                  Cadence.weekly: 'Mingguan',
+                },
+                value: cadence,
+                onChanged: ref.read(cadenceProvider.notifier).set,
+              ),
+            ],
           ),
-          if (goals.length > 1)
-            _GoalPicker(goals: goals, selected: goal)
-          else
-            Text(
-              'Untuk capai ${goal.name} tepat waktu:',
-              style: BauText.bodySm,
+          Container(
+            padding: goals.length > 1
+                ? const EdgeInsets.fromLTRB(
+                    BauSpace.md,
+                    0,
+                    BauSpace.md,
+                    BauSpace.md,
+                  )
+                : const EdgeInsets.all(BauSpace.md),
+            decoration: BoxDecoration(
+              color: BauColors.card,
+              border: Border.all(color: BauColors.ink, width: BauShape.border),
             ),
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              simulationOutput(goal, cadence),
-              style: BauText.headlineMd,
+            child: Row(
+              spacing: BauSpace.md,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (goals.length > 1)
+                        _GoalPicker(goals: goals, selected: goal)
+                      else ...[
+                        Text(
+                          'Untuk capai ${goal.name} tepat waktu:',
+                          style: _hint,
+                        ),
+                        const SizedBox(height: BauSpace.xs),
+                      ],
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          simulationOutput(goal, cadence),
+                          style: BauText.headlineMd.copyWith(
+                            color: BauColors.cobalt,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                ExcludeSemantics(
+                  child: CustomPaint(
+                    size: const Size.square(40),
+                    painter: _PiePainter(),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
       ),
     );
   }
+}
+
+final _hint = BauText.bodySm.copyWith(color: BauColors.onSurfaceVariant);
+
+/// Hiasan lingkaran dengan juring kobalt (mockup goals.html).
+class _PiePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size s) {
+    final u = s.width / 40;
+    final line = Paint()
+      ..color = BauColors.ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2 * u;
+    final center = Offset(20 * u, 20 * u);
+    canvas.drawCircle(center, 18 * u, Paint()..color = BauColors.paper);
+    canvas.drawCircle(center, 18 * u, line);
+    // Dari pukul 12 searah jarum jam ke titik (5.5, 30.5) pada viewBox 40.
+    final end = math.atan2(10.5, -14.5);
+    final wedge = Path()
+      ..moveTo(center.dx, center.dy)
+      ..arcTo(
+        Rect.fromCircle(center: center, radius: 18 * u),
+        -math.pi / 2,
+        end + math.pi / 2,
+        false,
+      )
+      ..close();
+    canvas.drawPath(wedge, Paint()..color = BauColors.cobalt);
+    canvas.drawPath(wedge, line);
+  }
+
+  @override
+  bool shouldRepaint(_PiePainter old) => false;
 }
 
 class _GoalPicker extends ConsumerWidget {
@@ -81,52 +170,62 @@ class _GoalPicker extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Row(
-      spacing: BauSpace.sm,
+    return Wrap(
+      spacing: BauSpace.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        const Text('Untuk capai', style: BauText.bodySm),
-        Flexible(
-          child: Semantics(
-            button: true,
-            label: 'Pilih target: ${selected.name}',
-            onTap: () => _open(context, ref),
-            child: ExcludeSemantics(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => _open(context, ref),
-                child: Container(
-                  constraints: const BoxConstraints(
-                    minHeight: BauShape.minTouch,
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: BauSpace.md),
-                  alignment: Alignment.centerLeft,
-                  decoration: BoxDecoration(
-                    color: BauColors.card,
-                    border: Border.all(
-                      color: BauColors.ink,
-                      width: BauShape.border,
+        Text('Untuk capai', style: _hint),
+        Semantics(
+          button: true,
+          label: 'Pilih target: ${selected.name}',
+          onTap: () => _open(context, ref),
+          child: ExcludeSemantics(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _open(context, ref),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: BauShape.minTouch,
+                  minWidth: BauShape.minTouch,
+                ),
+                child: Align(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: BauSpace.xs,
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: BauSpace.sm,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          selected.name,
-                          style: BauText.titleMd,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                    decoration: BoxDecoration(
+                      color: BauColors.paper,
+                      border: Border.all(
+                        color: BauColors.ink,
+                        width: BauShape.border,
                       ),
-                      const _Caret(),
-                    ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: BauSpace.sm,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            selected.name,
+                            style: BauText.titleMd.copyWith(
+                              fontSize: 12,
+                              height: 16 / 12,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const _Caret(),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
         ),
-        const Text('tepat waktu:', style: BauText.bodySm),
+        Text('tepat waktu:', style: _hint),
       ],
     );
   }
@@ -192,7 +291,7 @@ class _Caret extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ExcludeSemantics(
-      child: CustomPaint(size: const Size(12, 8), painter: _CaretPainter()),
+      child: CustomPaint(size: const Size(8, 6), painter: _CaretPainter()),
     );
   }
 }

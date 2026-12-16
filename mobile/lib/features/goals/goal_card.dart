@@ -25,13 +25,21 @@ AvatarShape avatarShape(Shape s) => switch (s) {
   Shape.triangle => AvatarShape.triangle,
 };
 
-/// Teks di bawah nama target: `Target: Rp 12.000.000 · 170 hari lagi` (GOAL-031).
+/// Warna badge persen mengikuti aksen target.
+BauBadgeTone accentTone(AvatarAccent a) => switch (a) {
+  AvatarAccent.blue => BauBadgeTone.cobalt,
+  AvatarAccent.red => BauBadgeTone.red,
+  AvatarAccent.yellow => BauBadgeTone.yellow,
+  AvatarAccent.black => BauBadgeTone.ink,
+};
+
+/// Teks di bawah nama target: `Target: Rp 12.000.000 • 170 hari lagi` (GOAL-031).
 String goalSubtitle(Goal g) {
   final target = 'Target: ${formatRupiah(g.targetAmount)}';
   return switch (g.simulation.state) {
-    SimulationState.reached => '$target · tercapai',
-    SimulationState.overdue => '$target · lewat tanggal',
-    SimulationState.onTrack => '$target · ${g.daysLeft} hari lagi',
+    SimulationState.reached => '$target • tercapai',
+    SimulationState.overdue => '$target • lewat tanggal',
+    SimulationState.onTrack => '$target • ${g.daysLeft} hari lagi',
   };
 }
 
@@ -93,13 +101,20 @@ class GoalCard extends StatelessWidget {
         onTap: onTap,
         child: BauCard(
           variant: BauCardVariant.elevated,
+          // Kaki kartu setinggi area sentuh 48; jarak bawah dikurangi supaya tampak 16.
+          padding: EdgeInsets.fromLTRB(
+            BauSpace.lg,
+            BauSpace.lg,
+            BauSpace.lg,
+            onDeposit == null ? BauSpace.lg : 10,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: BauSpace.md,
             children: [
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: BauSpace.md,
+                spacing: BauSpace.sm,
                 children: [
                   AccentShape(
                     accent: accent,
@@ -110,7 +125,7 @@ class GoalCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(g.name, style: BauText.titleMd),
+                        Text(g.name.toUpperCase(), style: BauText.titleMd),
                         Text(
                           goalSubtitle(g),
                           style: BauText.bodySm.copyWith(
@@ -120,37 +135,65 @@ class GoalCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  BauBadge('$percent%'),
+                  BauBadge('$percent%', tone: accentTone(accent)),
                 ],
               ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Column(
+                spacing: BauSpace.xs,
                 children: [
-                  RupiahText(g.saved, style: BauText.headlineMd),
-                  if (g.remaining > 0)
-                    Text(
-                      'Kurang ${formatRupiah(g.remaining)}',
-                      style: BauText.bodySm,
-                    ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      RupiahText(g.saved, style: BauText.headlineMd),
+                      if (g.remaining > 0)
+                        Text(
+                          'Kurang ${formatRupiah(g.remaining)}',
+                          style: BauText.bodySm.copyWith(
+                            color: BauColors.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                  SegmentBar(percent: percent, accent: accentColor),
                 ],
               ),
-              SegmentBar(percent: percent, accent: accentColor),
-              Row(
-                spacing: BauSpace.md,
-                children: [
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: BauBadge(pill.text, tone: pill.tone),
+              Container(
+                constraints: BoxConstraints(
+                  minHeight: onDeposit == null ? 0 : BauShape.minTouch,
+                ),
+                padding: EdgeInsets.only(
+                  top: onDeposit == null ? BauSpace.sm : 0,
+                ),
+                decoration: const BoxDecoration(
+                  border: Border(
+                    top: BorderSide(
+                      color: BauColors.ink,
+                      width: BauShape.border,
                     ),
                   ),
-                  if (onDeposit != null)
-                    SizedBox(
-                      width: 112,
-                      child: BauButton(label: '+ Setor', onPressed: onDeposit),
+                ),
+                child: Row(
+                  spacing: BauSpace.sm,
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: BauBadge(pill.text, tone: pill.tone),
+                      ),
                     ),
-                ],
+                    if (onDeposit != null)
+                      BauButton(
+                        label: '+ Setor',
+                        size: BauButtonSize.small,
+                        variant: accent == AvatarAccent.blue
+                            ? BauButtonVariant.primary
+                            : BauButtonVariant.accent,
+                        onPressed: onDeposit,
+                      ),
+                  ],
+                ),
               ),
             ],
           ),

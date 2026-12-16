@@ -10,6 +10,7 @@ class BauSegmented<T> extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.enabled = true,
+    this.compact = false,
   }) : assert(options.length >= 2 && options.length <= 3);
 
   final Map<T, String> options;
@@ -17,9 +18,13 @@ class BauSegmented<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
   final bool enabled;
 
+  /// Versi kecil selebar isi, terpilih = hitam (modul simulasi). Area sentuh tetap 48.
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     final entries = options.entries.toList();
+    if (compact) return _compact(entries);
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
@@ -76,6 +81,64 @@ class BauSegmented<T> extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+
+  Widget _compact(List<MapEntry<T, String>> entries) {
+    const side = BorderSide(color: BauColors.ink, width: BauShape.border);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, e) in entries.indexed)
+          Semantics(
+            button: true,
+            selected: e.key == value,
+            enabled: enabled,
+            label: e.value,
+            onTap: enabled ? () => onChanged(e.key) : null,
+            child: ExcludeSemantics(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: enabled ? () => onChanged(e.key) : null,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: BauShape.minTouch,
+                    minWidth: BauShape.minTouch,
+                  ),
+                  child: Align(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: BauSpace.sm,
+                        vertical: BauSpace.xs,
+                      ),
+                      decoration: BoxDecoration(
+                        color: e.key == value ? BauColors.ink : BauColors.card,
+                        border: Border(
+                          top: side,
+                          bottom: side,
+                          left: i == 0 ? side : BorderSide.none,
+                          right: i == entries.length - 1
+                              ? side
+                              : BorderSide.none,
+                        ),
+                      ),
+                      child: Text(
+                        e.value.toUpperCase(),
+                        style: BauText.labelSm.copyWith(
+                          color: e.key == value
+                              ? BauColors.onInk
+                              : BauColors.ink,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

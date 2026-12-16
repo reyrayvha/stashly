@@ -257,11 +257,16 @@ void main() {
     (tester) async {
       final (app, adapter) = await _open(
         tester,
-        '/family-plan/fp-spotify/edit',
+        '/family-plan/01900000-0000-7000-8000-0000000000f1/edit',
         responses: [
           _plans([referencePlanJson(1)]),
         ],
-        subs: subList([subJson(name: 'Spotify Family', plan: 'fp-spotify')]),
+        subs: subList([
+          subJson(
+            name: 'Spotify Family',
+            plan: '01900000-0000-7000-8000-0000000000f1',
+          ),
+        ]),
       );
       expect(find.text('UBAH PLAN'), findsOneWidget);
       expect(find.text('Spotify Family'), findsWidgets);
@@ -275,18 +280,23 @@ void main() {
   testWidgets('FAM-005 edit_patches_only_changed_slots', (tester) async {
     final (_, adapter) = await _open(
       tester,
-      '/family-plan/fp-netflix/edit',
+      '/family-plan/01900000-0000-7000-8000-0000000000f2/edit',
       responses: [
         _plans([referencePlanJson(0)]),
         FakeAdapter.json(200, referencePlanJson(0)),
       ],
-      subs: subList([subJson(name: 'Netflix', plan: 'fp-netflix')]),
+      subs: subList([
+        subJson(name: 'Netflix', plan: '01900000-0000-7000-8000-0000000000f2'),
+      ]),
     );
     await tester.tap(find.bySemanticsLabel('Tambah'));
     await tester.pump();
     await _save(tester);
     final r = adapter.requests[1];
-    expect((r.method, r.path), ('PATCH', '/family-plans/fp-netflix'));
+    expect(
+      (r.method, r.path),
+      ('PATCH', '/family-plans/01900000-0000-7000-8000-0000000000f2'),
+    );
     expect(r.data, {'total_slots': 5});
     await _flushToast(tester);
   });
@@ -294,7 +304,7 @@ void main() {
   testWidgets('FAM-005 server_409_slots_in_use_shows_message', (tester) async {
     await _open(
       tester,
-      '/family-plan/fp-netflix/edit',
+      '/family-plan/01900000-0000-7000-8000-0000000000f2/edit',
       responses: [
         _plans([referencePlanJson(0)]),
         FakeAdapter.json(409, {
@@ -303,7 +313,9 @@ void main() {
         }),
         _plans([referencePlanJson(0)]),
       ],
-      subs: subList([subJson(name: 'Netflix', plan: 'fp-netflix')]),
+      subs: subList([
+        subJson(name: 'Netflix', plan: '01900000-0000-7000-8000-0000000000f2'),
+      ]),
     );
     await tester.tap(find.bySemanticsLabel('Kurangi'));
     await tester.pump();
@@ -316,12 +328,14 @@ void main() {
   ) async {
     final (_, adapter) = await _open(
       tester,
-      '/family-plan/fp-netflix/edit',
+      '/family-plan/01900000-0000-7000-8000-0000000000f2/edit',
       responses: [
         _plans([referencePlanJson(0)]),
         FakeAdapter.json(200, referencePlanJson(0)),
       ],
-      subs: subList([subJson(name: 'Netflix', plan: 'fp-netflix')]),
+      subs: subList([
+        subJson(name: 'Netflix', plan: '01900000-0000-7000-8000-0000000000f2'),
+      ]),
     );
     await tester.ensureVisible(
       find.bySemanticsLabel('Langganan Tanpa langganan'),
@@ -343,7 +357,7 @@ void main() {
   ) async {
     final (app, adapter) = await _open(
       tester,
-      '/family-plan/fp-netflix/edit',
+      '/family-plan/01900000-0000-7000-8000-0000000000f2/edit',
       responses: [
         _plans([referencePlanJson(0)]),
         FakeAdapter.json(204, null),
@@ -357,7 +371,10 @@ void main() {
     await tester.tap(find.text('HAPUS').last);
     await tester.pumpAndSettle();
     final r = adapter.requests[1];
-    expect((r.method, r.path), ('DELETE', '/family-plans/fp-netflix'));
+    expect(
+      (r.method, r.path),
+      ('DELETE', '/family-plans/01900000-0000-7000-8000-0000000000f2'),
+    );
     expect(app.location, '/radar');
     expect(find.text('Plan dihapus.'), findsOneWidget);
     await _flushToast(tester);
@@ -366,7 +383,7 @@ void main() {
   testWidgets('FAM-007 delete_cancelled_sends_nothing', (tester) async {
     final (_, adapter) = await _open(
       tester,
-      '/family-plan/fp-netflix/edit',
+      '/family-plan/01900000-0000-7000-8000-0000000000f2/edit',
       responses: [
         _plans([referencePlanJson(0)]),
       ],
@@ -420,7 +437,7 @@ void main() {
       final post = adapter.requests[1];
       expect(
         (post.method, post.path),
-        ('POST', '/family-plans/fp-spotify/members'),
+        ('POST', '/family-plans/01900000-0000-7000-8000-0000000000f1/members'),
       );
       expect(post.data, {'display_name': 'Rina'});
       expect(adapter.requests, hasLength(3), reason: 'daftar dimuat ulang');
@@ -489,7 +506,10 @@ void main() {
       final r = adapter.requests[1];
       expect(
         (r.method, r.path),
-        ('PATCH', '/family-plans/fp-netflix/members/m-n3'),
+        (
+          'PATCH',
+          '/family-plans/01900000-0000-7000-8000-0000000000f2/members/m-n3',
+        ),
       );
       expect(r.data, {'display_name': 'Bimo'});
       expect(find.text('Nama disimpan.'), findsOneWidget);
@@ -526,7 +546,10 @@ void main() {
       final r = adapter.requests[1];
       expect(
         (r.method, r.path),
-        ('DELETE', '/family-plans/fp-netflix/members/m-n3'),
+        (
+          'DELETE',
+          '/family-plans/01900000-0000-7000-8000-0000000000f2/members/m-n3',
+        ),
       );
       expect(find.text('Slot dikosongkan.'), findsOneWidget);
       await _flushToast(tester);
@@ -592,7 +615,10 @@ void main() {
       );
       await tester.tap(find.bySemanticsLabel('Ubah plan Netflix Premium'));
       await tester.pumpAndSettle();
-      expect(app.location, '/family-plan/fp-netflix/edit');
+      expect(
+        app.location,
+        '/family-plan/01900000-0000-7000-8000-0000000000f2/edit',
+      );
     });
   });
 }

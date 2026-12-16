@@ -6,7 +6,7 @@ import 'tokens.dart';
 enum PayStatus { paid, unpaid }
 
 /// Warna dan label status bayar yang baku (FAM-025): LUNAS = kobalt, BELUM = merah sinyal.
-/// Selalu ada label teks dan ikon, tidak hanya warna.
+/// Selalu ada label teks (tombol) atau ikon (sel slot), tidak hanya warna.
 (Color bg, Color fg, String label, BauIconKind icon) payStatusStyle(
   PayStatus s,
 ) => switch (s) {
@@ -42,9 +42,7 @@ class StatusToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg, label, icon) = payStatusStyle(
-      isHost ? PayStatus.paid : status,
-    );
+    final (bg, fg, label, _) = payStatusStyle(isHost ? PayStatus.paid : status);
     final enabled = !isHost && !loading && onPressed != null;
     final text = isHost ? 'HOST' : label;
     return Semantics(
@@ -59,31 +57,29 @@ class StatusToggle extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(
               minHeight: BauShape.minTouch,
-              minWidth: 88,
+              minWidth: BauShape.minTouch,
             ),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: BauSpace.md),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: isHost ? BauColors.ink : bg,
-                border: Border.all(
-                  color: BauColors.ink,
-                  width: BauShape.border,
+            child: Align(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: BauSpace.md,
+                  vertical: BauSpace.xs,
                 ),
-                boxShadow: enabled ? BauShadow.sm : null,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: BauSpace.xs,
-                children: [
-                  if (!isHost) BauIcon(icon, size: 16, color: fg),
-                  Text(
-                    text,
-                    style: BauText.labelLg.copyWith(
-                      color: isHost ? BauColors.onInk : fg,
-                    ),
+                decoration: BoxDecoration(
+                  color: isHost ? BauColors.paper : bg,
+                  border: Border.all(
+                    color: BauColors.ink,
+                    width: BauShape.border,
                   ),
-                ],
+                ),
+                child: Text(
+                  text,
+                  style: BauText.labelSm.copyWith(
+                    color: isHost ? BauColors.ink : fg,
+                  ),
+                ),
               ),
             ),
           ),

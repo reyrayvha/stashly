@@ -6,11 +6,20 @@ import 'tokens.dart';
 /// Bilah atas. Tanpa [title]: logo + wordmark STASHLY + tombol profil (layar tab).
 /// Dengan [title] dan [onBack]: judul + tombol kembali (layar detail).
 class BauAppBar extends StatelessWidget {
-  const BauAppBar({super.key, this.title, this.onBack, this.onProfile});
+  const BauAppBar({
+    super.key,
+    this.title,
+    this.onBack,
+    this.onProfile,
+    this.trailing,
+  });
 
   final String? title;
   final VoidCallback? onBack;
   final VoidCallback? onProfile;
+
+  /// Isi di kanan judul (mis. lencana periode di Family Plan).
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +33,7 @@ class BauAppBar extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: SizedBox(
-          height: title == null ? 64 : 56,
+          height: 64,
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: BauSpace.pageMargin,
@@ -40,10 +49,23 @@ class BauAppBar extends StatelessWidget {
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: onBack,
-                        child: const SizedBox.square(
+                        child: SizedBox.square(
                           dimension: BauShape.minTouch,
-                          child: Center(
-                            child: Text('<', style: BauText.headlineMd),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: BauColors.paper,
+                                border: Border.all(
+                                  color: BauColors.ink,
+                                  width: BauShape.border,
+                                ),
+                              ),
+                              child: const BauIcon(BauIconKind.back, size: 20),
+                            ),
                           ),
                         ),
                       ),
@@ -58,12 +80,13 @@ class BauAppBar extends StatelessWidget {
                     header: true,
                     child: Text(
                       title?.toUpperCase() ?? 'STASHLY',
-                      style: title == null
-                          ? BauText.headlineMd.copyWith(letterSpacing: -0.55)
-                          : BauText.titleMd,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: BauText.headlineMd.copyWith(letterSpacing: -0.55),
                     ),
                   ),
                 ),
+                ?trailing,
                 if (title == null && onProfile != null)
                   Semantics(
                     button: true,
