@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Daftar acceptance criteria yang belum punya test (docs/testing-strategy.md).
+
+ID diambil dari definisi `- **GOAL-021:**` di docs/specs/*/spec.md, lalu dicocokkan dengan nama
+test di backend dan mobile. Pakai `--strict` supaya keluar dengan kode 1 bila ada yang kosong.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFINED = re.compile(r"^\s*- \*\*([A-Z]{3,4}-\d{3})", re.M)
+RUST_TEST = re.compile(r"#\[(?:tokio::|sqlx::)?test[^\]]*\]\s*(?:#\[[^\]]*\]\s*)*(?:async )?fn (\w+)")
+DART_TEST = re.compile(r"\b(?:test|testWidgets|group)\(\s*(['\"])(.*?)\1", re.S)
+
+
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def ids_in(name):
+    """ID di nama test, termasuk bentuk ringkas `goal_010_011_x` dan `SUB-010, 011`."""
+    found = set()
+    for m in re.finditer(r"([A-Za-z]{3,4})[-_](\d{3}(?:(?:_|, ?|/)\d{3})*)(?!\d)", name):
+        found.update(f"{m[1].upper()}-{n}" for n in re.findall(r"\d{3}", m[2]))
+    return found
+
+
+def main():
+    defined = {i for p in ROOT.glob("docs/specs/*/spec.md") for i in DEFINED.findall(read(p))}
+    names = [n for d in ("src", "tests") for p in (ROOT / "backend" / d).rglob("*.rs") for n in RUST_TEST.findall(read(p))]
+    for d in ("test", "integration_test"):
+        names += [m[1] for p in (ROOT / "mobile" / d).rglob("*.dart") for m in DART_TEST.findall(read(p))]
+    tested = set().union(*map(ids_in, names))
+    missing = sorted(defined - tested)
+    print(f"{len(defined) - len(missing)}/{len(defined)} AC punya test.")
+    for i in missing:
+        print(f"belum ada test: {i}")
+    return 1 if not defined or (missing and "--strict" in sys.argv[1:]) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

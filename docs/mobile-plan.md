@@ -532,4 +532,4 @@ Selaras [testing-strategy.md](testing-strategy.md). Tidak menguji kode hasil gen
 | S3 | `reference.sql` vs mockup: brankas 3 anggota/26% vs 4/66%; nama anggota family plan Dewi/Budi/Sari/Tono vs Nadia/Bima/Siti/Bagas; banner H-3 Netflix H-2 vs Spotify H-3; `payment_label` kosong vs "Gopay Auto"; pertumbuhan ± 0% vs `+12%`; nama plan "Netflix" vs "Netflix Premium" | Golden mengikuti fixture (angka uang acuan sama: 14.850.000, 143.400, 75.000, 340.900). Mockup tetap acuan tampilan, bukan data. |
 | S4 | Tidak ada `GET /subscriptions/{id}` di kontrak | Form edit memakai item dari `listSubscriptions`; tidak perlu endpoint baru. |
 | S5 | architecture.md menyebut `ui/` berisi "ikon SVG" | Ikon geometris digambar `CustomPainter` (tanpa `flutter_svg`); bentuknya tetap sama. |
-| S6 | testing-strategy dan architecture menyebut `scripts/ac-coverage`, belum ada di repo | Prasyarat Fase 7 (§5.4). |
+| S6 | testing-strategy dan architecture menyebut `scripts/ac-coverage` | Selesai: dijalankan di CI dengan `--strict`. |

@@ -179,6 +179,21 @@ async fn home_001_archived_goals_and_vaults_do_not_count(db: PgPool) {
 }
 
 #[sqlx::test]
+async fn home_011_daily_target_only_sums_goals_that_are_on_track(db: PgPool) {
+    seed(&db).await;
+    sql(
+        &db,
+        "UPDATE goals SET target_date = {TODAY} - 1 WHERE name = 'Dana Darurat'",
+    )
+    .await;
+    assert_eq!(
+        dash(&db, "raka").await["daily_target"],
+        25_000,
+        "target yang lewat tanggal tidak ikut dijumlahkan"
+    );
+}
+
+#[sqlx::test]
 async fn home_010_unlinked_subscriptions_use_the_monthly_equivalent_and_yearly_rounds_up(
     db: PgPool,
 ) {
