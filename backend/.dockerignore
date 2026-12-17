@@ -1,4 +1,6 @@
 target
 .env
 .env.*
+# Render menyalin secret file ke build context.
+firebase.json
 tests

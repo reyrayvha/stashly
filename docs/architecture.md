@@ -88,7 +88,7 @@ mobile/lib/
 | `JOB_INTERVAL_SECS` | 60 | |
 | `RUST_LOG` | info | |
 
-Lingkungan: `local` (Postgres Docker, proyek Firebase dev), `staging` (Fly.io), dan `prod`.
+Lingkungan: `local` (Postgres Docker, proyek Firebase dev), `staging` (Render + Neon, paket gratis), dan `prod`.
 
 ## CI (GitHub Actions, satu workflow)
 - **backend:** `fmt --check`, `clippy -D warnings`, `cargo test` (service Postgres), ekspor OpenAPI → `oasdiff breaking` vs `api/openapi.yaml`.

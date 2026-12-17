@@ -183,7 +183,7 @@ Pola: **tampilkan cache, lalu refresh di latar** (architecture.md). Tidak ada an
 | Flavor | applicationId | Firebase | `--dart-define-from-file` | Base URL |
 |---|---|---|---|---|
 | `dev` | `id.stashly.app.dev` | proyek dev | `env/dev.json` | `http://10.0.2.2:8080/v1` (emulator ke backend lokal; cleartext hanya di flavor ini) |
-| `dev` | sama | proyek dev | `env/staging.json` | URL Fly.io staging (diisi setelah T000-46) |
+| `dev` | sama | proyek dev | `env/staging.json` | URL Render staging (T000-46) |
 | `prod` | `id.stashly.app` | proyek prod | `env/prod.json` | `https://api.stashly.id/v1` (kontrak `servers`) |
 
 `google-services.json` sudah di-`.gitignore`; diletakkan per flavor di `android/app/src/<flavor>/` secara lokal. `flutter test` tidak membutuhkannya, jadi CI tidak butuh secret Firebase.
@@ -451,7 +451,7 @@ Pemetaan ke PRD §8: Fase 0–1 = M0, Fase 2–4 = M1, Fase 5–7 = M2 + persiap
 ### 5.4 Prasyarat dari luar mobile
 | Prasyarat | Dibutuhkan oleh |
 |---|---|
-| T000-46 staging Fly.io + proyek Firebase dev (Auth Google/email + FCM) | Fase 1 (uji di HP asli), integration test |
+| T000-46 staging Render + proyek Firebase dev (Auth Google/email + FCM) | Fase 1 (uji di HP asli), integration test |
 | T003-05 notifikasi brankas + `route` brankas | Fase 5 (ketuk push brankas) |
 | `assetlinks.json` di `https://stashly.id/.well-known/` + halaman unduh `/j/{code}` | Fase 5 (VLT-004) |
 | T004-05 test otorisasi family plan | Fase 6 (bukan blocker UI, tapi blocker M2) |
