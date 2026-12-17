@@ -60,6 +60,7 @@ Untuk data access, SQLx dipilih. SeaORM 2.0 baru stabil Juli 2026 sehingga banya
   - Upgrade Axum 0.9 saat rilis.
   - Upgrade apalis bila job makin kompleks.
   - Pindah host bila biaya Fly.io > Rp 150 rb/bln.
+  - Staging memakai Render + Neon gratis (2026-12-17) karena belum ada anggaran. Servernya tidur saat sepi sehingga pengingat bisa terlambat, jadi beta dan rilis publik tetap butuh mesin yang selalu menyala.
 
 ## Yang sengaja ditolak (over-engineering)
 - Microservices dan message queue (Kafka/RabbitMQ/Redis).

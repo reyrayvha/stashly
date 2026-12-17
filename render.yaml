@@ -1,0 +1,33 @@
+# Staging gratis (T000-46). Langkah deploy: docs/deploy-staging.md
+services:
+  - type: web
+    name: stashly-staging
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: backend
+    healthCheckPath: /v1/healthz
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - backend/**
+      ignoredPaths:
+        - backend/tests/**
+        - backend/fly.toml
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: RUST_LOG
+        value: info
+      - key: JOB_INTERVAL_SECS
+        value: "60"
+      - key: FIREBASE_PROJECT_ID
+        value: stashly-dev-b3bec
+      # Diisi pemilik di dashboard, tidak pernah di repo.
+      - key: DATABASE_URL
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
+      # GOOGLE_APPLICATION_CREDENTIALS ditambah di dashboard setelah secret file firebase.json
+      # diunggah; tanpa file itu server berhenti saat start.
